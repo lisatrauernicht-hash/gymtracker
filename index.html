@@ -775,10 +775,30 @@ window.onerror=function(msg,src,line,col){
 };
 
 var MG_COLORS={
-  "Bauch":"#E07B39","Brust":"#C74B50","Bizeps":"#7D6BC8",
-  "Trizeps":"#1D9E75","Rücken":"#3A6598","Unterarme":"#A07850",
-  "Nacken":"#6B8A99","Schultern":"#3BA0B5","Po/Beine":"#B85C8A","Gesäß":"#B85C8A"
+  "Bauch":"#E8833A","Brust":"#D9A520","Bizeps":"#A27FEA",
+  "Trizeps":"#1F9D6E","Rücken":"#2F67C8","Unterarme":"#8A5A32",
+  "Nacken":"#6B7A8C","Schultern":"#22A6B3","Po/Beine":"#B0457A","Gesäß":"#B0457A"
 };
+// Alte Muskelgruppen-Farben in gespeicherten Plänen auf die neue Palette umstellen
+var MG_COLOR_MIGRATE={"#C74B50":"#D9A520","#3A6598":"#2F67C8","#7D6BC8":"#A27FEA","#1D9E75":"#1F9D6E","#3BA0B5":"#22A6B3","#E07B39":"#E8833A","#B85C8A":"#B0457A","#A07850":"#8A5A32","#6B8A99":"#6B7A8C","#9B4A6A":"#B0457A","#C8A24B":"#22A6B3"};
+// Schriftfarbe auf einer Trainingsfarbe: dunkel auf hellen Farben, weiß auf dunklen
+function mgTextOn(hex){
+  try{var m=/^#([0-9a-f]{6})$/i.exec(hex||"");if(!m)return "#fff";
+    var c=[0,2,4].map(function(i){var v=parseInt(m[1].substr(i,2),16)/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});
+    var L=0.2126*c[0]+0.7152*c[1]+0.0722*c[2];return L>0.3?"#111":"#fff";}catch(e){return "#fff";}
+}
+function migrateMgColors(){
+  try{
+    var s=JSON.stringify(PLAN||{});
+    var t=s.replace(/#[0-9a-fA-F]{6}/g,function(h){return MG_COLOR_MIGRATE[h.toUpperCase()]||h;});
+    t=t.replace(/rgba\((\d+),\s*(\d+),\s*(\d+),/g,function(all,r,g,b){
+      var h="#"+[r,g,b].map(function(v){return ("0"+(+v).toString(16)).slice(-2);}).join("").toUpperCase();
+      var n=MG_COLOR_MIGRATE[h];if(!n)return all;
+      return "rgba("+parseInt(n.substr(1,2),16)+","+parseInt(n.substr(3,2),16)+","+parseInt(n.substr(5,2),16)+",";
+    });
+    if(t!==s){PLAN=JSON.parse(t);try{localStorage.setItem("userPlan",t);}catch(e){}}
+  }catch(e){}
+}
 var EXERCISES={"Bauch":{"emoji":"&#9889;","areas":{"Freihantel/Bodyweight":[{n:"Crunches",e:"Keins"},{n:"Sit-ups",e:"Keins"},{n:"Beinheben liegend",e:"Keins"},{n:"Beinheben hängend",e:"Klimmzugstange"},{n:"Plank",e:"Keins"},{n:"Side Plank",e:"Keins"},{n:"Russian Twists",e:"Optional Gewicht"},{n:"V-Ups",e:"Keins"},{n:"Bicycle Crunches",e:"Keins"},{n:"Hollow Body Hold",e:"Keins"},{n:"Toe Touches",e:"Keins"},{n:"Ab-Wheel Rollout",e:"Ab-Wheel"},{n:"Mountain Climbers",e:"Keins"},{n:"Dragon Flag",e:"Bank"}],"Gerät/Kabel":[{n:"Kabelcrunches",e:"Kabelzug"},{n:"Ab-Crunch-Maschine",e:"Maschine"},{n:"Kniehebermaschine",e:"Maschine"},{n:"Captain's Chair Leg Raises",e:"Dip-Ständer"},{n:"Torso Rotation Maschine",e:"Maschine"},{n:"Hyperextension-Bank Bauch",e:"Bank"}]}},"Po/Beine":{"emoji":"&#127826;","areas":{
 "Grundübungen":[{n:"Kniebeuge (Squat)",e:"Langhantel"},{n:"Frontkniebeuge (Front Squat)",e:"Langhantel"},{n:"Bulgarische Kniebeuge (Bulgarian Split Squat)",e:"Kurzhantel/Langhantel"},{n:"Ausfallschritte (Lunges)",e:"Kurzhantel/Langhantel"},{n:"Gehende Ausfallschritte (Walking Lunges)",e:"Kurzhantel"},{n:"Step-ups",e:"Kurzhantel/Box"},{n:"Goblet Squat",e:"Kurzhantel"},{n:"Pistol Squats",e:"Keins"}],
 "Hüftstreckung":[{n:"Hip Thrust",e:"Langhantel/Maschine"},{n:"Glute Bridge",e:"Kurzhantel/Langhantel"},{n:"Einbeinige Glute Bridge",e:"Keins/Kurzhantel"},{n:"Kas Glute Bridge",e:"Keins/Langhantel"}],
@@ -2926,6 +2946,7 @@ function initApp(){
   // Reload weightLog after onboarding may have saved starting weight
   try{weightLog=JSON.parse(localStorage.getItem("wl")||"{}");}catch(e){}
   try{var sp=localStorage.getItem("userPlan");if(sp)PLAN=JSON.parse(sp);}catch(e){}
+  migrateMgColors();
   try{mcApplyCoachPlan(false);}catch(e){}
   try{gtAttachGuests();}catch(e){}
   document.getElementById("bottom-nav").style.display="flex";
@@ -3296,7 +3317,7 @@ function startSession(tag){
   document.getElementById("sess-title").textContent=plan.title;
   document.getElementById("sess-date").textContent=fmtLong(selDate);
   document.getElementById("sess-pill").innerHTML='<span style="display:inline-block;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;background:'+plan.bg+';color:'+plan.strip+'">'+(plan.guest?"Gemeinsam":tag)+'</span>';
-  document.getElementById("save-btn").style.background=plan.strip;
+  document.getElementById("save-btn").style.background=plan.strip;document.getElementById("save-btn").style.color=mgTextOn(plan.strip);
   document.getElementById("sess-back").onclick=backFromSession;
   var btn=document.getElementById("back-to-training");if(btn)btn.style.display="none";
   renderSessionExercises();showScreen("session");updateProgress();
@@ -3511,7 +3532,7 @@ function renderSessionExercises(){
     var strip=document.createElement("div");strip.className="ex-strip";strip.style.background=plan.strip;card.appendChild(strip);
     var head=document.createElement("div");head.className="ex-head";
     var headLeft=document.createElement("div");headLeft.className="ex-head-left";
-    var badge=document.createElement("span");badge.className="ex-type-badge";badge.style.background=plan.strip;badge.style.color="#fff";badge.textContent=typeLabel(ex.type);
+    var badge=document.createElement("span");badge.className="ex-type-badge";badge.style.background=plan.strip;badge.style.color=mgTextOn(plan.strip);badge.textContent=typeLabel(ex.type);
     var exName=document.createElement("div");exName.className="ex-name";
     exName.appendChild(document.createTextNode(ex.name));
     var pencil=document.createElement("span");
@@ -3927,7 +3948,7 @@ function editSession(){
   document.getElementById("sess-title").textContent=plan.title;
   document.getElementById("sess-date").textContent=fmtLong(selDate)+" (Bearbeitung)";
   document.getElementById("sess-pill").innerHTML='<span style="display:inline-block;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;background:'+plan.bg+';color:'+plan.strip+'">'+curTag+'</span>';
-  document.getElementById("save-btn").style.background=plan.strip;
+  document.getElementById("save-btn").style.background=plan.strip;document.getElementById("save-btn").style.color=mgTextOn(plan.strip);
   document.getElementById("save-btn").textContent="Änderungen speichern";
   document.getElementById("sess-back").onclick=function(){document.getElementById("save-btn").textContent="Training speichern";showScreen("day-review");};
   var wv=document.getElementById("water-val");if(wv)wv.textContent=waterLiter%1===0?waterLiter+" L":waterLiter.toFixed(1)+" L";
