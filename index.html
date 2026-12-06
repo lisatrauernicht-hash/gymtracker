@@ -2886,6 +2886,7 @@ function initApp(){
   // Reload weightLog after onboarding may have saved starting weight
   try{weightLog=JSON.parse(localStorage.getItem("wl")||"{}");}catch(e){}
   try{var sp=localStorage.getItem("userPlan");if(sp)PLAN=JSON.parse(sp);}catch(e){}
+  try{gtAttachGuests();}catch(e){}
   document.getElementById("bottom-nav").style.display="flex";
   // Cookie consent (only ask once, only when ads are enabled)
   if(adsEnabled&&!localStorage.getItem("cookieConsent")){
@@ -3217,7 +3218,7 @@ function renderDayScreen(){
           cap.textContent="Abgebrochen"+(s.abortReason?" · Grund: "+s.abortReason:"");
           cap.style.color="#E24B4A";
         } else {
-          cap.textContent=plan.exercises.length+" Übungen"+(s.bauch?" · ✓ Bauch":"")+(s.wasser?" · "+parseFloat(s.wasser).toFixed(1)+"L":"")+(s.dauer?" · "+s.dauer+" Min":"");
+          cap.textContent=plan.exercises.length+" Übungen"+(s.bauch?" · ✓ Bauch":"")+(s.wasser?" · "+parseFloat(s.wasser).toFixed(1)+"L":"")+(s.dauer?" · "+s.dauer+" Min":"")+(s.group&&s.group.with&&s.group.with.length?" \u00b7 mit "+s.group.with.join(", "):"");
         }
         info.appendChild(title);info.appendChild(cap);
         var det=document.createElement("div");det.style.cssText="font-size:12px;color:var(--muted)";det.textContent="Details ›";
@@ -3314,11 +3315,12 @@ function startSession(tag){
   syncCurData(plan);
   document.getElementById("sess-title").textContent=plan.title;
   document.getElementById("sess-date").textContent=fmtLong(selDate);
-  document.getElementById("sess-pill").innerHTML='<span style="display:inline-block;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;background:'+plan.bg+';color:'+plan.strip+'">'+tag+'</span>';
+  document.getElementById("sess-pill").innerHTML='<span style="display:inline-block;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;background:'+plan.bg+';color:'+plan.strip+'">'+(plan.guest?"Gemeinsam":tag)+'</span>';
   document.getElementById("save-btn").style.background=plan.strip;
   document.getElementById("sess-back").onclick=backFromSession;
   var btn=document.getElementById("back-to-training");if(btn)btn.style.display="none";
   renderSessionExercises();showScreen("session");updateProgress();
+  try{gtOnStartSession(tag);}catch(e){}
 }
 
 function backFromSession(){showScreen("day");renderDayScreen();}
@@ -3522,6 +3524,7 @@ function updExNote(i,val){
 function renderSessionExercises(){
   if(!curTag)return;var plan=PLAN[curTag];var container=document.getElementById("sess-exercises");
   container.innerHTML="";
+  try{if(gtRender(container))return;var gtb=gtInviteBar();if(gtb){var gtw=document.createElement("div");gtw.innerHTML=gtb;container.appendChild(gtw.firstChild);}}catch(e){}
   plan.exercises.forEach(function(ex,i){
     var best=getBest(curTag,i);var suggestion=getWeightSuggestion(curTag,i,ex);
     var card=document.createElement("div");card.className="ex-card";
@@ -3775,6 +3778,7 @@ function setMood(val){currentMood=val;var plan=PLAN[curTag];var color=plan?plan.
 }
 
 function saveSession(){
+  var gtInfo=null;try{gtInfo=gtSaveInfo();}catch(e){}
   var key=isEditMode&&editKey?editKey:selDate+"_"+curTag+"_"+Date.now();
   var durationMin=trainingStartTime?Math.round((Date.now()-trainingStartTime)/60000):null;
   var exNotesObj=null;
@@ -3782,6 +3786,8 @@ function saveSession(){
   var exRirObj=null;
   (curExRir||[]).forEach(function(v,i){if(v>0){if(!exRirObj)exRirObj={};exRirObj[i]=v;}});
   sessions[key]={date:selDate,tag:curTag,data:curData,bauch:bauchDone,wasser:waterLiter,periode:periodeDone,gewicht:bodyWeight>0?bodyWeight:null,mood:currentMood>0?currentMood:null,dauer:durationMin,exNotes:exNotesObj,exRir:exRirObj,key:key};
+  if(gtInfo)sessions[key].group=gtInfo;
+  try{gtFinish("done");}catch(e){}
   if(periodeDone&&cycleEnabled()){periodLog[selDate]=1;savePeriodLog();}
   save();isEditMode=false;editKey=null;trainingStartTime=null;
   skipTimer();
@@ -3827,6 +3833,7 @@ function abortSession(){
   document.body.appendChild(ov0);
 }
 function doAbortSession(reason){
+  try{gtFinish("left");}catch(e){}
   var key=selDate+"_"+curTag+"_"+Date.now();
   sessions[key]={date:selDate,tag:curTag,data:curData,bauch:bauchDone,wasser:waterLiter,periode:periodeDone,aborted:true,abortReason:reason||null,key:key};
   save();try{localStorage.removeItem("ts_draft");}catch(e){}
@@ -8147,14 +8154,15 @@ function renderFriends(){
     h+='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:16px;font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:12px">Noch keine Freunde verbunden.</div>';
   }
   frAll.forEach(function(f){
+    var frLive=((f.cloud||window.__gtDemoSb)&&window.__gt&&window.__gt.live&&window.__gt.live[f.id]&&window.__gt.live[f.id].sid!==window.__gt.sid)?window.__gt.live[f.id]:null;
     var ini=(f.name||"?").split(" ").map(function(x){return x.charAt(0);}).join("").toUpperCase().slice(0,2);
     h+='<div style="position:relative;border-radius:var(--radius);overflow:hidden;margin-bottom:9px">';
     h+='<div style="position:absolute;inset:0;border-radius:var(--radius);opacity:0;transition:opacity 0.12s;background:#ff5050;display:flex;align-items:center;justify-content:flex-end;padding-right:14px"><div onclick="event.stopPropagation();friendDel(\''+coachEsc(String(f.id))+'\')" style="width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;font-weight:800;cursor:pointer">\u2715</div></div>';
     h+='<div class="fswipe" style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px;position:relative">';
     h+='<div style="display:flex;align-items:center;gap:11px;margin-bottom:9px">';
     h+='<div style="width:40px;height:40px;border-radius:50%;background:rgba(200,241,53,0.18);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--accent)">'+ini+'</div>';
-    h+='<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">'+coachEsc(f.name)+'</div><div style="font-size:10px;color:var(--muted);margin-top:1px">'+coachEsc(f.last||"")+'</div></div>';
-    h+='';
+    h+='<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">'+coachEsc(f.name)+'</div><div style="font-size:10px;color:'+(frLive?'var(--accent)':'var(--muted)')+';margin-top:1px;font-weight:'+(frLive?'700':'400')+'">'+(frLive?'Trainiert gerade: '+gtEsc(frLive.title):coachEsc(f.last||""))+'</div></div>';
+    if(frLive)h+='<button onclick="event.stopPropagation();gtJoin(\''+gtEsc(frLive.sid)+'\')" style="flex-shrink:0;padding:8px 14px;border-radius:11px;border:none;background:var(--accent);color:#111;font-size:12px;font-weight:800;cursor:pointer">Mitmachen</button>';
     h+='</div>';
     h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:'+((f.prs||[]).length?'9':'0')+'px">';
     h+='<div style="background:var(--card2);border-radius:10px;padding:9px;text-align:center"><div style="font-size:15px;font-weight:800;color:var(--accent)">'+(f.sw||0)+'</div><div style="font-size:8.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:1px">Einheiten / Woche</div></div>';
@@ -8544,6 +8552,538 @@ function csSync(){
     setTimeout(function(){csSoon(10);},1200);
   }catch(e){}
 })();
+// ===== Gemeinsam trainieren: Freunde trainieren synchron denselben Plan =====
+// Prinzip: Gastgeber startet ein Training (online + Freunde vorhanden) -> es ist fuer Freunde
+// als "trainiert gerade" sichtbar. Freunde werden eingeladen oder tippen "Mitmachen".
+// Jeder traegt eigene Gewichte ein (eigener Verlauf). Wer dran ist, ergibt sich allein aus den
+// erledigten Saetzen aller Teilnehmer (reihum), es gibt keinen gemeinsamen Zaehler.
+window.__gt={sid:null,role:null,tag:null,date:null,title:"",hostName:"",members:[],ignore:{},sig:"",poll:null,tick:null,lastBeat:0,planSig:"",invites:[],live:{},seenInv:{},prevEx:-1,joinedNames:{}};
+var GT_MIN_PAUSE=60;
+function gtEsc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function gtIni(n){return String(n||"?").trim().split(/\s+/).map(function(x){return x.charAt(0);}).join("").toUpperCase().slice(0,2)||"?";}
+function gtFirst(n){return String(n||"").trim().split(/\s+/)[0]||"Freund";}
+function gtMyName(){try{var me=authCurrent();return (me&&me.name)||localStorage.getItem("userName")||"Ich";}catch(e){return "Ich";}}
+function gtFmt(sec){sec=Math.max(0,Math.floor(sec));return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");}
+function gtIcon(col,size){size=size||18;return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="'+col+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 13.6c2.6.2 4.5 2.1 4.5 4.9"/></svg>';}
+function gtToast(txt){
+  try{
+    var t=document.createElement("div");
+    t.className="gt-toast";
+    t.textContent=txt;
+    t.style.cssText="position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:700;background:#1d1d1f;color:#fff;padding:11px 18px;border-radius:14px;font-size:13px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,0.35);max-width:86%;text-align:center;transition:opacity 0.3s";
+    document.body.appendChild(t);
+    setTimeout(function(){t.style.opacity="0";},2600);
+    setTimeout(function(){try{t.remove();}catch(e){}},3000);
+  }catch(e){}
+}
+// --- Gast-Plaene: der Plan eines Freundes wird lokal gemerkt, aber nicht in den eigenen Plan
+// uebernommen (nicht aufzaehlbar: kein Eintrag in Plan-Editor, Zyklus oder Trainingsauswahl).
+// So zeigen Verlauf und Analyse das gemeinsame Training trotzdem richtig an.
+function gtGuestPlans(){try{var g=JSON.parse(localStorage.getItem("guestPlans")||"{}");return g&&typeof g==="object"?g:{};}catch(e){return {};}}
+function gtAttachGuests(){
+  try{
+    var g=gtGuestPlans();
+    Object.keys(g).forEach(function(tag){
+      if(Object.prototype.hasOwnProperty.call(PLAN,tag))return;
+      Object.defineProperty(PLAN,tag,{value:g[tag],enumerable:false,writable:true,configurable:true});
+    });
+  }catch(e){}
+}
+function gtExSig(exs){return JSON.stringify((exs||[]).map(function(e){return [e.name,parseInt(e.sets)||0];}));}
+function gtSnapshot(tag){
+  var p=PLAN[tag]||{};
+  return {title:p.title||tag,strip:p.strip||"#C8F135",strip2:p.strip2||p.strip||"#C8F135",bg:p.bg||"rgba(200,241,53,0.12)",gradient:p.gradient||"",mgCols:p.mgCols||[],
+    exercises:(p.exercises||[]).map(function(e){return {name:e.name,sets:parseInt(e.sets)||3,reps:e.reps||"",pause:parseInt(e.pause)||90,muscle:e.muscle||"",type:e.type||"",mg:e.mg||""};})};
+}
+function gtGuestTag(plan){
+  var sig=gtExSig(plan.exercises);
+  var own=Object.keys(PLAN).filter(function(k){return PLAN[k].title===plan.title&&gtExSig(PLAN[k].exercises)===sig;})[0];
+  if(own)return own;
+  var g=gtGuestPlans();
+  var base=(plan.title||"Training")+" (gemeinsam)";
+  var tag=base,n=2;
+  while(g[tag]&&gtExSig(g[tag].exercises)!==sig){tag=base+" "+n;n++;}
+  g[tag]={title:plan.title||"Training",strip:plan.strip||"#C8F135",strip2:plan.strip2||plan.strip||"#C8F135",bg:plan.bg||"rgba(200,241,53,0.12)",gradient:plan.gradient||"",mgCols:plan.mgCols||[],guest:true,exercises:plan.exercises||[]};
+  try{localStorage.setItem("guestPlans",JSON.stringify(g));}catch(e){}
+  gtAttachGuests();
+  return tag;
+}
+// --- Zustand -----------------------------------------------------------
+function gtSaveActive(){try{if(window.__gt.sid)localStorage.setItem("gtActive",JSON.stringify({sid:window.__gt.sid,role:window.__gt.role,tag:window.__gt.tag,date:window.__gt.date,title:window.__gt.title,hostName:window.__gt.hostName}));else localStorage.removeItem("gtActive");}catch(e){}}
+function gtReset(){
+  var g=window.__gt;
+  g.sid=null;g.role=null;g.tag=null;g.date=null;g.members=[];g.ignore={};g.sig="";g.prevEx=-1;g.joinedNames={};g.planSig="";
+  clearTimeout(g.poll);g.poll=null;
+  gtSaveActive();
+}
+function gtHere(){var g=window.__gt;return !!(g.sid&&curTag&&g.tag===curTag&&curData&&!isEditMode&&g.date===today());}
+function gtMe(){return window.__gtDemoSb?"demo-me":csUid();}
+function gtSb(){return window.__gtDemoSb||window.__sb;}
+function gtFriends(){
+  if(window.__gtDemoSb){try{return (userFriends||[]).map(function(f){return {id:String(f.id),name:f.name};});}catch(e){return [];}}
+  return csCloudFriends();
+}
+function gtActiveMembers(){
+  var g=window.__gt,me=gtMe();
+  return g.members.filter(function(m){return m.state==="joined"&&!(Object.prototype.hasOwnProperty.call(g.ignore,m.user_id)&&g.ignore[m.user_id]===String(m.last_at||""));}).sort(function(a,b){
+    if(String(a.user_id)===String(me)&&!a.joined_at)return -1;
+    return String(a.joined_at||"").localeCompare(String(b.joined_at||""));
+  });
+}
+function gtMyDone(){
+  var plan=PLAN[curTag];if(!plan||!curData)return [];
+  return plan.exercises.map(function(ex,i){
+    var bw=isBodyweight(ex.name);
+    return (curData[i]||[]).filter(function(s){return bw?!!s.reps:!!(s.kg&&s.reps);}).length;
+  });
+}
+// Mitgliederliste mit meinem lokalen Stand (sofort, ohne auf den Server zu warten)
+function gtMembersNow(){
+  var me=gtMe(),mine=gtMyDone();
+  return gtActiveMembers().map(function(m){
+    if(String(m.user_id)===String(me)){var c=JSON.parse(JSON.stringify(m));c.done=mine;c.last_at=window.__gt.myLastAt||m.last_at;return c;}
+    return m;
+  });
+}
+function gtState(){
+  var plan=PLAN[curTag];if(!plan)return null;
+  var ms=gtMembersNow();
+  var me=String(gtMe());
+  var exs=plan.exercises;
+  var cur=-1;
+  for(var e=0;e<exs.length;e++){
+    var need=parseInt(exs[e].sets)||0;
+    if(ms.some(function(m){return ((m.done||[])[e]||0)<need;})){cur=e;break;}
+  }
+  var turn=null;
+  if(cur>=0){
+    var need2=parseInt(exs[cur].sets)||0;
+    var open=ms.filter(function(m){return ((m.done||[])[cur]||0)<need2;});
+    open.sort(function(a,b){
+      var da=(a.done||[])[cur]||0,db=(b.done||[])[cur]||0;
+      if(da!==db)return da-db;
+      return ms.indexOf(a)-ms.indexOf(b);
+    });
+    turn=open[0]||null;
+  }
+  var lastAct=0;
+  ms.forEach(function(m){var t=Date.parse(m.last_at||m.joined_at||"")||0;if(t>lastAct)lastAct=t;});
+  return {plan:plan,members:ms,cur:cur,turn:turn,myTurn:!!(turn&&String(turn.user_id)===me),me:me,lastAct:lastAct};
+}
+// --- Server ------------------------------------------------------------
+function gtStartHost(silent,done){
+  var uid=gtMe();if(!uid||!curTag){if(done)done(false);return;}
+  var snap=gtSnapshot(curTag);
+  gtSb().rpc("strive_group_start",{p_title:snap.title,p_plan:snap,p_name:gtMyName()}).then(function(res){
+    if(res.error||!res.data){if(done)done(false);return;}
+    var g=window.__gt;
+    g.sid=res.data;g.role="host";g.tag=curTag;g.date=today();g.title=snap.title;g.hostName=gtMyName();g.planSig=gtExSig(snap.exercises);
+    g.members=[{user_id:uid,name:gtMyName(),state:"joined",joined_at:new Date().toISOString(),done:[]}];
+    g.lastBeat=Date.now();
+    gtSaveActive();gtSchedule(1500);
+    if(done)done(true);
+  },function(){if(done)done(false);});
+}
+function gtPushMine(){
+  var g=window.__gt,uid=gtMe();if(!g.sid||!uid)return;
+  var upd={done:gtMyDone(),updated_at:new Date().toISOString()};
+  if(g.myLast){upd.last=g.myLast;upd.last_at=g.myLastAt;}
+  gtSb().from("group_members").update(upd).eq("session_id",g.sid).eq("user_id",uid).then(function(){gtSchedule(400);},function(){});
+}
+function gtSetState(state,sid){
+  var uid=gtMe();sid=sid||window.__gt.sid;if(!uid||!sid)return;
+  try{gtSb().from("group_members").update({state:state,done:gtMyDone(),updated_at:new Date().toISOString()}).eq("session_id",sid).eq("user_id",uid).then(function(){},function(){});}catch(e){}
+}
+function gtHostEnd(sid){
+  try{gtSb().from("group_sessions").update({status:"done",updated_at:new Date().toISOString()}).eq("id",sid).then(function(){},function(){});}catch(e){}
+}
+function gtSchedule(ms){
+  var g=window.__gt;clearTimeout(g.poll);
+  if(!g.sid)return;
+  g.poll=setTimeout(gtPoll,ms);
+}
+function gtPoll(){
+  var g=window.__gt,uid=gtMe();
+  if(!g.sid||!uid)return;
+  if(g.date!==today()){gtReset();return;}
+  if(document.hidden){gtSchedule(4000);return;}
+  var sid=g.sid;
+  gtSb().from("group_members").select("user_id,name,state,joined_at,done,last,last_at").eq("session_id",sid).then(function(res){
+    if(g.sid!==sid)return;
+    if(res&&!res.error&&res.data){
+      var before=gtActiveMembers().map(function(m){return String(m.user_id);});
+      g.members=res.data.map(function(m){m.done=Array.isArray(m.done)?m.done:[];return m;});
+      gtActiveMembers().forEach(function(m){
+        if(String(m.user_id)!==String(uid)&&before.indexOf(String(m.user_id))<0&&!g.joinedNames[m.user_id]){
+          g.joinedNames[m.user_id]=1;gtToast(gtFirst(m.name)+" trainiert jetzt mit");
+        }
+      });
+      var sig=JSON.stringify(g.members)+JSON.stringify(g.ignore);
+      if(sig!==g.sig){g.sig=sig;gtRefresh();}
+    }
+    // Gastgeber: Lebenszeichen fuer "trainiert gerade" und aktuellen Plan mitschicken
+    if(g.role==="host"&&gtHere()&&Date.now()-g.lastBeat>60000){
+      g.lastBeat=Date.now();
+      var upd={updated_at:new Date().toISOString()};
+      var snap=gtSnapshot(curTag),ps=gtExSig(snap.exercises);
+      if(ps!==g.planSig&&gtActiveMembers().length<2){upd.plan=snap;g.planSig=ps;}
+      gtSb().from("group_sessions").update(upd).eq("id",sid).then(function(){},function(){});
+    }
+    gtSchedule(gtActiveMembers().length>1?2500:(g.members.some(function(m){return m.state==="invited";})?3000:10000));
+  },function(){gtSchedule(6000);});
+}
+function gtRefresh(){
+  try{
+    var sc=document.getElementById("screen-session");
+    if(!sc||!sc.classList.contains("active")||!gtHere())return;
+    if(csTyping()&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#sess-exercises"))return;
+    renderSessionExercises();
+  }catch(e){}
+}
+// --- Einstieg aus startSession ------------------------------------------
+function gtOnStartSession(tag){
+  var g=window.__gt;
+  if(window.__gtJoining)return;
+  if(isEditMode||selDate!==today()||!gtMe())return;
+  var act=null;try{act=JSON.parse(localStorage.getItem("gtActive")||"null");}catch(e){}
+  if(act&&act.sid&&act.tag===tag&&act.date===today()){
+    if(g.sid!==act.sid){g.sid=act.sid;g.role=act.role;g.tag=act.tag;g.date=act.date;g.title=act.title||"";g.hostName=act.hostName||"";g.members=[];g.sig="";}
+    gtSchedule(200);return;
+  }
+  if(g.sid&&g.tag!==tag){
+    if(g.role==="host")gtHostEnd(g.sid);else gtSetState("left");
+    gtReset();
+  }
+  if(g.sid)return;
+  // Nur wenn es Freunde gibt: Training still freigeben, damit Freunde "Mitmachen" sehen
+  if(gtFriends().length)gtStartHost(true);
+}
+// --- Einladen ----------------------------------------------------------
+function gtOpenInvite(){
+  var friends=gtFriends();
+  var ov=document.createElement("div");
+  ov.id="gt-invite-ov";
+  ov.style.cssText="position:fixed;inset:0;z-index:600;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center";
+  ov.onclick=function(e){if(e.target===ov)ov.remove();};
+  var box=document.createElement("div");
+  box.style.cssText="background:var(--card);border-top:0.5px solid var(--border);border-radius:24px 24px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));width:100%;max-width:480px;max-height:80vh;overflow-y:auto;animation:confirmpop 0.25s ease both";
+  var h='<div style="width:38px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 16px"></div>';
+  h+='<div style="font-size:19px;font-weight:800;letter-spacing:-0.3px">Gemeinsam trainieren</div>';
+  h+='<div style="font-size:12.5px;color:var(--muted);line-height:1.5;margin:4px 0 16px">Wer mitmacht, bekommt deinen Plan automatisch. Ihr trainiert abwechselnd, jeder tr\u00e4gt seine eigenen Gewichte ein.</div>';
+  if(!gtMe()){
+    h+='<div style="padding:13px;background:var(--card2);border-radius:12px;font-size:12.5px;color:var(--muted);line-height:1.5">Daf\u00fcr brauchst du ein Online-Konto.</div>';
+  } else if(!friends.length){
+    h+='<div style="padding:13px;background:var(--card2);border-radius:12px;font-size:12.5px;color:var(--muted);line-height:1.5">Noch keine Freunde verbunden. Unter Freunde gibst du deinen Freundescode weiter oder tr\u00e4gst den eines Freundes ein.</div>';
+  } else {
+    var inGroup={};window.__gt.members.forEach(function(m){inGroup[m.user_id]=m.state;});
+    friends.forEach(function(f){
+      var st=inGroup[f.id];
+      var lbl=st==="joined"?"Dabei":st==="invited"?"Eingeladen":"";
+      h+='<label style="display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:0.5px solid var(--border);cursor:pointer">';
+      h+='<div style="width:38px;height:38px;border-radius:50%;background:rgba(200,241,53,0.16);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0">'+gtEsc(gtIni(f.name))+'</div>';
+      h+='<div style="flex:1;min-width:0;font-size:14.5px;font-weight:700">'+gtEsc(f.name)+'</div>';
+      if(lbl)h+='<div style="font-size:11px;font-weight:800;color:var(--accent);letter-spacing:0.3px">'+lbl+'</div>';
+      else h+='<input type="checkbox" class="gt-inv-cb" value="'+gtEsc(f.id)+'" style="width:22px;height:22px;accent-color:#C8F135;cursor:pointer">';
+      h+='</label>';
+    });
+    h+='<div id="gt-inv-err" style="font-size:11.5px;color:#ff5050;min-height:15px;margin:10px 0 4px"></div>';
+    h+='<button id="gt-inv-btn" onclick="gtSendInvites()" style="width:100%;padding:15px;border-radius:14px;border:none;background:var(--accent);color:#111;font-size:15px;font-weight:800;cursor:pointer">Einladen</button>';
+  }
+  h+='<button onclick="var o=document.getElementById(\'gt-invite-ov\');if(o)o.remove()" style="width:100%;margin-top:8px;padding:12px;border-radius:14px;border:none;background:none;color:var(--muted);font-size:13.5px;font-weight:600;cursor:pointer">Schlie\u00dfen</button>';
+  box.innerHTML=h;ov.appendChild(box);document.body.appendChild(ov);
+}
+function gtSendInvites(){
+  var ids=[].slice.call(document.querySelectorAll(".gt-inv-cb")).filter(function(c){return c.checked;}).map(function(c){return c.value;});
+  var err=document.getElementById("gt-inv-err"),btn=document.getElementById("gt-inv-btn");
+  if(!ids.length){if(err)err.textContent="Bitte w\u00e4hle mindestens einen Freund.";return;}
+  if(btn){btn.disabled=true;btn.textContent="Wird eingeladen \u2026";}
+  function send(){
+    gtSb().rpc("strive_group_invite",{p_session:window.__gt.sid,p_friends:ids}).then(function(res){
+      if(res.error){fail();return;}
+      var ov=document.getElementById("gt-invite-ov");if(ov)ov.remove();
+      gtToast(ids.length>1?"Einladungen verschickt":"Einladung verschickt");
+      gtSchedule(300);
+    },fail);
+  }
+  function fail(){if(btn){btn.disabled=false;btn.textContent="Einladen";}if(err)err.textContent="Gerade keine Verbindung. Bitte nochmal versuchen.";}
+  var g=window.__gt;
+  if(g.sid&&g.role==="host"&&g.tag===curTag)send();
+  else {
+    if(g.sid){if(g.role==="host")gtHostEnd(g.sid);else gtSetState("left");gtReset();}
+    gtStartHost(false,function(ok){if(ok)send();else fail();});
+  }
+}
+// --- Mitmachen (Einladung annehmen oder beim Freund einsteigen) ---------
+function gtJoin(sid){
+  var uid=gtMe();if(!uid)return;
+  function go(){
+    gtSb().rpc("strive_group_join",{p_session:sid,p_name:gtMyName()}).then(function(res){
+      var d=res&&res.data||{};
+      if(res.error||d.error){gtToast(d.error==="ended"?"Dieses Training ist schon beendet.":"Mitmachen hat gerade nicht geklappt.");gtInvitePoll();return;}
+      var g=window.__gt;
+      if(g.sid&&g.sid!==sid){if(g.role==="host")gtHostEnd(g.sid);else gtSetState("left");gtReset();}
+      window.__gt.invites=window.__gt.invites.filter(function(i){return i.sid!==sid;});
+      var plan=d.plan||{};plan.title=plan.title||d.title||"Training";plan.exercises=plan.exercises||[];
+      var tag=gtGuestTag(plan);
+      selDate=today();
+      window.__gtJoining=true;
+      try{startSession(tag);}finally{window.__gtJoining=false;}
+      g.sid=sid;g.role="member";g.tag=tag;g.date=today();g.title=plan.title;g.hostName=d.host_name||"";g.members=[];g.sig="";g.joinedNames={};
+      g.joinedNames[d.host_id]=1;
+      gtSaveActive();
+      try{setNav("");var bt=document.getElementById("back-to-training");if(bt)bt.style.display="none";}catch(e){}
+      gtToast("Du trainierst jetzt mit "+gtFirst(d.host_name));
+      gtSchedule(10);
+    },function(){gtToast("Gerade keine Verbindung.");});
+  }
+  if(curTag&&curData&&!isEditMode&&!(window.__gt.sid===sid)){
+    showConfirm("Training wechseln?","Du hast gerade ein anderes Training offen. Deine bisherigen Eintr\u00e4ge bleiben als Entwurf gespeichert.","Mitmachen",go,"#C8F135");
+  } else go();
+}
+function gtDecline(sid){
+  var uid=gtMe();if(!uid)return;
+  window.__gt.invites=window.__gt.invites.filter(function(i){return i.sid!==sid;});
+  var ov=document.getElementById("gt-inv-pop");if(ov)ov.remove();
+  try{gtSb().from("group_members").update({state:"declined",updated_at:new Date().toISOString()}).eq("session_id",sid).eq("user_id",uid).then(function(){},function(){});}catch(e){}
+}
+function gtShowInvitePopup(inv){
+  if(document.getElementById("gt-inv-pop"))return;
+  var ov=document.createElement("div");ov.id="gt-inv-pop";
+  ov.style.cssText="position:fixed;inset:0;z-index:650;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:28px";
+  var n=(inv.plan&&inv.plan.exercises||[]).length;
+  var col=(inv.plan&&inv.plan.strip)||"#C8F135";
+  var h='<div style="background:var(--card);border:0.5px solid var(--border);border-radius:24px;padding:26px 22px 18px;max-width:330px;width:100%;text-align:center;animation:confirmpop 0.28s cubic-bezier(0.21,1.02,0.73,1) both;box-shadow:0 20px 60px rgba(0,0,0,0.5)">';
+  h+='<div style="width:58px;height:58px;border-radius:50%;background:rgba(200,241,53,0.16);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;margin:0 auto 14px">'+gtEsc(gtIni(inv.host))+'</div>';
+  h+='<div style="font-size:17px;font-weight:800;letter-spacing:-0.3px">'+gtEsc(gtFirst(inv.host))+' l\u00e4dt dich ein</div>';
+  h+='<div style="font-size:13px;color:var(--muted);margin-top:4px">zum gemeinsamen Training</div>';
+  h+='<div style="display:flex;align-items:center;gap:10px;text-align:left;background:var(--card2);border-radius:14px;padding:12px 14px;margin:16px 0 18px"><div style="width:4px;align-self:stretch;border-radius:3px;background:'+gtEsc(col)+'"></div><div><div style="font-size:14.5px;font-weight:800">'+gtEsc(inv.title)+'</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px">'+n+' \u00dcbungen</div></div></div>';
+  h+='<button onclick="var o=document.getElementById(\'gt-inv-pop\');if(o)o.remove();gtJoin(\''+gtEsc(inv.sid)+'\')" style="width:100%;padding:15px;border-radius:14px;border:none;background:var(--accent);color:#111;font-size:15px;font-weight:800;cursor:pointer">Mitmachen</button>';
+  h+='<button onclick="gtDecline(\''+gtEsc(inv.sid)+'\')" style="width:100%;margin-top:6px;padding:12px;border-radius:14px;border:none;background:none;color:var(--muted);font-size:13.5px;font-weight:600;cursor:pointer">Ablehnen</button>';
+  h+='</div>';
+  ov.innerHTML=h;document.body.appendChild(ov);
+}
+// Einladungen und "trainiert gerade" der Freunde abfragen
+function gtInvitePoll(){
+  var uid=gtMe();if(!uid||document.hidden)return;
+  var sb=gtSb();
+  sb.from("group_members").select("session_id,state,group_sessions(id,title,host_name,host_id,plan,status,updated_at)").eq("user_id",uid).eq("state","invited").then(function(res){
+    if(!res||res.error)return;
+    var since=Date.now()-3*3600*1000;
+    var list=(res.data||[]).map(function(r){var s=r.group_sessions||{};return {sid:r.session_id,title:s.title||"Training",host:s.host_name||"Freund",plan:s.plan||{},ok:s.status==="live"&&Date.parse(s.updated_at||"")>since};}).filter(function(i){return i.ok&&i.sid!==window.__gt.sid;});
+    window.__gt.invites=list;
+    var fresh=list.filter(function(i){return !window.__gt.seenInv[i.sid];})[0];
+    if(fresh){window.__gt.seenInv[fresh.sid]=1;gtShowInvitePopup(fresh);}
+  },function(){});
+  var fids=gtFriends().map(function(f){return f.id;});
+  if(!fids.length){window.__gt.live={};return;}
+  var since2=new Date(Date.now()-20*60*1000).toISOString();
+  sb.from("group_sessions").select("id,host_id,title,updated_at").eq("status","live").in("host_id",fids).gt("updated_at",since2).then(function(res){
+    if(!res||res.error)return;
+    var live={};(res.data||[]).forEach(function(s){live[s.host_id]={sid:s.id,title:s.title};});
+    var changed=JSON.stringify(live)!==JSON.stringify(window.__gt.live);
+    window.__gt.live=live;
+    if(changed){try{var fr=document.getElementById("screen-friends");if(fr&&fr.classList.contains("active")&&!csTyping())renderFriends();}catch(e){}}
+  },function(){});
+}
+(function(){
+  try{
+    setInterval(function(){if(gtMe()&&!document.hidden)gtInvitePoll();},8000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden&&gtMe()){setTimeout(gtInvitePoll,400);if(window.__gt.sid)gtSchedule(300);}});
+    setTimeout(function(){if(gtMe())gtInvitePoll();},2500);
+    // laufender Pausen-Zaehler und Hinweise
+    setInterval(function(){
+      var el=document.getElementById("gt-rest");if(!el)return;
+      var t=parseInt(el.getAttribute("data-since"),10);if(!t)return;
+      el.textContent=gtFmt((Date.now()-t)/1000);
+      var hint=document.getElementById("gt-hint");
+      if(hint){var sec=(Date.now()-t)/1000;hint.style.display=sec<GT_MIN_PAUSE?"block":"none";var hs=document.getElementById("gt-hint-sec");if(hs)hs.textContent=gtFmt(sec);}
+      var stuck=document.getElementById("gt-stuck");
+      if(stuck){var la=parseInt(stuck.getAttribute("data-since"),10)||0;stuck.style.display=(la&&Date.now()-la>150000)?"block":"none";}
+    },1000);
+  }catch(e){}
+})();
+// Gemeinsames Training beim Speichern / Abbrechen beenden
+function gtSaveInfo(){
+  if(!gtHere())return null;
+  var me=String(gtMe());
+  var names=window.__gt.members.filter(function(m){return String(m.user_id)!==me&&(m.state==="joined"||m.state==="done");}).map(function(m){return gtFirst(m.name);});
+  return names.length?{with:names,sid:window.__gt.sid}:null;
+}
+function gtFinish(state){
+  var g=window.__gt;if(!g.sid||!gtHere())return;
+  var sid=g.sid,role=g.role;
+  gtSetState(state||"done",sid);
+  if(role==="host")gtHostEnd(sid);
+  gtReset();
+}
+function gtLeave(){
+  showConfirm("Gemeinsames Training verlassen?","Du trainierst allein weiter. Deine Eintr\u00e4ge bleiben erhalten.","Verlassen",function(){
+    var g=window.__gt,sid=g.sid,role=g.role;
+    gtSetState("left",sid);
+    if(role==="host")gtHostEnd(sid);
+    gtReset();
+    renderSessionExercises();
+  });
+}
+function gtSkipMember(uid){var m=window.__gt.members.filter(function(x){return String(x.user_id)===String(uid);})[0];window.__gt.ignore[uid]=String((m&&m.last_at)||"");window.__gt.sig="";renderSessionExercises();}
+// Satz eintragen (nur wenn man dran ist)
+function gtLogSet(){
+  var st=gtState();if(!st||st.cur<0)return;
+  var e=st.cur,ex=st.plan.exercises[e];
+  var bw=isBodyweight(ex.name);
+  var kgEl=document.getElementById("gt-kg"),rEl=document.getElementById("gt-reps");
+  var kg=kgEl?String(kgEl.value||"").replace(",","."):"";
+  var reps=rEl?String(rEl.value||""):"";
+  var err=document.getElementById("gt-err");
+  if((!bw&&!(parseFloat(kg)>0))||!(parseFloat(reps)>0)){if(err)err.textContent=bw?"Bitte Wiederholungen eintragen.":"Bitte Gewicht und Wiederholungen eintragen.";return;}
+  syncCurData(PLAN[curTag]);
+  var sets=curData[e];
+  var idx=-1;for(var i=0;i<sets.length;i++){var s=sets[i];if(!(bw?s.reps:(s.kg&&s.reps))){idx=i;break;}}
+  if(idx<0){sets.push({kg:"",reps:""});idx=sets.length-1;}
+  sets[idx].kg=bw?(sets[idx].kg||""):kg;sets[idx].reps=reps;
+  try{localStorage.setItem("ts_draft",JSON.stringify({date:selDate,tag:curTag,data:curData,bauch:bauchDone,wasser:waterLiter,periode:periodeDone}));}catch(e2){}
+  var g=window.__gt;
+  g.myLast=(bw?"":String(kg).replace(".",",")+" kg \u00d7 ")+reps+(bw?" Wdh.":"");
+  g.myLastAt=new Date().toISOString();
+  try{if(document.activeElement)document.activeElement.blur();}catch(e3){}
+  gtPushMine();
+  updateProgress();
+  renderSessionExercises();
+}
+function gtSkipSet(){
+  var st=gtState();if(!st||st.cur<0)return;
+  var e=st.cur,ex=st.plan.exercises[e];
+  showConfirm("Satz \u00fcberspringen?","Der Satz wird ohne Eintrag gez\u00e4hlt und der N\u00e4chste ist dran.","\u00dcberspringen",function(){
+    var sets=curData[e];var bw=isBodyweight(ex.name);
+    for(var i=0;i<sets.length;i++){var s=sets[i];if(!(bw?s.reps:(s.kg&&s.reps))){s.kg=bw?"":"0";s.reps="0";s.skip=1;break;}}
+    window.__gt.myLastAt=new Date().toISOString();window.__gt.myLast="\u00fcbersprungen";
+    gtPushMine();updateProgress();renderSessionExercises();
+  },"#C8F135");
+}
+// --- Darstellung --------------------------------------------------------
+function gtInviteBar(){
+  if(isEditMode||selDate!==today()||!gtMe())return "";
+  var g=window.__gt;
+  var invited=g.members.filter(function(m){return m.state==="invited";}).map(function(m){return gtFirst(m.name);});
+  var sub=invited.length?("Eingeladen: "+invited.join(", ")):"Freunde einladen und zusammen trainieren";
+  return '<div onclick="gtOpenInvite()" style="display:flex;align-items:center;gap:12px;background:#fff;border:0.5px solid var(--crb);border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer">'
+    +'<div style="width:36px;height:36px;border-radius:11px;background:var(--cr2);display:flex;align-items:center;justify-content:center;flex-shrink:0">'+gtIcon("#2c2218",19)+'</div>'
+    +'<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800;color:var(--crt)">Gemeinsam trainieren</div><div style="font-size:11.5px;color:var(--crm);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+gtEsc(sub)+'</div></div>'
+    +'<div style="font-size:20px;color:var(--crm);line-height:1">\u203a</div></div>';
+}
+// liefert true, wenn die Gruppenansicht gezeichnet wurde
+function gtRender(container){
+  if(!gtHere())return false;
+  var st=gtState();
+  if(!st||st.members.length<2)return false;
+  var col=st.plan.strip||"#C8F135";
+  var exs=st.plan.exercises;
+  var me=st.me;
+  if(st.cur!==window.__gt.prevEx){
+    if(window.__gt.prevEx>=0&&st.cur>window.__gt.prevEx)gtToast(st.cur>=0?"N\u00e4chste \u00dcbung: "+exs[st.cur].name:"Alle \u00dcbungen geschafft");
+    window.__gt.prevEx=st.cur;
+  }
+  var h='';
+  // Teilnehmer
+  h+='<div style="display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:0 -2px">';
+  st.members.forEach(function(m){
+    var isMe=String(m.user_id)===me;
+    var isTurn=st.turn&&String(st.turn.user_id)===String(m.user_id);
+    var need=st.cur>=0?(parseInt(exs[st.cur].sets)||0):0;
+    var dn=st.cur>=0?Math.min(need,(m.done||[])[st.cur]||0):0;
+    h+='<div style="flex-shrink:0;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:22px;background:'+(isTurn?col:"#fff")+';border:0.5px solid '+(isTurn?col:"var(--crb)")+';transition:background 0.25s">';
+    h+='<div style="width:30px;height:30px;border-radius:50%;background:'+(isTurn?"rgba(255,255,255,0.25)":"var(--cr2)")+';color:'+(isTurn?"#fff":"var(--crt)")+';display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800">'+gtEsc(gtIni(m.name))+'</div>';
+    h+='<div><div style="font-size:12.5px;font-weight:800;color:'+(isTurn?"#fff":"var(--crt)")+'">'+(isMe?"Du":gtEsc(gtFirst(m.name)))+'</div>';
+    if(st.cur>=0)h+='<div style="font-size:10px;font-weight:700;color:'+(isTurn?"rgba(255,255,255,0.85)":"var(--crm)")+'">'+dn+' / '+need+' S\u00e4tze</div>';
+    h+='</div></div>';
+  });
+  h+='</div>';
+  // Hauptkarte
+  h+='<div style="background:#fff;border:0.5px solid var(--crb);border-radius:20px;overflow:hidden;margin-bottom:10px;box-shadow:0 6px 24px rgba(44,34,24,0.08)">';
+  if(st.cur<0){
+    h+='<div style="padding:28px 20px;text-align:center">';
+    h+='<div style="width:56px;height:56px;border-radius:50%;background:'+col+';margin:0 auto 14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;font-weight:800">\u2713</div>';
+    h+='<div style="font-size:20px;font-weight:800;color:var(--crt)">Geschafft!</div>';
+    h+='<div style="font-size:13px;color:var(--crm);margin-top:4px;line-height:1.5">Alle \u00dcbungen sind erledigt. Speichere jetzt dein Training.</div>';
+    h+='<button onclick="saveSession()" style="width:100%;margin-top:18px;padding:15px;border-radius:14px;border:none;background:'+col+';color:#fff;font-size:15px;font-weight:800;cursor:pointer">Training speichern</button>';
+    h+='</div></div>';
+  } else {
+    var ex=exs[st.cur];
+    var need=parseInt(ex.sets)||0;
+    var myDone=gtMyDone()[st.cur]||0;
+    var bw=isBodyweight(ex.name);
+    h+='<div style="padding:16px 18px 14px;border-bottom:0.5px solid var(--crb)">';
+    h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--crm);text-transform:uppercase">\u00dcbung '+(st.cur+1)+' von '+exs.length+'</div>';
+    h+='<div style="font-size:21px;font-weight:800;letter-spacing:-0.4px;color:var(--crt);margin-top:3px">'+gtEsc(ex.name)+'</div>';
+    h+='<div style="font-size:12px;color:var(--crm);margin-top:2px">'+need+' \u00d7 '+gtEsc(ex.reps||"")+(ex.muscle?' \u00b7 '+gtEsc(ex.muscle):'')+'</div>';
+    h+='</div>';
+    if(st.myTurn){
+      var myLastAt=Date.parse(window.__gt.myLastAt||"")||0;
+      var mySets=curData[st.cur]||[];
+      var prevKg="";for(var i=mySets.length-1;i>=0;i--){if(mySets[i].kg&&!mySets[i].skip){prevKg=mySets[i].kg;break;}}
+      if(!prevKg){var firstOpen=mySets.filter(function(s){return !(s.kg&&s.reps);})[0];if(firstOpen&&firstOpen.kg)prevKg=firstOpen.kg;}
+      h+='<div style="padding:18px">';
+      h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><div style="font-size:22px;font-weight:800;color:'+col+';letter-spacing:-0.4px">Du bist dran</div><div style="font-size:13px;font-weight:800;color:var(--crt);background:var(--cr);padding:6px 11px;border-radius:10px">Satz '+(myDone+1)+' von '+need+'</div></div>';
+      if(myLastAt&&myDone>0&&Date.now()-myLastAt<GT_MIN_PAUSE*1000){
+        h+='<div id="gt-hint" style="font-size:12px;color:#8a6a1f;background:#fbf1d8;border-radius:10px;padding:9px 12px;margin-bottom:12px;line-height:1.45">Erst <span id="gt-hint-sec">'+gtFmt((Date.now()-myLastAt)/1000)+'</span> Pause. Nimm dir ruhig noch einen Moment.</div>';
+        h+='<span id="gt-rest" data-since="'+myLastAt+'" style="display:none"></span>';
+      }
+      h+='<div style="display:flex;gap:10px">';
+      var inSt='width:100%;box-sizing:border-box;padding:14px 8px;border-radius:14px;border:1.5px solid var(--crb);background:var(--cr);color:var(--crt);font-size:24px;font-weight:800;text-align:center;outline:none;font-family:-apple-system,sans-serif';
+      if(!bw)h+='<div style="flex:1"><div style="font-size:10px;font-weight:800;letter-spacing:1px;color:var(--crm);text-align:center;margin-bottom:5px">KG</div><input id="gt-kg" type="number" inputmode="decimal" value="'+gtEsc(prevKg)+'" placeholder="0" style="'+inSt+'"></div>';
+      h+='<div style="flex:1"><div style="font-size:10px;font-weight:800;letter-spacing:1px;color:var(--crm);text-align:center;margin-bottom:5px">WDH</div><input id="gt-reps" type="number" inputmode="numeric" placeholder="'+gtEsc(String(ex.reps||"").split(/[^0-9]/)[0]||"0")+'" style="'+inSt+'"></div>';
+      h+='</div>';
+      h+='<div id="gt-err" style="font-size:11.5px;color:#E24B4A;min-height:15px;margin:8px 0 2px;text-align:center"></div>';
+      h+='<button onclick="gtLogSet()" style="width:100%;padding:16px;border-radius:15px;border:none;background:'+col+';color:#fff;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.12)">Satz fertig</button>';
+      h+='<div style="text-align:center;margin-top:10px"><span onclick="gtSkipSet()" style="font-size:12px;color:var(--crm);cursor:pointer;padding:6px">Satz \u00fcberspringen</span></div>';
+      h+='</div>';
+    } else {
+      var t=st.turn;
+      var tLast=t?(t.last&&t.last_at?t.last:""):"";
+      var myLastAt2=Date.parse(window.__gt.myLastAt||"")||0;
+      var iAmDone=myDone>=need;
+      h+='<div style="padding:18px">';
+      h+='<div style="display:flex;align-items:center;gap:12px">';
+      h+='<div style="width:46px;height:46px;border-radius:50%;background:'+col+';color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;flex-shrink:0">'+gtEsc(gtIni(t&&t.name))+'</div>';
+      h+='<div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:800;color:var(--crt);letter-spacing:-0.3px">'+gtEsc(gtFirst(t&&t.name))+' ist dran</div><div style="font-size:12px;color:var(--crm);margin-top:2px">Satz '+(Math.min(need,((t&&t.done)||[])[st.cur]||0)+1)+' von '+need+(tLast?' \u00b7 zuletzt '+gtEsc(tLast):'')+'</div></div>';
+      h+='</div>';
+      h+='<div style="display:flex;align-items:center;justify-content:space-between;background:var(--cr);border-radius:14px;padding:14px 16px;margin-top:16px">';
+      if(iAmDone){
+        h+='<div style="font-size:13px;color:var(--crt);font-weight:700;line-height:1.45">Du bist mit dieser \u00dcbung fertig.<div style="font-size:11.5px;color:var(--crm);font-weight:500">Sichern und anfeuern, gleich geht es gemeinsam weiter.</div></div>';
+      } else {
+        h+='<div><div style="font-size:10px;font-weight:800;letter-spacing:1.2px;color:var(--crm)">DEINE PAUSE</div><div style="font-size:11.5px;color:var(--crm);margin-top:2px">Sichern und anfeuern</div></div>';
+        h+='<div id="gt-rest" data-since="'+(myLastAt2||Date.now())+'" style="font-size:30px;font-weight:800;color:var(--crt);font-variant-numeric:tabular-nums;letter-spacing:-0.5px">'+gtFmt(myLastAt2?(Date.now()-myLastAt2)/1000:0)+'</div>';
+      }
+      h+='</div>';
+      if(t&&String(t.user_id)!==me){
+        h+='<div id="gt-stuck" data-since="'+(st.lastAct||0)+'" style="display:'+(st.lastAct&&Date.now()-st.lastAct>150000?"block":"none")+';text-align:center;margin-top:12px"><span onclick="gtSkipMember(\''+gtEsc(t.user_id)+'\')" style="font-size:12px;color:var(--crm);cursor:pointer;padding:6px;text-decoration:underline">Ohne '+gtEsc(gtFirst(t.name))+' weitermachen</span></div>';
+      }
+      h+='</div>';
+    }
+    if(st.cur+1<exs.length)h+='<div style="padding:11px 18px;background:var(--cr);border-top:0.5px solid var(--crb);font-size:12px;color:var(--crm)">Danach: <span style="font-weight:700;color:var(--crt)">'+gtEsc(exs[st.cur+1].name)+'</span></div>';
+    h+='</div>';
+  }
+  // Uebersicht der Uebungen (kompakt)
+  var mine=gtMyDone();
+  h+='<div style="background:#fff;border:0.5px solid var(--crb);border-radius:16px;padding:6px 14px;margin-bottom:10px">';
+  exs.forEach(function(e,i){
+    var need=parseInt(e.sets)||0,dn=Math.min(need,mine[i]||0);
+    var isCur=i===st.cur,allDone=st.cur<0||i<st.cur;
+    var dot=allDone?'<div style="width:20px;height:20px;border-radius:50%;background:'+col+';color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center">\u2713</div>'
+      :isCur?'<div style="width:20px;height:20px;border-radius:50%;border:2px solid '+col+';box-sizing:border-box;display:flex;align-items:center;justify-content:center"><div style="width:8px;height:8px;border-radius:50%;background:'+col+'"></div></div>'
+      :'<div style="width:20px;height:20px;border-radius:50%;border:1.5px solid var(--crb);box-sizing:border-box"></div>';
+    h+='<div style="display:flex;align-items:center;gap:11px;padding:10px 0;'+(i<exs.length-1?'border-bottom:0.5px solid var(--crb);':'')+(allDone?'opacity:0.6':'')+'">'+dot;
+    h+='<div style="flex:1;min-width:0;font-size:13.5px;font-weight:'+(isCur?'800':'600')+';color:var(--crt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+gtEsc(e.name)+'</div>';
+    h+='<div style="font-size:11.5px;font-weight:700;color:var(--crm)">'+dn+'/'+need+'</div></div>';
+  });
+  h+='</div>';
+  h+='<div style="display:flex;justify-content:center;gap:18px;margin:2px 0 14px">';
+  if(window.__gt.role==="host")h+='<span onclick="gtOpenInvite()" style="font-size:12px;color:var(--crm);cursor:pointer;padding:6px;font-weight:600">Weitere einladen</span>';
+  h+='<span onclick="gtLeave()" style="font-size:12px;color:var(--crm);cursor:pointer;padding:6px;font-weight:600">Gemeinsames Training verlassen</span>';
+  h+='</div>';
+  container.innerHTML=h;
+  return true;
+}
 
 // Kunden-Seite: Kundenakte finden (online-Kopie "coachRemote" oder lokale Akte auf diesem Geraet)
 function mcStore(){
