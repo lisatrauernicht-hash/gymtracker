@@ -507,15 +507,6 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
   </div>
   <div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:6px 12px;flex:1;overflow-y:auto" id="idea-list"></div>
 </div>
-<div id="cardio-overlay" style="display:none;position:fixed;inset:0;background:rgba(10,10,14,0.96);z-index:260;flex-direction:column;align-items:center;justify-content:center;padding:24px">
-  <div style="font-size:12px;color:var(--muted);letter-spacing:2px;font-weight:700;text-transform:uppercase" id="cardio-name-lbl">Cardio</div>
-  <div id="cardio-time" style="font-size:64px;font-weight:800;letter-spacing:-2px;font-variant-numeric:tabular-nums;margin:10px 0 26px">00:00</div>
-  <div style="display:flex;gap:10px;width:100%;max-width:320px">
-    <button id="cardio-pause-btn" onclick="cardioPause()" style="flex:1;padding:15px;border-radius:14px;border:0.5px solid var(--border);background:var(--card);color:var(--text);font-size:14px;font-weight:700;cursor:pointer">Pause</button>
-    <button onclick="cardioFinish()" style="flex:1;padding:15px;border-radius:14px;border:none;background:var(--accent);color:#111;font-size:14px;font-weight:800;cursor:pointer">Beenden &amp; speichern</button>
-  </div>
-  <button onclick="cardioCancel()" style="margin-top:14px;background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:8px">Abbrechen (ohne Speichern)</button>
-</div>
 
 <div class="screen" id="screen-session" style="background:var(--cr)">
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
@@ -3131,50 +3122,8 @@ function renderIdeas(){
   });
   el.innerHTML=h;
 }
-var cardioLog=(function(){try{var x=JSON.parse(localStorage.getItem("cardioLog")||"{}");return x&&typeof x==="object"?x:{};}catch(e){return {};}})();
-function saveCardioLog(){try{localStorage.setItem("cardioLog",JSON.stringify(cardioLog));}catch(e){}}
 var stepsLog=(function(){try{var x=JSON.parse(localStorage.getItem("stepsLog")||"{}");return x&&typeof x==="object"?x:{};}catch(e){return {};}})();
 function saveStepsLog(){try{localStorage.setItem("stepsLog",JSON.stringify(stepsLog));}catch(e){}}
-var cardioT=null,cardioSec=0,cardioRun=false,cardioDate=null;
-function cardioTick(){if(cardioRun){cardioSec++;var m=Math.floor(cardioSec/60),sx=cardioSec%60;var el=document.getElementById("cardio-time");if(el)el.textContent=String(m).padStart(2,"0")+":"+String(sx).padStart(2,"0");}}
-function cardioStart(){
-  cardioDate=selDate;cardioSec=0;cardioRun=true;
-  document.getElementById("cardio-time").textContent="00:00";
-  document.getElementById("cardio-pause-btn").textContent="Pause";
-  var nm=(document.getElementById("day-cardio-name")||{}).value||"";
-  document.getElementById("cardio-name-lbl").textContent=nm.trim()||"Cardio";
-  document.getElementById("cardio-overlay").style.display="flex";
-  if(cardioT)clearInterval(cardioT);
-  cardioT=setInterval(cardioTick,1000);
-}
-function cardioPause(){cardioRun=!cardioRun;document.getElementById("cardio-pause-btn").textContent=cardioRun?"Pause":"Weiter";}
-function cardioCancel(){cardioRun=false;if(cardioT){clearInterval(cardioT);cardioT=null;}document.getElementById("cardio-overlay").style.display="none";}
-function cardioFinish(){
-  cardioRun=false;if(cardioT){clearInterval(cardioT);cardioT=null;}
-  var min=Math.max(1,Math.round(cardioSec/60));
-  var nm=document.getElementById("cardio-name-lbl").textContent||"Cardio";
-  cardioAddEntry(cardioDate||selDate,nm,min);
-  document.getElementById("cardio-overlay").style.display="none";
-}
-function cardioAddEntry(date,name,min){
-  if(!cardioLog[date])cardioLog[date]=[];
-  cardioLog[date].push({n:name||"Cardio",min:min});
-  saveCardioLog();renderDayActivity();
-}
-function cardioAddManual(){
-  var nm=(document.getElementById("day-cardio-name")||{}).value||"";
-  var mv=parseInt((document.getElementById("day-cardio-min")||{}).value,10);
-  var err=document.getElementById("day-activity-err");
-  if(!mv||mv<1||mv>600){if(err)err.textContent="Bitte Minuten zwischen 1 und 600 angeben.";return;}
-  if(err)err.textContent="";
-  cardioAddEntry(selDate,nm.trim()||"Cardio",mv);
-}
-function cardioDelete(date,idx){
-  if(!cardioLog[date])return;
-  cardioLog[date].splice(idx,1);
-  if(!cardioLog[date].length)delete cardioLog[date];
-  saveCardioLog();renderDayActivity();
-}
 function stepsSave(){
   var v=(document.getElementById("day-steps")||{}).value;
   var err=document.getElementById("day-activity-err");
@@ -3187,28 +3136,8 @@ function stepsSave(){
 function renderDayActivity(){
   var el=document.getElementById("day-activity");if(!el||!selDate)return;
   var h='';
-  // Cardio-Einträge des Tages
-  var list=cardioLog[selDate]||[];
-  if(list.length){
-    list.forEach(function(c,i){
-      h+='<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--card2);border-radius:11px;margin-bottom:6px">';
-      h+='<div style="width:4px;height:22px;border-radius:4px;background:#3a8a6a"></div>';
-      h+='<div style="flex:1"><div style="font-size:13px;font-weight:700">'+c.n+'</div></div>';
-      h+='<div style="font-size:13px;font-weight:700">'+c.min+' Min</div>';
-      h+='<div onclick="cardioDelete(\''+selDate+'\','+i+')" style="color:var(--muted);font-size:15px;cursor:pointer;padding:2px 6px">\u2715</div></div>';
-    });
-    h+='<div style="height:6px"></div>';
-  }
-  // Cardio-Eingabe
-  h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Cardio</div>';
-  h+='<input type="text" id="day-cardio-name" placeholder="Was? (z.\u2009B. Laufband, Radfahren)" style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:11px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:13.5px;outline:none;margin-bottom:8px">';
-  h+='<div style="display:flex;gap:8px;margin-bottom:6px">';
-  h+='<button onclick="cardioStart()" style="flex:1.4;padding:12px;border-radius:11px;border:none;background:var(--accent);color:#111;font-size:12.5px;font-weight:800;cursor:pointer">Stoppuhr starten</button>';
-  h+='<input type="text" inputmode="numeric" id="day-cardio-min" placeholder="Min" maxlength="3" style="width:64px;box-sizing:border-box;padding:11px 6px;border-radius:11px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:13.5px;text-align:center;outline:none">';
-  h+='<button onclick="cardioAddManual()" style="flex:1;padding:12px;border-radius:11px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer">Eintragen</button>';
-  h+='</div>';
   // Schritte
-  h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:12px 0 6px">Schritte</div>';
+  h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:0 0 6px">Schritte</div>';
   h+='<div style="display:flex;gap:8px;align-items:center">';
   h+='<input type="text" inputmode="numeric" id="day-steps" placeholder="z.\u2009B. 8500" maxlength="6" value="'+(stepsLog[selDate]!==undefined?stepsLog[selDate]:"")+'" style="flex:1;box-sizing:border-box;padding:11px 12px;border-radius:11px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:13.5px;outline:none">';
   h+='<button onclick="stepsSave()" style="padding:11px 16px;border-radius:11px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer">Speichern</button>';
@@ -3915,7 +3844,6 @@ function openDayReview(date){
   var tracking=document.getElementById("dr-tracking");var items=[];
   if(weightLog[date])items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:11px;font-weight:700;color:var(--muted)">kg</span><div><div style="font-size:11px;color:var(--muted)">Gewicht</div><div style="font-size:14px;font-weight:700">'+parseFloat(weightLog[date]).toFixed(1)+' kg</div></div></div>');
   if(stepsLog[date]!==undefined)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:11px;font-weight:700;color:var(--muted)">GEH</span><div><div style="font-size:11px;color:var(--muted)">Schritte</div><div style="font-size:14px;font-weight:700">'+stepsLog[date].toLocaleString("de-DE")+'</div></div></div>');
-  (cardioLog[date]||[]).forEach(function(c){items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:rgba(58,138,106,0.15);border-radius:10px"><span style="font-size:11px;font-weight:700;color:#3a8a6a">CARDIO</span><div><div style="font-size:11px;color:var(--muted)">'+c.n+'</div><div style="font-size:14px;font-weight:700">'+c.min+' Min</div></div></div>');});
   var ds=getDaySessions(date).filter(function(s){return s.tag&&!s.rest;});
   if(ds.length>0){var s0=ds[0];if(s0.mood)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:20px">'+["","&#128564;","&#128533;","&#128528;","&#128522;","&#128293;"][s0.mood]+'</span><div><div style="font-size:11px;color:var(--muted)">Stimmung</div><div style="font-size:13px;font-weight:600">'+["","Müde","Schlecht","Okay","Gut","Energiegeladen"][s0.mood]+'</div></div></div>');if(s0.periode)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:rgba(155,74,106,0.1);border-radius:10px"><span style="font-size:12px;font-weight:700;color:#9b4a6a">P</span><div><div style="font-size:11px;color:var(--muted)">Periode</div><div style="font-size:13px;font-weight:600;color:#9b4a6a">Ja</div></div></div>');if(s0.dauer)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:12px;font-weight:700;color:var(--muted)">Zeit</span><div><div style="font-size:11px;color:var(--muted)">Dauer</div><div style="font-size:14px;font-weight:700">'+s0.dauer+' Min</div></div></div>');}
   tracking.innerHTML=items.length>0?items.join(""):'<div style="font-size:13px;color:var(--muted)">Keine Daten</div>';
