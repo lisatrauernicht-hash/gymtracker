@@ -972,6 +972,12 @@ function obWeightNext(){
 }
 function obDaysNext(){if(!obNumDays)return;obPlan=[];for(var i=0;i<obNumDays;i++)obPlan.push({name:"Tag "+(i+1),selectedMuscles:[],muscles:[],exercises:{}});showObScreen("screen-ob-promo");}
 
+(function(){
+  try{
+    var _rpb=renderPlanBuilder;
+    renderPlanBuilder=function(){var r=_rpb.apply(this,arguments);try{var sc=document.getElementById("screen-ob-plan");if(sc&&sc.classList.contains("active"))obProgressSave("screen-ob-plan");}catch(e){}return r;};
+  }catch(e){}
+})();
 function obPromoSkip(){obCurrentDayIdx=0;obPlanSubStep="muscles";obSelectedMuscles=obPlan[0].selectedMuscles||[];renderPlanBuilder();showObScreen("screen-ob-plan");}
 
 function renderPlanBuilder(){
@@ -1491,7 +1497,7 @@ function obFinish(){
   localStorage.setItem("userName",obName);
   localStorage.setItem("userGender",obGender);
   localStorage.setItem("cycleTrack",obGender==="female"&&obCycleTrack?"1":"0");
-  localStorage.setItem("onboardingDone","1");localStorage.setItem("userKreatin",obKreatin?"1":"0");
+  localStorage.setItem("onboardingDone","1");localStorage.setItem("userKreatin",obKreatin?"1":"0");obProgressClear();
   // Save starting weight from onboarding into weightLog for today
   var _wd=new Date();
   var _wt=_wd.getFullYear()+"-"+String(_wd.getMonth()+1).padStart(2,"0")+"-"+String(_wd.getDate()).padStart(2,"0");
@@ -1506,7 +1512,7 @@ function obSkipPlan(){
   localStorage.setItem("userName",obName);
   localStorage.setItem("userGender",obGender);
   localStorage.setItem("cycleTrack",obGender==="female"&&obCycleTrack?"1":"0");
-  localStorage.setItem("onboardingDone","1");localStorage.setItem("userKreatin",obKreatin?"1":"0");
+  localStorage.setItem("onboardingDone","1");localStorage.setItem("userKreatin",obKreatin?"1":"0");obProgressClear();
   try{
     if(obStartWeight){
       var _wd=new Date();
@@ -1517,7 +1523,46 @@ function obSkipPlan(){
   }catch(e){}
   initApp();
 }
-function showObScreen(id){document.querySelectorAll(".screen-full").forEach(function(s){s.classList.remove("active");s.style.display="none";});var el=document.getElementById(id);if(el){el.classList.add("active");el.style.display="flex";}}
+function showObScreen(id){document.querySelectorAll(".screen-full").forEach(function(s){s.classList.remove("active");s.style.display="none";});var el=document.getElementById(id);if(el){el.classList.add("active");el.style.display="flex";}obProgressSave(id);}
+// Einstiegsfragen: Zwischenstand nach jedem Schritt merken, damit Neuladen nicht alles zuruecksetzt
+function obProgressSave(id){
+  try{
+    if(localStorage.getItem("onboardingDone")==="1")return;
+    if(!/^screen-ob-/.test(id||""))return;
+    if(planEditMode||window.__coachPlanCtx)return;
+    localStorage.setItem("obProgress",JSON.stringify({s:id,name:obName,gender:obGender,cycle:obCycleTrack,w:obStartWeight,k:obKreatin,days:obNumDays,plan:obPlan,di:obCurrentDayIdx,pause:obDefaultPause}));
+  }catch(e){}
+}
+function obProgressClear(){try{localStorage.removeItem("obProgress");}catch(e){}}
+function obResume(){
+  var p=null;try{p=JSON.parse(localStorage.getItem("obProgress")||"null");}catch(e){p=null;}
+  if(!p||!p.s||!document.getElementById(p.s))return false;
+  try{
+    if(p.name)obName=p.name;
+    obGender=p.gender||"";obCycleTrack=p.cycle===undefined?null:p.cycle;
+    if(typeof p.w==="number")obStartWeight=p.w;
+    obKreatin=!!p.k;obNumDays=p.days||0;
+    obPlan=Array.isArray(p.plan)?p.plan:[];
+    obCurrentDayIdx=Math.min(p.di||0,Math.max(0,obPlan.length-1));
+    if(p.pause)obDefaultPause=p.pause;
+    var s=p.s;
+    if((s==="screen-ob-promo"||s==="screen-ob-pro"||s==="screen-ob-plan"||s==="screen-ob-pause"||s==="screen-ob-finish")&&!obPlan.length)s="screen-ob-days";
+    var wd=document.getElementById("ob-weight-display");if(wd)wd.textContent=obStartWeight.toFixed(1)+" kg";
+    var fn=document.getElementById("finish-name-text");if(fn)fn.textContent="Hey "+obName+" \u2014 dein Plan steht. Ab heute wird gearbeitet.";
+    if(s==="screen-ob-kreatin"){obWeightNext();}
+    else if(s==="screen-ob-days"){obKreatinNext();}
+    else if(s==="screen-ob-pro"){showObScreen("screen-ob-promo");}
+    else if(s==="screen-ob-plan"){obPlanSubStep="muscles";obAreaQueue=[];obAreaQueueIdx=0;obSelectedMuscles=(obPlan[obCurrentDayIdx]&&obPlan[obCurrentDayIdx].selectedMuscles)||[];renderPlanBuilder();showObScreen("screen-ob-plan");}
+    else if(s==="screen-ob-pause"){showObScreen("screen-ob-pause");renderPauseOptions();}
+    else{showObScreen(s);}
+    return true;
+  }catch(e){return false;}
+}
+function obStart(){
+  if(obResume())return;
+  var first=document.getElementById(obFirstScreen());
+  if(first){first.style.display="flex";first.classList.add("active");}
+}
 
 var PLAN={};
 var sessions=JSON.parse(localStorage.getItem("ts")||"{}");
@@ -2827,7 +2872,7 @@ function resetOnboarding(){
     'Dein aktueller Trainingsplan wird zurückgesetzt und du startest die Konfiguration neu. Deine bereits absolvierten Trainingseinheiten, dein Gewichtsverlauf und deine eigenen Übungen bleiben gespeichert.',
     'Neu konfigurieren',
     function(){
-      localStorage.removeItem("onboardingDone");
+      localStorage.removeItem("onboardingDone");obProgressClear();
       localStorage.removeItem("userPlan");
       localStorage.removeItem("userName");
       localStorage.removeItem("userGender");
@@ -5124,7 +5169,56 @@ function coachUnread(c){return c.chat.filter(function(m){return m.from!=="coach"
 function coachUnreadTotal(){var n=0;coachClients.forEach(function(c){n+=coachUnread(c);});return n;}
 window.__coachArea=null;window.__coachClient=null;window.__coachClientTab=null;window.__coachMg=null;window.__coachMgList=false;window.__coachTplPick=false;window.__coachNewClient=false;window.__coachImport=false;window.__coachImportPreview=null;window.__coachDelArm=null;window.__coachSearch="";window.__coachTplAssign=null;window.__coachMealEdit=null;window.__coachMealAssign=null;window.__coachApptForm=false;
 function openCoach(){try{var meO=authCurrent();if(meO&&meO.role==="coach"&&localStorage.getItem("coachMode")!=="1")localStorage.setItem("coachMode","1");}catch(e){}document.getElementById("coach-overlay").style.display="flex";window.__coachArea=null;window.__coachClient=null;window.__coachNewClient=false;window.__coachSearch="";window.__coachDelArm=null;renderCoach();}
-function closeCoach(){document.getElementById("coach-overlay").style.display="none";}
+function closeCoach(){
+  document.getElementById("coach-overlay").style.display="none";
+  try{
+    if(localStorage.getItem("onboardingDone")!=="1"){
+      var pc=document.getElementById("profile-choice");if(pc)pc.style.display="none";
+      var nav=document.getElementById("bottom-nav");if(nav)nav.style.display="none";
+      document.querySelectorAll(".screen").forEach(function(sc){sc.style.display="none";sc.classList.remove("active");});
+      obStart();
+    }
+  }catch(e){}
+}
+// Coach-Konto, das noch kein Privatprofil hat: direkt in den Coach-Bereich
+function coachStartDirect(){
+  try{var me=authCurrent();return !!(me&&me.role==="coach");}catch(e){return false;}
+}
+// Kurze Coach-Fragen beim ersten Start (das sehen die Kunden)
+function coachNeedsSetup(){
+  return !coachProfile.setupDone&&!coachProfile.name&&!(coachClients&&coachClients.length);
+}
+function coachSetupSave(skip){
+  var g=function(id){var e=document.getElementById(id);return e?(e.value||"").trim():"";};
+  var err=document.getElementById("cs-err");
+  if(!skip){
+    var n=g("cs-name");
+    if(!n){if(err)err.textContent="Bitte gib deinen Namen an.";return;}
+    coachProfile.name=n;coachProfile.company=g("cs-company");coachProfile.tagline=g("cs-tagline");
+  }
+  coachProfile.setupDone=true;
+  saveCoachProfile();
+  try{if(typeof csSoon==="function"){window.__cs.pushed={};csSoon(300);}}catch(e){}
+  renderCoach();
+}
+function renderCoachSetup(el){
+  var me=authCurrent()||{};
+  var inp='width:100%;box-sizing:border-box;padding:12px 13px;border-radius:11px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:14px;outline:none;margin-bottom:12px';
+  var lb=function(t){return '<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:0 2px 6px">'+t+'</div>';};
+  var h='<div style="max-width:440px;margin:24px auto 0">';
+  h+='<div style="font-size:22px;font-weight:800;text-align:center">Willkommen, Coach</div>';
+  h+='<div style="font-size:12.5px;color:var(--muted);text-align:center;line-height:1.55;margin:6px 0 22px">Das sehen deine Kunden, wenn sie sich mit dir verbinden. Du kannst alles sp\u00e4ter in den Einstellungen \u00e4ndern.</div>';
+  h+='<div style="background:var(--card);border:0.5px solid var(--border);border-radius:var(--radius);padding:16px">';
+  h+=lb("Dein Name *")+'<input type="text" id="cs-name" value="'+coachEsc(me.name||"").replace(/"/g,"&quot;")+'" placeholder="z.\u2009B. Lisa Marie" style="'+inp+'">';
+  h+=lb("Studio / Firma")+'<input type="text" id="cs-company" placeholder="optional" style="'+inp+'">';
+  h+=lb("Kurzbeschreibung")+'<input type="text" id="cs-tagline" placeholder="z.\u2009B. Personal Training & Ern\u00e4hrung" style="'+inp+'">';
+  h+='<div id="cs-err" style="font-size:11px;color:#ff5050;min-height:13px;margin-bottom:6px"></div>';
+  h+='<button onclick="coachSetupSave(false)" style="width:100%;padding:14px;border-radius:13px;border:none;background:var(--accent);color:#111;font-size:14px;font-weight:800;cursor:pointer">Los geht\u2019s</button>';
+  h+='</div>';
+  h+='<button onclick="coachSetupSave(true)" style="width:100%;margin-top:10px;padding:11px;border-radius:12px;border:none;background:none;color:var(--muted);font-size:12px;cursor:pointer">Sp\u00e4ter</button>';
+  h+='</div>';
+  el.innerHTML=h;
+}
 function coachActivate(){try{localStorage.setItem("coachMode","1");}catch(e){}renderCoach();}
 function coachDeactivate(){try{localStorage.removeItem("coachMode");}catch(e){}window.__coachArea=null;window.__coachClient=null;renderCoach();}
 function coachGenCode(){var c="STRV-";var A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";for(var i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];return c;}
@@ -6149,6 +6243,7 @@ function renderCoach(){
   coachNavUpdate();
   var el=document.getElementById("coach-body");if(!el)return;
   var h='';
+  if(coachActive()&&coachNeedsSetup()){renderCoachSetup(el);return;}
   if(!coachActive()){
     h+='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:22px 18px;text-align:center;margin-top:20px">';
     h+='';
@@ -7988,9 +8083,10 @@ window.addEventListener("load",function(){
   var nav=document.getElementById("bottom-nav");if(nav)nav.style.display="none";
   if(localStorage.getItem("onboardingDone")==="1"){
     initApp();
+  } else if(coachStartDirect()){
+    openCoach();
   } else {
-    var first=document.getElementById(obFirstScreen());
-    if(first){first.style.display="flex";first.classList.add("active");}
+    obStart();
   }
 });
 
@@ -8313,12 +8409,13 @@ function csCoachName(){
   var cp=csRaw("coachProfile",{})||{};var me=authCurrent()||{};
   return cp.name||me.name||"";
 }
+function csCoachInfo(){var cp=csRaw("coachProfile",{})||{};return {company:cp.company||"",tagline:cp.tagline||""};}
 function csCoachPush(sb){
   var list=(typeof coachClients!=="undefined"&&coachClients)||[];
   var jobs=[];
   list.forEach(function(c){
     if(!c||!c.code)return;
-    var row={local_id:String(c.id),code:String(c.code).toUpperCase(),client_name:c.name||"",coach_name:csCoachName(),shared:{mealPlan:c.mealPlan||null,days:c.days||[]},updated_at:new Date().toISOString()};
+    var row={local_id:String(c.id),code:String(c.code).toUpperCase(),client_name:c.name||"",coach_name:csCoachName(),shared:{mealPlan:c.mealPlan||null,days:c.days||[],coach:csCoachInfo()},updated_at:new Date().toISOString()};
     var sig=JSON.stringify([row.code,row.client_name,row.coach_name,row.shared]);
     if(window.__cs.pushed[row.local_id]===sig)return;
     jobs.push(sb.from("client_links").upsert(row,{onConflict:"coach_id,local_id"}).select("id").single().then(function(res){
@@ -8390,7 +8487,7 @@ function csClientPull(sb,uid){
       if(r[0].error||r[1].error)return false;
       var old=mine&&mine.linkId===l.id?mine:null;
       var sh=l.shared||{};
-      var rec={id:"L"+l.id,linkId:l.id,accountId:uid,_remote:true,name:l.client_name||"",code:l.code||"",coachName:l.coach_name||"",mealPlan:sh.mealPlan||null,days:sh.days||[],
+      var rec={id:"L"+l.id,linkId:l.id,accountId:uid,_remote:true,name:l.client_name||"",code:l.code||"",coachName:l.coach_name||"",coachInfo:sh.coach||{},mealPlan:sh.mealPlan||null,days:sh.days||[],
         chat:csMergeChat(old?old.chat:[],r[0].data||[]),inbody:csMergeInbody(old?old.inbody:[],r[1].data||[],false)};
       return Promise.all([csPushChat(sb,l.id,rec.chat,"client"),csPushInbody(sb,l.id,rec.inbody)]).then(function(){
         var before=JSON.stringify(mine);
@@ -9269,7 +9366,10 @@ function renderMyCoach(){
   var h='';
   h+='<div style="background:linear-gradient(150deg,rgba(200,241,53,0.14),var(--card) 70%),var(--card);border:1px solid rgba(200,241,53,0.3);border-radius:16px;padding:14px;margin-bottom:12px">';
   var cName=c._remote?c.coachName:cp.name;
+  var cInfo=c._remote?(c.coachInfo||{}):{company:cp.company||"",tagline:cp.tagline||""};
   h+='<div style="font-size:15px;font-weight:800">'+(cName?coachEsc(cName):"Dein Coach")+'</div>';
+  var cSub=[cInfo.tagline,cInfo.company].filter(function(x){return x;}).join(" \u00b7 ");
+  if(cSub)h+='<div style="font-size:11.5px;color:var(--text);margin-top:3px">'+coachEsc(cSub)+'</div>';
   h+='<div style="font-size:10.5px;color:var(--muted);margin-top:2px">Verbunden als '+coachEsc(c.name)+' \u00b7 Code '+coachEsc(c.code||"")+'</div>';
   h+='</div>';
   // Chat
