@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Strive">
 <meta name="theme-color" content="#0f0f12">
 <title>Strive</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onerror="window.__sbLoadFail=1"></script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
@@ -407,12 +408,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
   </div>
   <div id="break-list"></div>
   <div id="kreatin-reminder" style="display:none"></div>
-  <div style="margin-top:24px">
-    <div id="settings-banner" onclick="openSettingsPage()" style="position:relative;display:flex;align-items:center;justify-content:center;gap:9px;background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:14px 15px;cursor:pointer">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text);flex-shrink:0"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-      <div style="font-size:14px;font-weight:700;color:var(--text)">Einstellungen</div>
-      <div id="settings-badge" style="display:none;min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:#111;font-size:10px;font-weight:800;align-items:center;justify-content:center;padding:0 5px">0</div>
-    </div>
+  <div style="margin-top:40px">
     <div style="text-align:center">
       <button onclick="resetOnboarding()" style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;text-decoration:underline;margin-top:16px">Profil neu konfigurieren</button>
       <div style="margin-top:14px;font-size:10px;letter-spacing:1px;color:var(--muted2);text-transform:uppercase">&copy; 2026 Strive &#183; Alle Rechte vorbehalten</div>
@@ -467,7 +463,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
     <div id="auth-err" style="font-size:11.5px;color:#ff5050;min-height:15px;margin-bottom:8px;text-align:center"></div>
     <button id="auth-submit" onclick="authSubmit()" style="width:100%;padding:15px;border-radius:13px;border:none;background:var(--accent);color:#111;font-size:14.5px;font-weight:800;cursor:pointer">Anmelden</button>
     <div id="auth-switch" onclick="authToggle()" style="text-align:center;font-size:12px;color:var(--muted);margin-top:16px;cursor:pointer">Noch kein Konto? <span style="color:var(--accent);font-weight:800">Registrieren</span></div>
-    <div style="text-align:center;font-size:9.5px;color:var(--muted2);margin-top:22px;line-height:1.5">Prototyp: Konten werden lokal auf diesem Ger\u00e4t gespeichert.<br>Mit dem Backend (Phase 2) funktionieren sie ger\u00e4te\u00fcbergreifend.</div>
+    <div style="text-align:center;font-size:9.5px;color:var(--muted2);margin-top:22px;line-height:1.5"><span id="auth-mode-note">Konten werden lokal auf diesem Ger\u00e4t gespeichert.</span></div>
   </div>
 </div>
 <div id="coach-overlay" style="display:none;position:fixed;inset:0;z-index:250;background:var(--bg);flex-direction:column">
@@ -594,8 +590,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
 </div>
 
 <div class="screen" id="screen-settings">
-  <div onclick="showScreen('cal');setNav('cal')" style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:14px;cursor:pointer">‹ Zurück</div>
-  <div style="font-size:21px;font-weight:800;margin-bottom:18px;text-align:center">Einstellungen</div>
+  <div style="font-size:21px;font-weight:800;margin:4px 0 18px;text-align:center">Mehr</div>
   <div id="settings-content"></div>
 </div>
 
@@ -605,15 +600,12 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
 </div>
 
 <div class="screen" id="screen-friends">
+  <div onclick="openSettingsPage()" style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:12px;cursor:pointer">‹ Mehr</div>
   <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px">
     <div><div class="heading">Freunde</div><div style="font-size:13px;color:var(--muted);margin-top:4px">Motivation durch eure gemeinsame Konstanz</div></div>
     <button onclick="window.__friendNew=true;renderFriends()" style="width:34px;height:34px;border-radius:11px;border:none;background:var(--accent);color:#111;font-size:18px;font-weight:800;cursor:pointer;flex-shrink:0">+</button>
   </div>
   <div id="friends-content"></div>
-  <div id="account-row" style="display:flex;align-items:center;justify-content:space-between;background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:11px 13px;margin-top:14px">
-    <div style="font-size:11px;color:var(--muted)" id="account-label">Konto</div>
-    <div onclick="authLogout()" style="font-size:11px;font-weight:800;color:#ff5050;cursor:pointer">Abmelden</div>
-  </div>
 </div>
 
 <div class="screen" id="screen-analyse">
@@ -680,13 +672,13 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
   <button class="nav-item active" id="nav-cal" onclick="showScreen('cal');setNav('cal')"><span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5"/><circle cx="12" cy="14.5" r="1.6" fill="currentColor" stroke="none"/></svg></span><span>Kalender</span></button>
   <button class="nav-item" id="nav-gewicht" onclick="showScreen('gewicht');openGewicht();setNav('gewicht')"><span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.5" r="2.6"/><path d="M12 8.6v6M12 14.6l-3 4.9M12 14.6l3 4.9M7 10.6l5-1.4 5 1.4"/></svg></span><span>Körper</span></button>
   <button class="nav-item" id="nav-analyse" onclick="showScreen('analyse');renderAnalyse();setNav('analyse')"><span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V13M9.3 20V9M14.6 20v-6M20 20V4.5"/></svg></span><span>Analyse</span></button>
-  <button class="nav-item" id="nav-friends" onclick="renderFriends();showScreen('friends');setNav('friends')"><span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.4 2.8-5.2 5.5-5.2s4.9 1.8 5.5 5.2"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 4.8M17.5 14.9c1.7.7 2.7 2.4 3 5.1"/></svg></span><span>Freunde</span></button>
-  <button class="nav-item" id="nav-plan" onclick="showScreen('plan-edit');renderPlanEdit();setPlanHeaderMode('plan');setNav('plan')"><span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h11.5a2 2 0 0 1 2 2V19.5H7a2 2 0 0 1-2-2V4.5Z"/><path d="M5 4.5V17a2 2 0 0 0 2 2h11.5"/><path d="M9 9h6.5M9 12.5h4.5"/></svg></span><span>Plan</span></button>
-  <button class="nav-item" id="nav-food" onclick="switchWorld('food')"><span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5c-4.2 0-7-3.1-7-7.2C5 9.8 7.3 7.5 10 7.5c.9 0 2 .4 2 .4s1.1-.4 2-.4c2.7 0 5 2.3 5 5.8 0 4.1-2.8 7.2-7 7.2z"/><path d="M12 7.5c0-2 1-3.5 3-4.2"/></svg></span><span>Ernährung</span></button>
+      <button class="nav-item" id="nav-food" onclick="switchWorld('food')"><span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5c-4.2 0-7-3.1-7-7.2C5 9.8 7.3 7.5 10 7.5c.9 0 2 .4 2 .4s1.1-.4 2-.4c2.7 0 5 2.3 5 5.8 0 4.1-2.8 7.2-7 7.2z"/><path d="M12 7.5c0-2 1-3.5 3-4.2"/></svg></span><span>Ernährung</span></button>
+  <button class="nav-item" id="nav-settings" onclick="openSettingsPage();setNav('settings')" style="position:relative"><span class="nav-icon" style="position:relative"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg><span id="nav-settings-badge" style="display:none;position:absolute;top:-4px;right:-7px;min-width:15px;height:15px;border-radius:8px;background:var(--accent);color:#111;font-size:9px;font-weight:800;align-items:center;justify-content:center;padding:0 4px">0</span></span><span>Mehr</span></button>
 </div>
 <div id="screen-plan-edit" class="screen" style="display:none;flex-direction:column;height:100vh">
   <div style="padding:calc(var(--safe-top)+20px) 16px 12px;border-bottom:0.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between">
     <div>
+      <div onclick="openSettingsPage()" style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px;cursor:pointer">‹ Mehr</div>
       <div id="plan-edit-title" style="font-size:24px;font-weight:800;letter-spacing:-0.5px">Plan bearbeiten</div>
       <div id="plan-edit-sub" style="font-size:13px;color:var(--muted);margin-top:4px">Übungen hinzufügen oder entfernen</div>
     </div>
@@ -737,7 +729,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
 <script>(function(){
   try{
     var RAW=window.localStorage;
-    var GLOBALKEYS=/^(accounts|session|coach)/;
+    var GLOBALKEYS=/^(accounts|session|coach|sb-)/;
     function acc(){try{return RAW.getItem("session")||"";}catch(e){return "";}}
     function pref(k){var a=acc();return (a&&!GLOBALKEYS.test(k))?("u"+a+":"+k):k;}
     var wrapped={
@@ -1396,7 +1388,7 @@ function finishNewDay(){
   // Return to app plan tab
   document.querySelectorAll(".screen-full").forEach(function(s){s.classList.remove("active");s.style.display="none";});
   var nav=document.getElementById("bottom-nav");if(nav)nav.style.display="flex";
-  showScreen("plan-edit");setNav("plan");renderPlanEdit();
+  showScreen("plan-edit");setNav("settings");renderPlanEdit();
 }
 
 function obPlanBack(){
@@ -1434,7 +1426,7 @@ function obPlanBack(){
     planEditMode=false;
     document.querySelectorAll(".screen-full").forEach(function(s){s.classList.remove("active");s.style.display="none";});
     var nav=document.getElementById("bottom-nav");if(nav)nav.style.display="flex";
-    showScreen("plan-edit");setNav("plan");renderPlanEdit();
+    showScreen("plan-edit");setNav("settings");renderPlanEdit();
   }
   else showObScreen("screen-ob-promo");
 }
@@ -5501,8 +5493,13 @@ function coachMealAssign(cid,pid){
 function coachMealRemove(cid){var c=coachGet(cid);if(!c)return;delete c.mealPlan;saveCoachClients();renderCoach();}
 function coachMealMacros(kcal,w){
   var k=parseFloat(String(kcal).replace(",","."))||0;
-  if(!k)return null;
-  return {p:Math.round(k*(w.p/100)/4),c:Math.round(k*(w.c/100)/4),f:Math.round(k*(w.f/100)/9)};
+  if(!k||!w)return null;
+  var pv=parseFloat(String(w.p).replace(",","."))||0;
+  var cv=parseFloat(String(w.c).replace(",","."))||0;
+  var fv=parseFloat(String(w.f).replace(",","."))||0;
+  var sum=pv+cv+fv;
+  if(sum<=0)return null;
+  return {p:Math.round(k*(pv/sum)/4),c:Math.round(k*(cv/sum)/4),f:Math.round(k*(fv/sum)/9)};
 }
 // ---- Termine ----
 window.__coachCalY=(new Date()).getFullYear();window.__coachCalM=(new Date()).getMonth()+1;
@@ -8058,6 +8055,41 @@ function friendAdd(){
   window.__friendNew=false;
   saveFriends();renderFriends();
 }
+function friendSwipeBind(){
+  var cards=document.querySelectorAll("#friends-content .fswipe");
+  for(var i=0;i<cards.length;i++){(function(card){
+    if(card.dataset.sw)return;
+    card.dataset.sw="1";
+    var startX=0,startY=0,dx=0,swiping=false;
+    card.addEventListener("touchstart",function(ev){
+      if(!ev.touches||!ev.touches.length)return;
+      startX=ev.touches[0].clientX;startY=ev.touches[0].clientY;dx=0;swiping=false;
+      card.style.transition="none";
+    },{passive:true});
+    card.addEventListener("touchmove",function(ev){
+      if(!ev.touches||!ev.touches.length)return;
+      var mx=ev.touches[0].clientX-startX;
+      var my=ev.touches[0].clientY-startY;
+      if(!swiping&&Math.abs(mx)>14&&Math.abs(mx)>Math.abs(my)*1.4)swiping=true;
+      if(swiping){dx=Math.max(-130,Math.min(0,mx));card.style.transform="translateX("+dx+"px)";swipeBgSet(card,dx<-6);}
+    },{passive:true});
+    card.addEventListener("touchend",function(){
+      card.style.transition="transform 0.22s ease";
+      if(dx<-85){card.style.transform="translateX(-92px)";card.dataset.open="1";swipeBgSet(card,true);}
+      else{card.style.transform="translateX(0)";delete card.dataset.open;swipeBgSet(card,false);}
+      dx=0;swiping=false;
+    },{passive:true});
+    card.addEventListener("click",function(ev){
+      if(card.dataset.open){
+        ev.stopPropagation();ev.preventDefault();
+        card.style.transition="transform 0.22s ease";
+        card.style.transform="translateX(0)";
+        delete card.dataset.open;
+        swipeBgSet(card,false);
+      }
+    },true);
+  })(cards[i]);}
+}
 function friendDel(id){
   userFriends=userFriends.filter(function(f){return f.id!==id;});
   saveFriends();renderFriends();
@@ -8073,7 +8105,7 @@ function renderFriends(){
     h+='<button onclick="friendAdd()" style="width:100%;padding:13px;border-radius:12px;border:none;background:var(--accent);color:#111;font-size:13.5px;font-weight:800;cursor:pointer">Hinzuf\u00fcgen</button>';
     h+='<button onclick="window.__friendNew=false;renderFriends()" style="width:100%;margin-top:8px;padding:11px;border-radius:12px;border:none;background:none;color:var(--muted);font-size:12px;cursor:pointer">Abbrechen</button>';
     h+='</div>';
-    el.innerHTML=h;return;
+    el.innerHTML=h;try{friendSwipeBind();}catch(e){}return;
   }
   h+='<div style="padding:11px 13px;background:var(--card2);border-radius:12px;font-size:11px;color:var(--muted);line-height:1.55;margin-bottom:12px">Live-Abgleich kommt mit Accounts (Phase 2). Bis dahin siehst du hier deine Runde als Vorschau.</div>';
   if(!userFriends.length){
@@ -8081,11 +8113,13 @@ function renderFriends(){
   }
   userFriends.forEach(function(f){
     var ini=(f.name||"?").split(" ").map(function(x){return x.charAt(0);}).join("").toUpperCase().slice(0,2);
-    h+='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px;margin-bottom:9px">';
+    h+='<div style="position:relative;border-radius:var(--radius);overflow:hidden;margin-bottom:9px">';
+    h+='<div style="position:absolute;inset:0;border-radius:var(--radius);opacity:0;transition:opacity 0.12s;background:#ff5050;display:flex;align-items:center;justify-content:flex-end;padding-right:14px"><div onclick="event.stopPropagation();friendDel('+f.id+')" style="width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;font-weight:800;cursor:pointer">\u2715</div></div>';
+    h+='<div class="fswipe" style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px;position:relative">';
     h+='<div style="display:flex;align-items:center;gap:11px;margin-bottom:9px">';
     h+='<div style="width:40px;height:40px;border-radius:50%;background:rgba(200,241,53,0.18);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--accent)">'+ini+'</div>';
     h+='<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">'+coachEsc(f.name)+'</div><div style="font-size:10px;color:var(--muted);margin-top:1px">'+coachEsc(f.last||"")+'</div></div>';
-    h+='<div onclick="friendDel('+f.id+')" style="color:var(--muted2);font-size:12px;cursor:pointer;padding:2px 5px">\u2715</div>';
+    h+='';
     h+='</div>';
     h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:'+((f.prs||[]).length?'9':'0')+'px">';
     h+='<div style="background:var(--card2);border-radius:10px;padding:9px;text-align:center"><div style="font-size:15px;font-weight:800;color:var(--accent)">'+(f.sw||0)+'</div><div style="font-size:8.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:1px">Einheiten / Woche</div></div>';
@@ -8097,6 +8131,60 @@ function renderFriends(){
     h+='</div>';
   });
   el.innerHTML=h;
+}
+var STRIVE_SB_URL="https://utixhneppryxxddsufyz.supabase.co";
+var STRIVE_SB_KEY="sb_publishable_gedsNDRdUkBhSXa_L72qYg_bK4I5ygI";
+window.__sb=null;
+(function(){
+  try{
+    if(window.__STRIVE_NO_CLOUD)return;
+    if(window.supabase&&window.supabase.createClient){
+      window.__sb=window.supabase.createClient(STRIVE_SB_URL,STRIVE_SB_KEY);
+    }
+  }catch(e){window.__sb=null;}
+})();
+function cloudOn(){return !!window.__sb;}
+function cloudMirror(user){
+  try{
+    var meta=user.user_metadata||{};
+    var accs=[];
+    try{accs=JSON.parse(window.__rawStorage.getItem("accounts")||"[]");}catch(e){}
+    var found=false;
+    accs.forEach(function(a){
+      if(String(a.id)===String(user.id)){
+        found=true;
+        a.name=meta.name||a.name||user.email;
+        a.email=user.email;
+        a.role=meta.role||a.role||"user";
+        a.cloud=true;
+      }
+    });
+    if(!found)accs.push({id:user.id,name:meta.name||user.email,email:user.email,role:meta.role||"user",cloud:true});
+    window.__rawStorage.setItem("accounts",JSON.stringify(accs));
+    window.__rawStorage.setItem("session",String(user.id));
+  }catch(e){}
+}
+function cloudBoot(){
+  if(!cloudOn())return;
+  try{
+    window.__sb.auth.getSession().then(function(res){
+      var sess=res&&res.data&&res.data.session;
+      var localSid=window.__rawStorage.getItem("session");
+      if(sess&&sess.user){
+        if(String(localSid)!==String(sess.user.id)){
+          cloudMirror(sess.user);
+          try{location.reload();}catch(e){authBoot();}
+        }
+      } else if(localSid){
+        var accs=[];try{accs=JSON.parse(window.__rawStorage.getItem("accounts")||"[]");}catch(e){}
+        var cur=accs.filter(function(a){return String(a.id)===String(localSid);})[0];
+        if(cur&&cur.cloud){
+          window.__rawStorage.removeItem("session");
+          try{location.reload();}catch(e){authBoot();}
+        }
+      }
+    });
+  }catch(e){}
 }
 function myCoachClient(){
   var me=authCurrent();if(!me)return null;
@@ -8181,7 +8269,7 @@ function myCoachInbodyAdd(){
   if(err)err.textContent="";
   renderMyCoach();
 }
-function openSettingsPage(){window.__settingsConfirm=null;renderSettingsPage();showScreen("settings");}
+function openSettingsPage(){window.__settingsConfirm=null;renderSettingsPage();showScreen("settings");try{setNav("settings");}catch(e){}}
 function settingsCoachAsk(mode){window.__settingsConfirm=mode;renderSettingsPage();}
 function settingsCoachCancel(){window.__settingsConfirm=null;renderSettingsPage();}
 function settingsCoachGo(){
@@ -8199,6 +8287,10 @@ function renderSettingsPage(){
   var row='display:flex;align-items:center;justify-content:space-between;background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:14px 16px;cursor:pointer';
   function lbl(t){return '<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:0 2px 7px">'+t+'</div>';}
   var h='';
+  // BEREICHE (aus der Tab-Leiste hierher gezogen)
+  h+=lbl("Bereiche");
+  h+='<div onclick="showScreen(\'plan-edit\');renderPlanEdit();setPlanHeaderMode(\'plan\');setNav(\'settings\')" style="'+row+';margin-bottom:9px"><div><div style="font-size:13.5px;font-weight:700">Trainingsplan</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">Pl\u00e4ne ansehen, bearbeiten & erstellen</div></div><div style="color:var(--muted2)">\u203a</div></div>';
+  h+='<div onclick="renderFriends();showScreen(\'friends\');setNav(\'settings\')" style="'+row+';margin-bottom:18px"><div><div style="font-size:13.5px;font-weight:700">Freunde</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">Aktivit\u00e4t & Fortschritte deiner Freunde</div></div><div style="color:var(--muted2)">\u203a</div></div>';
   // COACHING (nicht für Kunden, die bei einem Coach verbunden sind)
   if(!(c&&!hasCoachProfile)){
   h+=lbl("Coaching");
@@ -8225,6 +8317,9 @@ function renderSettingsPage(){
     h+='<div style="background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:18px"><div style="font-size:13.5px;font-weight:700">Mit deinem Coach verbinden</div><div style="font-size:10.5px;color:var(--muted);margin:2px 0 9px">Dein Coach erstellt und pflegt deine Pl\u00e4ne.</div><div style="display:flex;gap:7px"><input type="text" id="mc-code" placeholder="Code vom Coach" style="flex:1;min-width:0;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12.5px;outline:none;text-transform:uppercase"><button onclick="myCoachConnect()" style="padding:11px 15px;border-radius:10px;border:none;background:var(--accent);color:#111;font-size:12.5px;font-weight:800;cursor:pointer">Verbinden</button></div><div id="mc-err" style="font-size:10.5px;color:#ff5050;min-height:13px;margin-top:5px"></div></div>';
   }
   // FEEDBACK
+  h+=lbl("Konto");
+  var meName=me?me.name+" ("+(me.role==="coach"?"Coach":"Kunde")+")":"";
+  h+='<div style="display:flex;align-items:center;justify-content:space-between;background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:18px"><div><div style="font-size:13.5px;font-weight:700">Angemeldet als</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">'+coachEsc(meName)+'</div></div><div onclick="authLogout()" style="font-size:12px;font-weight:800;color:#ff5050;cursor:pointer;padding:6px 4px">Abmelden</div></div>';
   h+=lbl("Feedback");
   h+='<div onclick="openIdeas()" style="'+row+'"><div><div style="font-size:13.5px;font-weight:700">Verbesserungsvorschl\u00e4ge</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">Ideen & W\u00fcnsche direkt an uns</div></div><div style="color:var(--muted2)">\u203a</div></div>';
   m.innerHTML=h;
@@ -8239,7 +8334,7 @@ function settingsCreateCoach(){
   openCoach();
 }
 function renderStartSettings(){
-  var badge=document.getElementById("settings-badge");
+  var badge=document.getElementById("nav-settings-badge");
   var c=myCoachClient();
   var u=c?(c.chat||[]).filter(function(x){return x.from==="coach"&&!x.cseen;}).length:0;
   if(badge){badge.style.display=u?"flex":"none";badge.textContent=u;}
@@ -8340,7 +8435,48 @@ function authSubmit(){
   var err=document.getElementById("auth-err");
   var accs=authAccounts();
   if(!email||email.indexOf("@")<1){err.textContent="Bitte eine g\u00fcltige E-Mail angeben.";return;}
+  if(cloudOn()&&pw.length<6){err.textContent="Passwort: mindestens 6 Zeichen.";return;}
   if(pw.length<4){err.textContent="Passwort: mindestens 4 Zeichen.";return;}
+  if(cloudOn()){
+    var btn=document.getElementById("auth-submit");
+    if(btn){btn.disabled=true;btn.style.opacity="0.6";}
+    err.style.color="#ff5050";
+    var done=function(){if(btn){btn.disabled=false;btn.style.opacity="1";}};
+    if(window.__authMode==="register"){
+      var name=(document.getElementById("auth-name").value||"").trim();
+      if(!name){err.textContent="Bitte deinen Namen angeben.";done();return;}
+      window.__sb.auth.signUp({email:email,password:pw,options:{data:{name:name,role:window.__authRole||"user"}}}).then(function(res){
+        done();
+        if(res.error){
+          var m=res.error.message||"";
+          err.textContent=m.indexOf("already registered")>-1?"F\u00fcr diese E-Mail existiert schon ein Konto.":("Registrierung fehlgeschlagen: "+m);
+          return;
+        }
+        if(res.data&&res.data.session&&res.data.user){
+          cloudMirror(res.data.user);
+          try{location.reload();}catch(e){authBoot();}
+        } else {
+          err.style.color="var(--accent)";
+          err.textContent="Fast geschafft! Wir haben dir eine Best\u00e4tigungs-E-Mail geschickt. Danach hier einfach anmelden.";
+          if(window.__authMode!=="login")authToggle();
+        }
+      });
+    } else {
+      window.__sb.auth.signInWithPassword({email:email,password:pw}).then(function(res){
+        done();
+        if(res.error){
+          var m2=res.error.message||"";
+          err.textContent=m2.indexOf("not confirmed")>-1?"Bitte best\u00e4tige zuerst deine E-Mail (Posteingang pr\u00fcfen).":"E-Mail oder Passwort stimmen nicht.";
+          return;
+        }
+        if(res.data&&res.data.user){
+          cloudMirror(res.data.user);
+          try{location.reload();}catch(e){authBoot();}
+        }
+      });
+    }
+    return;
+  }
   if(window.__authMode==="register"){
     var name=(document.getElementById("auth-name").value||"").trim();
     if(!name){err.textContent="Bitte deinen Namen angeben.";return;}
@@ -8356,10 +8492,16 @@ function authSubmit(){
   try{location.reload();}catch(e){authBoot();}
 }
 function authLogout(){
+  try{if(cloudOn())window.__sb.auth.signOut();}catch(e){}
   window.__rawStorage.removeItem("session");
   try{location.reload();}catch(e){authBoot();}
 }
+function authNoteUpdate(){
+  var n=document.getElementById("auth-mode-note");
+  if(n&&cloudOn())n.innerHTML="Dein Konto wird sicher online gespeichert \u2013<br>funktioniert auf jedem Ger\u00e4t.";
+}
 function authBoot(){
+  authNoteUpdate();
   var g=document.getElementById("auth-gate");
   var me=authCurrent();
   if(!me){
@@ -8377,7 +8519,8 @@ function chooseProfile(w){
 }
 (function(){
   try{
-    if(!authBoot())return;
+    if(!authBoot()){cloudBoot();return;}
+    cloudBoot();
     renderMyCoachBanner();
     var meL=authCurrent();
     var al=document.getElementById("account-label");
