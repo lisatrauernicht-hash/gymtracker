@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Strive">
 <meta name="theme-color" content="#0f0f12">
 <title>Strive</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onerror="window.__sbLoadFail=1"></script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
@@ -407,12 +408,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
   </div>
   <div id="break-list"></div>
   <div id="kreatin-reminder" style="display:none"></div>
-  <div style="margin-top:24px">
-    <div id="settings-banner" onclick="openSettingsPage()" style="position:relative;display:flex;align-items:center;justify-content:center;gap:9px;background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:14px 15px;cursor:pointer">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text);flex-shrink:0"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-      <div style="font-size:14px;font-weight:700;color:var(--text)">Einstellungen</div>
-      <div id="settings-badge" style="display:none;min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:#111;font-size:10px;font-weight:800;align-items:center;justify-content:center;padding:0 5px">0</div>
-    </div>
+  <div style="margin-top:40px">
     <div style="text-align:center">
       <button onclick="resetOnboarding()" style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;text-decoration:underline;margin-top:16px">Profil neu konfigurieren</button>
       <div style="margin-top:14px;font-size:10px;letter-spacing:1px;color:var(--muted2);text-transform:uppercase">&copy; 2026 Strive &#183; Alle Rechte vorbehalten</div>
@@ -467,7 +463,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
     <div id="auth-err" style="font-size:11.5px;color:#ff5050;min-height:15px;margin-bottom:8px;text-align:center"></div>
     <button id="auth-submit" onclick="authSubmit()" style="width:100%;padding:15px;border-radius:13px;border:none;background:var(--accent);color:#111;font-size:14.5px;font-weight:800;cursor:pointer">Anmelden</button>
     <div id="auth-switch" onclick="authToggle()" style="text-align:center;font-size:12px;color:var(--muted);margin-top:16px;cursor:pointer">Noch kein Konto? <span style="color:var(--accent);font-weight:800">Registrieren</span></div>
-    <div style="text-align:center;font-size:9.5px;color:var(--muted2);margin-top:22px;line-height:1.5">Prototyp: Konten werden lokal auf diesem Ger\u00e4t gespeichert.<br>Mit dem Backend (Phase 2) funktionieren sie ger\u00e4te\u00fcbergreifend.</div>
+    <div style="text-align:center;font-size:9.5px;color:var(--muted2);margin-top:22px;line-height:1.5"><span id="auth-mode-note">Konten werden lokal auf diesem Ger\u00e4t gespeichert.</span></div>
   </div>
 </div>
 <div id="coach-overlay" style="display:none;position:fixed;inset:0;z-index:250;background:var(--bg);flex-direction:column">
@@ -594,8 +590,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
 </div>
 
 <div class="screen" id="screen-settings">
-  <div onclick="showScreen('cal');setNav('cal')" style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:14px;cursor:pointer">‹ Zurück</div>
-  <div style="font-size:21px;font-weight:800;margin-bottom:18px;text-align:center">Einstellungen</div>
+  <div style="font-size:21px;font-weight:800;margin:4px 0 18px;text-align:center">Mehr</div>
   <div id="settings-content"></div>
 </div>
 
@@ -605,15 +600,12 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
 </div>
 
 <div class="screen" id="screen-friends">
+  <div onclick="openSettingsPage()" style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:12px;cursor:pointer">‹ Mehr</div>
   <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px">
     <div><div class="heading">Freunde</div><div style="font-size:13px;color:var(--muted);margin-top:4px">Motivation durch eure gemeinsame Konstanz</div></div>
     <button onclick="window.__friendNew=true;renderFriends()" style="width:34px;height:34px;border-radius:11px;border:none;background:var(--accent);color:#111;font-size:18px;font-weight:800;cursor:pointer;flex-shrink:0">+</button>
   </div>
   <div id="friends-content"></div>
-  <div id="account-row" style="display:flex;align-items:center;justify-content:space-between;background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:11px 13px;margin-top:14px">
-    <div style="font-size:11px;color:var(--muted)" id="account-label">Konto</div>
-    <div onclick="authLogout()" style="font-size:11px;font-weight:800;color:#ff5050;cursor:pointer">Abmelden</div>
-  </div>
 </div>
 
 <div class="screen" id="screen-analyse">
@@ -680,13 +672,13 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
   <button class="nav-item active" id="nav-cal" onclick="showScreen('cal');setNav('cal')"><span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5"/><circle cx="12" cy="14.5" r="1.6" fill="currentColor" stroke="none"/></svg></span><span>Kalender</span></button>
   <button class="nav-item" id="nav-gewicht" onclick="showScreen('gewicht');openGewicht();setNav('gewicht')"><span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.5" r="2.6"/><path d="M12 8.6v6M12 14.6l-3 4.9M12 14.6l3 4.9M7 10.6l5-1.4 5 1.4"/></svg></span><span>Körper</span></button>
   <button class="nav-item" id="nav-analyse" onclick="showScreen('analyse');renderAnalyse();setNav('analyse')"><span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V13M9.3 20V9M14.6 20v-6M20 20V4.5"/></svg></span><span>Analyse</span></button>
-  <button class="nav-item" id="nav-friends" onclick="renderFriends();showScreen('friends');setNav('friends')"><span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.4 2.8-5.2 5.5-5.2s4.9 1.8 5.5 5.2"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 4.8M17.5 14.9c1.7.7 2.7 2.4 3 5.1"/></svg></span><span>Freunde</span></button>
-  <button class="nav-item" id="nav-plan" onclick="showScreen('plan-edit');renderPlanEdit();setPlanHeaderMode('plan');setNav('plan')"><span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h11.5a2 2 0 0 1 2 2V19.5H7a2 2 0 0 1-2-2V4.5Z"/><path d="M5 4.5V17a2 2 0 0 0 2 2h11.5"/><path d="M9 9h6.5M9 12.5h4.5"/></svg></span><span>Plan</span></button>
-  <button class="nav-item" id="nav-food" onclick="switchWorld('food')"><span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5c-4.2 0-7-3.1-7-7.2C5 9.8 7.3 7.5 10 7.5c.9 0 2 .4 2 .4s1.1-.4 2-.4c2.7 0 5 2.3 5 5.8 0 4.1-2.8 7.2-7 7.2z"/><path d="M12 7.5c0-2 1-3.5 3-4.2"/></svg></span><span>Ernährung</span></button>
+      <button class="nav-item" id="nav-food" onclick="switchWorld('food')"><span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5c-4.2 0-7-3.1-7-7.2C5 9.8 7.3 7.5 10 7.5c.9 0 2 .4 2 .4s1.1-.4 2-.4c2.7 0 5 2.3 5 5.8 0 4.1-2.8 7.2-7 7.2z"/><path d="M12 7.5c0-2 1-3.5 3-4.2"/></svg></span><span>Ernährung</span></button>
+  <button class="nav-item" id="nav-settings" onclick="openSettingsPage();setNav('settings')" style="position:relative"><span class="nav-icon" style="position:relative"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg><span id="nav-settings-badge" style="display:none;position:absolute;top:-4px;right:-7px;min-width:15px;height:15px;border-radius:8px;background:var(--accent);color:#111;font-size:9px;font-weight:800;align-items:center;justify-content:center;padding:0 4px">0</span></span><span>Mehr</span></button>
 </div>
 <div id="screen-plan-edit" class="screen" style="display:none;flex-direction:column;height:100vh">
   <div style="padding:calc(var(--safe-top)+20px) 16px 12px;border-bottom:0.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between">
     <div>
+      <div onclick="openSettingsPage()" style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px;cursor:pointer">‹ Mehr</div>
       <div id="plan-edit-title" style="font-size:24px;font-weight:800;letter-spacing:-0.5px">Plan bearbeiten</div>
       <div id="plan-edit-sub" style="font-size:13px;color:var(--muted);margin-top:4px">Übungen hinzufügen oder entfernen</div>
     </div>
@@ -737,7 +729,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
 <script>(function(){
   try{
     var RAW=window.localStorage;
-    var GLOBALKEYS=/^(accounts|session|coach)/;
+    var GLOBALKEYS=/^(accounts|session|coach|sb-)/;
     function acc(){try{return RAW.getItem("session")||"";}catch(e){return "";}}
     function pref(k){var a=acc();return (a&&!GLOBALKEYS.test(k))?("u"+a+":"+k):k;}
     var wrapped={
@@ -1396,7 +1388,7 @@ function finishNewDay(){
   // Return to app plan tab
   document.querySelectorAll(".screen-full").forEach(function(s){s.classList.remove("active");s.style.display="none";});
   var nav=document.getElementById("bottom-nav");if(nav)nav.style.display="flex";
-  showScreen("plan-edit");setNav("plan");renderPlanEdit();
+  showScreen("plan-edit");setNav("settings");renderPlanEdit();
 }
 
 function obPlanBack(){
@@ -1434,7 +1426,7 @@ function obPlanBack(){
     planEditMode=false;
     document.querySelectorAll(".screen-full").forEach(function(s){s.classList.remove("active");s.style.display="none";});
     var nav=document.getElementById("bottom-nav");if(nav)nav.style.display="flex";
-    showScreen("plan-edit");setNav("plan");renderPlanEdit();
+    showScreen("plan-edit");setNav("settings");renderPlanEdit();
   }
   else showObScreen("screen-ob-promo");
 }
@@ -5100,7 +5092,7 @@ var coachMealPlans=(function(){try{var x=JSON.parse(localStorage.getItem("coachM
 var coachAppointments=(function(){try{var x=JSON.parse(localStorage.getItem("coachAppointments")||"[]");return Array.isArray(x)?x:[];}catch(e){return [];}})();
 var coachDocs=(function(){try{var x=JSON.parse(localStorage.getItem("coachDocs")||"[]");return Array.isArray(x)?x:[];}catch(e){return [];}})();
 var coachProfile=(function(){try{var x=JSON.parse(localStorage.getItem("coachProfile")||"{}");return x&&typeof x==="object"?x:{};}catch(e){return {};}})();
-function saveCoachClients(){try{localStorage.setItem("coachClients",JSON.stringify(coachClients));}catch(e){}}
+function saveCoachClients(){try{localStorage.setItem("coachClients",JSON.stringify(coachClients));}catch(e){}try{csSoon(1200);}catch(e){}}
 function saveCoachTemplates(){try{localStorage.setItem("coachTemplates",JSON.stringify(coachTemplates));}catch(e){}}
 function saveCoachMealPlans(){try{localStorage.setItem("coachMealPlans",JSON.stringify(coachMealPlans));}catch(e){}}
 function saveCoachAppointments(){try{localStorage.setItem("coachAppointments",JSON.stringify(coachAppointments));}catch(e){}}
@@ -5185,7 +5177,7 @@ function coachImportCommit(){
 }
 function coachProReqDone(id){
   var prq=[];try{prq=JSON.parse(window.__rawStorage.getItem("coachProRequests")||"[]");}catch(e){}
-  prq.forEach(function(r){if(r.id===id)r.status="erledigt";});
+  prq.forEach(function(r){if(r.id===id){r.status="erledigt";if(r.sid&&csUid())try{window.__sb.from("pro_requests").update({status:"erledigt"}).eq("id",r.sid).then(function(){});}catch(e){}}});
   window.__rawStorage.setItem("coachProRequests",JSON.stringify(prq));
   renderCoach();
 }
@@ -5206,6 +5198,7 @@ function coachBodyUpd(id,f,v){var c=coachGet(id);if(!c)return;c.body[f]=v;saveCo
 function coachDelClient(id){
   if(window.__coachDelArm!==id){window.__coachDelArm=id;renderCoach();return;}
   window.__coachDelArm=null;
+  try{csCoachDelete(id);}catch(e){}
   coachClients=coachClients.filter(function(c){return c.id!==id;});
   coachTemplates.forEach(function(t){if(t.clientId===id)t.clientId=null;});
   coachAppointments=coachAppointments.filter(function(a){return a.clientId!==id;});
@@ -5377,10 +5370,10 @@ function coachChatSend(id){
   var ta=document.getElementById("coach-chat-text");
   var t=(ta&&ta.value||"").trim();if(!t)return;
   var c=coachGet(id);if(!c)return;
-  c.chat.push({d:today(),t:t,from:"coach"});
+  c.chat.push({d:today(),t:t,from:"coach",ts:Date.now()});
   saveCoachClients();renderCoach();
 }
-function coachChatDel(id,i){var c=coachGet(id);if(!c)return;c.chat.splice(i,1);saveCoachClients();renderCoach();}
+function coachChatDel(id,i){var c=coachGet(id);if(!c)return;var dm=c.chat[i];if(dm&&dm.sid&&dm.from==="coach")try{csDeleteMessage(dm.sid);}catch(e){}c.chat.splice(i,1);saveCoachClients();renderCoach();}
 function coachChatMarkSeen(c){
   var ch=false;
   c.chat.forEach(function(m){if(m.from!=="coach"&&!m.seen){m.seen=true;ch=true;}});
@@ -5424,6 +5417,7 @@ function coachInbodyAdd(cid){
 }
 function coachInbodyDel(cid,iid){
   var c=coachGet(cid);if(!c)return;
+  c.inbody.forEach(function(v){if(v.id===iid&&v.sid)try{csDeleteInbody(v.sid);}catch(e){}});
   c.inbody=c.inbody.filter(function(v){return v.id!==iid;});
   saveCoachClients();renderCoach();
 }
@@ -5501,8 +5495,13 @@ function coachMealAssign(cid,pid){
 function coachMealRemove(cid){var c=coachGet(cid);if(!c)return;delete c.mealPlan;saveCoachClients();renderCoach();}
 function coachMealMacros(kcal,w){
   var k=parseFloat(String(kcal).replace(",","."))||0;
-  if(!k)return null;
-  return {p:Math.round(k*(w.p/100)/4),c:Math.round(k*(w.c/100)/4),f:Math.round(k*(w.f/100)/9)};
+  if(!k||!w)return null;
+  var pv=parseFloat(String(w.p).replace(",","."))||0;
+  var cv=parseFloat(String(w.c).replace(",","."))||0;
+  var fv=parseFloat(String(w.f).replace(",","."))||0;
+  var sum=pv+cv+fv;
+  if(sum<=0)return null;
+  return {p:Math.round(k*(pv/sum)/4),c:Math.round(k*(cv/sum)/4),f:Math.round(k*(fv/sum)/9)};
 }
 // ---- Termine ----
 window.__coachCalY=(new Date()).getFullYear();window.__coachCalM=(new Date()).getMonth()+1;
@@ -6074,6 +6073,7 @@ function coachApptSaveField(id,f,v){
   saveCoachAppointments();
 }
 function coachClientSwipeDel(id){
+  try{csCoachDelete(id);}catch(e){}
   coachClients=coachClients.filter(function(c){return c.id!==id;});
   saveCoachClients();renderCoach();
 }
@@ -8058,34 +8058,103 @@ function friendAdd(){
   window.__friendNew=false;
   saveFriends();renderFriends();
 }
+function friendSwipeBind(){
+  var cards=document.querySelectorAll("#friends-content .fswipe");
+  for(var i=0;i<cards.length;i++){(function(card){
+    if(card.dataset.sw)return;
+    card.dataset.sw="1";
+    var startX=0,startY=0,dx=0,swiping=false;
+    card.addEventListener("touchstart",function(ev){
+      if(!ev.touches||!ev.touches.length)return;
+      startX=ev.touches[0].clientX;startY=ev.touches[0].clientY;dx=0;swiping=false;
+      card.style.transition="none";
+    },{passive:true});
+    card.addEventListener("touchmove",function(ev){
+      if(!ev.touches||!ev.touches.length)return;
+      var mx=ev.touches[0].clientX-startX;
+      var my=ev.touches[0].clientY-startY;
+      if(!swiping&&Math.abs(mx)>14&&Math.abs(mx)>Math.abs(my)*1.4)swiping=true;
+      if(swiping){dx=Math.max(-130,Math.min(0,mx));card.style.transform="translateX("+dx+"px)";swipeBgSet(card,dx<-6);}
+    },{passive:true});
+    card.addEventListener("touchend",function(){
+      card.style.transition="transform 0.22s ease";
+      if(dx<-85){card.style.transform="translateX(-92px)";card.dataset.open="1";swipeBgSet(card,true);}
+      else{card.style.transform="translateX(0)";delete card.dataset.open;swipeBgSet(card,false);}
+      dx=0;swiping=false;
+    },{passive:true});
+    card.addEventListener("click",function(ev){
+      if(card.dataset.open){
+        ev.stopPropagation();ev.preventDefault();
+        card.style.transition="transform 0.22s ease";
+        card.style.transform="translateX(0)";
+        delete card.dataset.open;
+        swipeBgSet(card,false);
+      }
+    },true);
+  })(cards[i]);}
+}
 function friendDel(id){
-  userFriends=userFriends.filter(function(f){return f.id!==id;});
+  if(csCloudFriends().some(function(f){return String(f.id)===String(id);})){csFriendRemove(id);renderFriends();return;}
+  userFriends=userFriends.filter(function(f){return String(f.id)!==String(id);});
   saveFriends();renderFriends();
+}
+function friendAddCode(){
+  var inp=document.getElementById("fr-code");
+  var err=document.getElementById("fr-err");
+  var v=(inp&&inp.value||"").trim().toUpperCase();
+  if(!v){if(err)err.textContent="Bitte den Freundescode eingeben.";return;}
+  if(err){err.style.color="var(--muted)";err.textContent="Verbinde …";}
+  csFriendAddCode(v,function(r){
+    if(r==="ok"){window.__friendNew=false;renderFriends();return;}
+    if(!err)return;
+    err.style.color="#ff5050";
+    err.textContent=r==="self"?"Das ist dein eigener Code.":r==="notfound"?"Kein Konto mit diesem Code gefunden.":"Gerade keine Verbindung. Bitte später nochmal versuchen.";
+  });
 }
 function renderFriends(){
   var el=document.getElementById("friends-content");if(!el)return;
   var h='';
-  if(window.__friendNew){
+  var frOnline=!!csUid();
+  var myFc=(csRaw("cloudProfile",{})||{}).friend_code||"";
+  if(window.__friendNew&&frOnline){
     h+='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px">';
-    h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:5px">Name *</div>';
-    h+='<input type="text" id="fr-name" placeholder="z.\u2009B. Chris (Phase 2: per Code verbinden)" style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:13px;outline:none">';
+    h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:5px">Freundescode *</div>';
+    h+='<input type="text" id="fr-code" placeholder="z. B. FR-7KQ2M" style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:13px;outline:none;text-transform:uppercase">';
+    h+='<div style="font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.5">Den Code findet dein Freund in seiner App unter Freunde. Ihr seht danach gegenseitig eure Einheiten, Regelmäßigkeit und Bestwerte.</div>';
     h+='<div id="fr-err" style="font-size:11px;color:#ff5050;min-height:13px;margin-top:8px"></div>';
-    h+='<button onclick="friendAdd()" style="width:100%;padding:13px;border-radius:12px;border:none;background:var(--accent);color:#111;font-size:13.5px;font-weight:800;cursor:pointer">Hinzuf\u00fcgen</button>';
+    h+='<button onclick="friendAddCode()" style="width:100%;padding:13px;border-radius:12px;border:none;background:var(--accent);color:#111;font-size:13.5px;font-weight:800;cursor:pointer">Verbinden</button>';
     h+='<button onclick="window.__friendNew=false;renderFriends()" style="width:100%;margin-top:8px;padding:11px;border-radius:12px;border:none;background:none;color:var(--muted);font-size:12px;cursor:pointer">Abbrechen</button>';
     h+='</div>';
     el.innerHTML=h;return;
   }
-  h+='<div style="padding:11px 13px;background:var(--card2);border-radius:12px;font-size:11px;color:var(--muted);line-height:1.55;margin-bottom:12px">Live-Abgleich kommt mit Accounts (Phase 2). Bis dahin siehst du hier deine Runde als Vorschau.</div>';
-  if(!userFriends.length){
+  if(window.__friendNew){
+    h+='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px">';
+    h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:5px">Name *</div>';
+    h+='<input type="text" id="fr-name" placeholder="z.\u2009B. Chris" style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:13px;outline:none">';
+    h+='<div id="fr-err" style="font-size:11px;color:#ff5050;min-height:13px;margin-top:8px"></div>';
+    h+='<button onclick="friendAdd()" style="width:100%;padding:13px;border-radius:12px;border:none;background:var(--accent);color:#111;font-size:13.5px;font-weight:800;cursor:pointer">Hinzuf\u00fcgen</button>';
+    h+='<button onclick="window.__friendNew=false;renderFriends()" style="width:100%;margin-top:8px;padding:11px;border-radius:12px;border:none;background:none;color:var(--muted);font-size:12px;cursor:pointer">Abbrechen</button>';
+    h+='</div>';
+    el.innerHTML=h;try{friendSwipeBind();}catch(e){}return;
+  }
+  if(frOnline&&myFc){
+    h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:var(--card);border:0.5px solid var(--border);border-radius:12px;margin-bottom:12px"><div><div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase">Dein Freundescode</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">Gib ihn an Freunde weiter</div></div><div style="font-size:16px;font-weight:800;letter-spacing:1px;color:var(--accent);user-select:all;-webkit-user-select:all">'+coachEsc(myFc)+'</div></div>';
+  } else if(!frOnline){
+    h+='<div style="padding:11px 13px;background:var(--card2);border-radius:12px;font-size:11px;color:var(--muted);line-height:1.55;margin-bottom:12px">Mit einem Online-Konto verbindest du dich per Freundescode und siehst die echten Fortschritte deiner Freunde.</div>';
+  }
+  var frAll=csCloudFriends().concat(userFriends);
+  if(!frAll.length){
     h+='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:16px;font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:12px">Noch keine Freunde verbunden.</div>';
   }
-  userFriends.forEach(function(f){
+  frAll.forEach(function(f){
     var ini=(f.name||"?").split(" ").map(function(x){return x.charAt(0);}).join("").toUpperCase().slice(0,2);
-    h+='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px;margin-bottom:9px">';
+    h+='<div style="position:relative;border-radius:var(--radius);overflow:hidden;margin-bottom:9px">';
+    h+='<div style="position:absolute;inset:0;border-radius:var(--radius);opacity:0;transition:opacity 0.12s;background:#ff5050;display:flex;align-items:center;justify-content:flex-end;padding-right:14px"><div onclick="event.stopPropagation();friendDel(\''+coachEsc(String(f.id))+'\')" style="width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;font-weight:800;cursor:pointer">\u2715</div></div>';
+    h+='<div class="fswipe" style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px;position:relative">';
     h+='<div style="display:flex;align-items:center;gap:11px;margin-bottom:9px">';
     h+='<div style="width:40px;height:40px;border-radius:50%;background:rgba(200,241,53,0.18);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--accent)">'+ini+'</div>';
     h+='<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">'+coachEsc(f.name)+'</div><div style="font-size:10px;color:var(--muted);margin-top:1px">'+coachEsc(f.last||"")+'</div></div>';
-    h+='<div onclick="friendDel('+f.id+')" style="color:var(--muted2);font-size:12px;cursor:pointer;padding:2px 5px">\u2715</div>';
+    h+='';
     h+='</div>';
     h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:'+((f.prs||[]).length?'9':'0')+'px">';
     h+='<div style="background:var(--card2);border-radius:10px;padding:9px;text-align:center"><div style="font-size:15px;font-weight:800;color:var(--accent)">'+(f.sw||0)+'</div><div style="font-size:8.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:1px">Einheiten / Woche</div></div>';
@@ -8094,17 +8163,407 @@ function renderFriends(){
     (f.prs||[]).forEach(function(p){
       h+='<div style="display:flex;justify-content:space-between;font-size:11.5px;padding:4px 0;border-top:1px dotted var(--border)"><div style="color:var(--muted)">'+coachEsc(p.ex)+'</div><div style="font-weight:800">'+coachEsc(p.val)+'</div></div>';
     });
-    h+='</div>';
+    h+='</div></div>';
   });
   el.innerHTML=h;
+  try{friendSwipeBind();}catch(e){}
 }
-function myCoachClient(){
-  var me=authCurrent();if(!me)return null;
+var STRIVE_SB_URL="https://utixhneppryxxddsufyz.supabase.co";
+var STRIVE_SB_KEY="sb_publishable_gedsNDRdUkBhSXa_L72qYg_bK4I5ygI";
+window.__sb=null;
+(function(){
   try{
-    var cc=JSON.parse(window.__rawStorage.getItem("coachClients")||"[]");
-    return cc.filter(function(c){return c.accountId===me.id;})[0]||null;
-  }catch(e){return null;}
+    if(window.__STRIVE_NO_CLOUD)return;
+    if(window.supabase&&window.supabase.createClient){
+      window.__sb=window.supabase.createClient(STRIVE_SB_URL,STRIVE_SB_KEY);
+    }
+  }catch(e){window.__sb=null;}
+})();
+function cloudOn(){return !!window.__sb;}
+function cloudMirror(user){
+  try{
+    var meta=user.user_metadata||{};
+    var accs=[];
+    try{accs=JSON.parse(window.__rawStorage.getItem("accounts")||"[]");}catch(e){}
+    var found=false;
+    accs.forEach(function(a){
+      if(String(a.id)===String(user.id)){
+        found=true;
+        a.name=meta.name||a.name||user.email;
+        a.email=user.email;
+        a.role=meta.role||a.role||"user";
+        a.cloud=true;
+      }
+    });
+    if(!found)accs.push({id:user.id,name:meta.name||user.email,email:user.email,role:meta.role||"user",cloud:true});
+    window.__rawStorage.setItem("accounts",JSON.stringify(accs));
+    window.__rawStorage.setItem("session",String(user.id));
+  }catch(e){}
 }
+function cloudBoot(){
+  if(!cloudOn())return;
+  try{
+    window.__sb.auth.getSession().then(function(res){
+      var sess=res&&res.data&&res.data.session;
+      var localSid=window.__rawStorage.getItem("session");
+      if(sess&&sess.user){
+        if(String(localSid)!==String(sess.user.id)){
+          cloudMirror(sess.user);
+          try{location.reload();}catch(e){authBoot();}
+        }
+      } else if(localSid){
+        var accs=[];try{accs=JSON.parse(window.__rawStorage.getItem("accounts")||"[]");}catch(e){}
+        var cur=accs.filter(function(a){return String(a.id)===String(localSid);})[0];
+        if(cur&&cur.cloud){
+          window.__rawStorage.removeItem("session");
+          try{location.reload();}catch(e){authBoot();}
+        }
+      }
+    });
+  }catch(e){}
+}
+// ===== Cloud-Sync: echte Verbindungen Coach <-> Kunde und Freunde =====
+// Prinzip: lokal bleibt alles wie bisher (funktioniert offline). Ist ein Online-Konto
+// angemeldet, werden Kundenakten, Chat, InBody, PRO-Anfragen und Freunde zusaetzlich
+// mit Supabase abgeglichen. Neue lokale Eintraege ohne "sid" werden beim naechsten
+// Abgleich hochgeladen.
+window.__cs={busy:false,pushed:{},timer:null,last:0,pendingRender:false};
+function csUid(){
+  try{var me=authCurrent();if(!me||!me.cloud||!cloudOn())return null;return String(me.id);}catch(e){return null;}
+}
+function csRaw(k,def){try{var v=JSON.parse(window.__rawStorage.getItem(k)||"null");return v===null?def:v;}catch(e){return def;}}
+function csRawSet(k,v){try{window.__rawStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function csTs(iso){var t=Date.parse(iso);return isNaN(t)?Date.now():t;}
+function csDay(iso){var d=new Date(csTs(iso));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function csTyping(){var a=document.activeElement;return !!(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"));}
+function csSoon(ms){
+  if(!csUid())return;
+  clearTimeout(window.__cs.timer);
+  window.__cs.timer=setTimeout(csSync,ms||900);
+}
+// --- Daten zusammenfuehren -------------------------------------------
+// Chat: Server ist massgeblich; lokale Nachrichten ohne sid bleiben als "ausstehend" erhalten.
+function csMergeChat(local,rows){
+  local=local||[];
+  var bySid={};local.forEach(function(m){if(m.sid)bySid[m.sid]=m;});
+  var out=rows.map(function(r){
+    var o=bySid[r.id]||{};
+    var m={sid:r.id,from:r.from_role==="coach"?"coach":"client",t:r.body,ts:csTs(r.created_at),d:csDay(r.created_at),_r:!!r.read_at};
+    if(m.from==="coach"){m.cseen=!!r.read_at||!!o.cseen;}else{m.seen=!!r.read_at||!!o.seen;}
+    return m;
+  });
+  local.forEach(function(m){if(!m.sid)out.push(m);});
+  return out;
+}
+function csMergeInbody(local,rows,newestFirst){
+  local=local||[];
+  var out=rows.map(function(r,i){
+    return {id:csTs(r.created_at)+i,sid:r.id,d:r.entry_date,date:r.entry_date,w:Number(r.weight),m:r.muscle===null?null:Number(r.muscle),f:r.fat===null?null:Number(r.fat)};
+  });
+  local.forEach(function(e){if(!e.sid)out.push(e);});
+  out.sort(function(a,b){var x=String(a.d||a.date||""),y=String(b.d||b.date||"");return newestFirst?(x<y?1:x>y?-1:0):(x<y?-1:x>y?1:0);});
+  return out;
+}
+function csGroup(rows){var g={};(rows||[]).forEach(function(r){(g[r.link_id]=g[r.link_id]||[]).push(r);});return g;}
+// --- Ausstehendes hochladen -------------------------------------------
+function csPushChat(sb,linkId,chat,myRole){
+  var jobs=[];
+  // neue Nachrichten (nur die eigene Rolle darf senden)
+  var pend=(chat||[]).filter(function(m){return !m.sid&&((myRole==="coach")===(m.from==="coach"));});
+  var chain=Promise.resolve();
+  pend.forEach(function(m){
+    chain=chain.then(function(){
+      return sb.from("messages").insert({link_id:linkId,from_role:myRole,body:String(m.t||"").slice(0,4000)}).select("id,created_at").single().then(function(res){
+        if(res&&res.data){m.sid=res.data.id;m.ts=m.ts||csTs(res.data.created_at);}
+      });
+    });
+  });
+  jobs.push(chain);
+  // Gelesen-Markierungen
+  var ids=(chat||[]).filter(function(m){
+    if(!m.sid||m._r)return false;
+    return myRole==="coach"?(m.from!=="coach"&&m.seen):(m.from==="coach"&&m.cseen);
+  }).map(function(m){return m.sid;});
+  if(ids.length)jobs.push(sb.from("messages").update({read_at:new Date().toISOString()}).in("id",ids).then(function(res){
+    if(!res.error)(chat||[]).forEach(function(m){if(ids.indexOf(m.sid)>=0)m._r=true;});
+  }));
+  return Promise.all(jobs);
+}
+function csPushInbody(sb,linkId,list){
+  var chain=Promise.resolve();
+  (list||[]).filter(function(e){return !e.sid&&e.w;}).forEach(function(e){
+    chain=chain.then(function(){
+      return sb.from("inbody_entries").insert({link_id:linkId,entry_date:e.d||e.date||today(),weight:e.w,muscle:e.m==null?null:e.m,fat:e.f==null?null:e.f}).select("id").single().then(function(res){
+        if(res&&res.data)e.sid=res.data.id;
+      });
+    });
+  });
+  return chain;
+}
+// --- Coach-Seite ---------------------------------------------------------
+function csCoachName(){
+  var cp=csRaw("coachProfile",{})||{};var me=authCurrent()||{};
+  return cp.name||me.name||"";
+}
+function csCoachPush(sb){
+  var list=(typeof coachClients!=="undefined"&&coachClients)||[];
+  var jobs=[];
+  list.forEach(function(c){
+    if(!c||!c.code)return;
+    var row={local_id:String(c.id),code:String(c.code).toUpperCase(),client_name:c.name||"",coach_name:csCoachName(),shared:{mealPlan:c.mealPlan||null,days:c.days||[]},updated_at:new Date().toISOString()};
+    var sig=JSON.stringify([row.code,row.client_name,row.coach_name,row.shared]);
+    if(window.__cs.pushed[row.local_id]===sig)return;
+    jobs.push(sb.from("client_links").upsert(row,{onConflict:"coach_id,local_id"}).select("id").single().then(function(res){
+      if(res&&res.error){
+        // Code schon vergeben -> neuen Code erzeugen
+        if(String(res.error.code)==="23505"&&/code/.test(String(res.error.message||res.error.details||""))){c.code=coachGenCode();try{saveCoachClients();}catch(e){}}
+        return;
+      }
+      if(res&&res.data){c.linkId=res.data.id;window.__cs.pushed[row.local_id]=sig;}
+    }));
+  });
+  return Promise.all(jobs);
+}
+function csCoachPull(sb,uid){
+  return sb.from("client_links").select("id,local_id,client_id,code").eq("coach_id",uid).then(function(res){
+    if(!res||res.error||!res.data)return false;
+    var links=res.data;if(!links.length)return false;
+    var ids=links.map(function(l){return l.id;});
+    return Promise.all([
+      sb.from("messages").select("id,link_id,from_role,body,created_at,read_at").in("link_id",ids).order("created_at",{ascending:true}),
+      sb.from("inbody_entries").select("id,link_id,entry_date,weight,muscle,fat,created_at").in("link_id",ids).order("created_at",{ascending:true})
+    ]).then(function(r){
+      if(r[0].error||r[1].error)return false;
+      var msgs=csGroup(r[0].data),ibs=csGroup(r[1].data);
+      var before=JSON.stringify(coachClients);
+      var pushes=[];
+      links.forEach(function(l){
+        var c=coachClients.filter(function(x){return String(x.id)===String(l.local_id);})[0];
+        if(!c)return;
+        c.linkId=l.id;
+        if(l.client_id)c.accountId=l.client_id;
+        c.chat=csMergeChat(c.chat,msgs[l.id]||[]);
+        c.inbody=csMergeInbody(c.inbody,ibs[l.id]||[],true);
+        pushes.push(csPushChat(sb,l.id,c.chat,"coach"));
+        pushes.push(csPushInbody(sb,l.id,c.inbody));
+      });
+      return Promise.all(pushes).then(function(){
+        var changed=JSON.stringify(coachClients)!==before;
+        if(changed)try{saveCoachClients();}catch(e){}
+        return changed;
+      });
+    });
+  });
+}
+function csCoachDelete(localId){
+  var uid=csUid();if(!uid)return;
+  try{window.__sb.from("client_links").delete().eq("coach_id",uid).eq("local_id",String(localId)).then(function(){});}catch(e){}
+  delete window.__cs.pushed[String(localId)];
+}
+function csDeleteMessage(sid){if(!sid||!csUid())return;try{window.__sb.from("messages").delete().eq("id",sid).then(function(){});}catch(e){}}
+function csDeleteInbody(sid){if(!sid||!csUid())return;try{window.__sb.from("inbody_entries").delete().eq("id",sid).then(function(){});}catch(e){}}
+// --- Kunden-Seite --------------------------------------------------------
+function csRemoteList(){var a=csRaw("coachRemote",[]);return Array.isArray(a)?a:[];}
+function csClientPull(sb,uid){
+  return sb.from("client_links").select("id,code,client_name,coach_name,shared,updated_at").eq("client_id",uid).order("updated_at",{ascending:false}).limit(1).then(function(res){
+    if(!res||res.error)return false;
+    var all=csRemoteList();
+    var mine=all.filter(function(x){return String(x.accountId)===uid;})[0]||null;
+    var rest=all.filter(function(x){return String(x.accountId)!==uid;});
+    var l=res.data&&res.data[0];
+    if(!l){
+      if(mine){csRawSet("coachRemote",rest);return true;}
+      return false;
+    }
+    return Promise.all([
+      sb.from("messages").select("id,link_id,from_role,body,created_at,read_at").eq("link_id",l.id).order("created_at",{ascending:true}),
+      sb.from("inbody_entries").select("id,link_id,entry_date,weight,muscle,fat,created_at").eq("link_id",l.id).order("created_at",{ascending:true})
+    ]).then(function(r){
+      if(r[0].error||r[1].error)return false;
+      var old=mine&&mine.linkId===l.id?mine:null;
+      var sh=l.shared||{};
+      var rec={id:"L"+l.id,linkId:l.id,accountId:uid,_remote:true,name:l.client_name||"",code:l.code||"",coachName:l.coach_name||"",mealPlan:sh.mealPlan||null,days:sh.days||[],
+        chat:csMergeChat(old?old.chat:[],r[0].data||[]),inbody:csMergeInbody(old?old.inbody:[],r[1].data||[],false)};
+      return Promise.all([csPushChat(sb,l.id,rec.chat,"client"),csPushInbody(sb,l.id,rec.inbody)]).then(function(){
+        var before=JSON.stringify(mine);
+        rest.push(rec);csRawSet("coachRemote",rest);
+        return JSON.stringify(rec)!==before;
+      });
+    });
+  });
+}
+// Code einloesen: erst online, sonst (Demo / ohne Netz) lokal auf diesem Geraet
+function csConnectCode(code,done){
+  var uid=csUid();
+  if(!uid){done("local");return;}
+  var sb=window.__sb;
+  sb.rpc("strive_claim_code",{p_code:code}).then(function(res){
+    if(res.error){done("local");return;}
+    var d=res.data||{};
+    if(d.error==="taken"){done("taken");return;}
+    if(d.error){done("local");return;}
+    csClientPull(sb,uid).then(function(){done("ok");},function(){done("ok");});
+  },function(){done("local");});
+}
+// --- PRO-Anfragen --------------------------------------------------------
+function csProSend(req){
+  var uid=csUid();if(!uid)return;
+  var p={};["date","goal","exp","days","place","equip","injury","focus"].forEach(function(k){p[k]=req[k];});
+  window.__sb.from("pro_requests").insert({name:req.name||"",payload:p}).select("id").single().then(function(res){
+    if(res&&res.data){
+      var reqs=csRaw("coachProRequests",[]);
+      reqs.forEach(function(r){if(r.id===req.id)r.sid=res.data.id;});
+      csRawSet("coachProRequests",reqs);
+    }
+  },function(){});
+}
+function csProPull(sb){
+  var prof=csRaw("cloudProfile",{})||{};
+  if(!prof.pro_coach)return Promise.resolve(false);
+  return sb.from("pro_requests").select("id,user_id,name,payload,status,created_at").order("created_at",{ascending:true}).then(function(res){
+    if(!res||res.error||!res.data)return false;
+    var local=csRaw("coachProRequests",[]);
+    var before=JSON.stringify(local);
+    var known={};local.forEach(function(r){if(r.sid)known[r.sid]=r;});
+    res.data.forEach(function(row,i){
+      var p=row.payload||{};
+      var r=known[row.id];
+      if(!r){r={id:csTs(row.created_at)+i,sid:row.id};local.push(r);}
+      r.accountId=row.user_id;r.name=row.name||"";r.date=p.date||csDay(row.created_at);
+      ["goal","exp","days","place","equip","injury","focus"].forEach(function(k){r[k]=p[k]||"";});
+      if(r.status!=="erledigt"||row.status==="erledigt")r.status=row.status;
+    });
+    // lokal erledigt markiert -> hochladen
+    local.forEach(function(r){if(r.sid&&r.status==="erledigt")sb.from("pro_requests").update({status:"erledigt"}).eq("id",r.sid).eq("status","offen").then(function(){});});
+    csRawSet("coachProRequests",local);
+    return JSON.stringify(local)!==before;
+  });
+}
+// --- Freunde -------------------------------------------------------------
+function csMyStats(){
+  var list=[];try{list=Object.values(sessions||{});}catch(e){}
+  list=list.filter(function(s){return s&&s.tag&&!s.rest&&!s.aborted&&s.date;});
+  var now=new Date();
+  function ago(n){var d=new Date(now);d.setDate(d.getDate()-n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  var d7=ago(6),d28=ago(27);
+  var sw=list.filter(function(s){return s.date>=d7;}).length;
+  var c28=list.filter(function(s){return s.date>=d28;}).length;
+  var perWeek=0;try{perWeek=Math.min(7,Object.keys(PLAN||{}).length);}catch(e){}
+  if(!perWeek)perWeek=3;
+  var reg=Math.min(100,Math.round(c28/(perWeek*4)*100));
+  var best={};
+  list.forEach(function(s){
+    var day=null;try{day=PLAN[s.tag];}catch(e){}
+    if(!day||!day.exercises||!s.data)return;
+    Object.keys(s.data).forEach(function(i){
+      var ex=day.exercises[i];if(!ex||!ex.name)return;
+      (s.data[i]||[]).forEach(function(set){var kg=parseFloat(set&&set.kg)||0;if(kg>(best[ex.name]||0))best[ex.name]=kg;});
+    });
+  });
+  var prs=Object.keys(best).sort(function(a,b){return best[b]-best[a];}).slice(0,3).map(function(n){return {ex:n,val:String(best[n]).replace(".",",")+" kg"};});
+  var lastD=list.map(function(s){return s.date;}).sort().pop();
+  var last=!lastD?"Noch kein Training":(lastD===today()?"Heute trainiert":"Zuletzt trainiert: "+lastD.split("-").reverse().join("."));
+  return {sw:sw,reg:reg,prs:prs,last:last};
+}
+function csProfileSync(sb,uid){
+  return sb.from("profiles").select("id,name,role,friend_code,stats,pro_coach").eq("id",uid).maybeSingle().then(function(res){
+    if(!res||res.error||!res.data)return false;
+    var p=res.data;var before=JSON.stringify(csRaw("cloudProfile",{}));
+    csRawSet("cloudProfile",{friend_code:p.friend_code,pro_coach:!!p.pro_coach,uid:uid});
+    var me=authCurrent()||{};
+    var st=csMyStats();
+    var upd={};
+    if(JSON.stringify(st)!==JSON.stringify(p.stats||{}))upd.stats=st;
+    if(me.name&&me.name!==p.name)upd.name=me.name;
+    if(me.role==="coach"&&p.role!=="coach")upd.role="coach";
+    if(Object.keys(upd).length){upd.updated_at=new Date().toISOString();sb.from("profiles").update(upd).eq("id",uid).then(function(){});}
+    return JSON.stringify(csRaw("cloudProfile",{}))!==before;
+  });
+}
+function csFriendsPull(sb,uid){
+  return sb.from("friendships").select("friend_id").eq("user_id",uid).then(function(res){
+    if(!res||res.error)return false;
+    var ids=(res.data||[]).map(function(r){return r.friend_id;});
+    var before=localStorage.getItem("cloudFriends")||"[]";
+    if(!ids.length){localStorage.setItem("cloudFriends","[]");return before!=="[]";}
+    return sb.from("profiles").select("id,name,stats").in("id",ids).then(function(r2){
+      if(!r2||r2.error)return false;
+      var list=(r2.data||[]).map(function(p){var s=p.stats||{};return {id:p.id,cloud:true,name:p.name||"",sw:s.sw||0,reg:s.reg||0,prs:s.prs||[],last:s.last||""};});
+      list.sort(function(a,b){return a.name<b.name?-1:1;});
+      var js=JSON.stringify(list);localStorage.setItem("cloudFriends",js);
+      return js!==before;
+    });
+  });
+}
+function csCloudFriends(){try{var a=JSON.parse(localStorage.getItem("cloudFriends")||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}}
+function csFriendAddCode(code,done){
+  var uid=csUid();if(!uid){done("offline");return;}
+  window.__sb.rpc("strive_add_friend",{p_code:code}).then(function(res){
+    if(res.error){done("error");return;}
+    var d=res.data||{};
+    if(d.error){done(d.error);return;}
+    csFriendsPull(window.__sb,uid).then(function(){done("ok");},function(){done("ok");});
+  },function(){done("error");});
+}
+function csFriendRemove(fid){
+  var uid=csUid();
+  var list=csCloudFriends().filter(function(f){return String(f.id)!==String(fid);});
+  localStorage.setItem("cloudFriends",JSON.stringify(list));
+  if(uid)try{window.__sb.rpc("strive_remove_friend",{p_friend:fid}).then(function(){});}catch(e){}
+}
+// --- Gesamt-Abgleich -----------------------------------------------------
+function csRefreshViews(){
+  if(csTyping()){window.__cs.pendingRender=true;return;}
+  window.__cs.pendingRender=false;
+  try{renderStartSettings();}catch(e){}
+  try{var mc=document.getElementById("screen-mycoach");if(mc&&mc.classList.contains("active"))renderMyCoach();}catch(e){}
+  try{var fr=document.getElementById("screen-friends");if(fr&&fr.classList.contains("active"))renderFriends();}catch(e){}
+  try{var ov=document.getElementById("coach-overlay");if(ov&&ov.style.display==="flex")renderCoach();}catch(e){}
+}
+function csSync(){
+  var uid=csUid();if(!uid||window.__cs.busy)return;
+  if(document.hidden)return;
+  window.__cs.busy=true;window.__cs.last=Date.now();
+  var sb=window.__sb;
+  var changed=false;
+  function mark(v){if(v)changed=true;}
+  var hasCoach=(typeof coachClients!=="undefined")&&coachClients.some(function(c){return c&&c.code;});
+  var p=Promise.resolve();
+  if(hasCoach)p=p.then(function(){return csCoachPush(sb);}).then(function(){return csCoachPull(sb,uid);}).then(mark);
+  p=p.then(function(){return csClientPull(sb,uid);}).then(mark)
+   .then(function(){return csProfileSync(sb,uid);}).then(mark)
+   .then(function(){return csFriendsPull(sb,uid);}).then(mark)
+   .then(function(){return csProPull(sb);}).then(mark);
+  p.then(function(){window.__cs.busy=false;if(changed||window.__cs.pendingRender)csRefreshViews();},
+         function(){window.__cs.busy=false;});
+}
+(function(){
+  try{
+    setInterval(function(){if(csUid()&&!document.hidden)csSync();else if(window.__cs.pendingRender&&!csTyping())csRefreshViews();},15000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)csSoon(300);});
+    setTimeout(function(){csSoon(10);},1200);
+  }catch(e){}
+})();
+
+// Kunden-Seite: Kundenakte finden (online-Kopie "coachRemote" oder lokale Akte auf diesem Geraet)
+function mcStore(){
+  var me=authCurrent();if(!me)return null;
+  var keys=["coachRemote","coachClients"];
+  for(var i=0;i<keys.length;i++){
+    var arr=[];try{arr=JSON.parse(window.__rawStorage.getItem(keys[i])||"[]");}catch(e){arr=[];}
+    if(!Array.isArray(arr))continue;
+    var c=arr.filter(function(x){return x&&String(x.accountId)===String(me.id);})[0];
+    if(c){if(!c.chat)c.chat=[];if(!c.inbody)c.inbody=[];return {key:keys[i],arr:arr,c:c};}
+  }
+  return null;
+}
+function mcCommit(st){
+  if(!st)return;
+  if(st.key==="coachClients")myCoachSaveClients(st.arr);
+  else window.__rawStorage.setItem(st.key,JSON.stringify(st.arr));
+  csSoon(400);
+}
+function myCoachClient(){var st=mcStore();return st?st.c:null;}
 function myCoachSaveClients(cc){window.__rawStorage.setItem("coachClients",JSON.stringify(cc));try{if(typeof coachClients!=="undefined")coachClients=cc;}catch(e){}}
 function obChoiceToggle(which){
   var co=document.getElementById("ob-coach-more");
@@ -8123,47 +8582,52 @@ function obProSubmit(){
   if(err)err.textContent="";
   var me=authCurrent()||{};
   var reqs=[];try{reqs=JSON.parse(window.__rawStorage.getItem("coachProRequests")||"[]");}catch(e){}
-  reqs.push({id:Date.now(),accountId:me.id||null,name:me.name||obName||"",date:today(),goal:g("pro-goal"),exp:g("pro-exp"),days:g("pro-days"),place:g("pro-place"),equip:g("pro-equip"),injury:g("pro-injury"),focus:g("pro-focus"),status:"offen"});
+  var nreq={id:Date.now(),accountId:me.id||null,name:me.name||obName||"",date:today(),goal:g("pro-goal"),exp:g("pro-exp"),days:g("pro-days"),place:g("pro-place"),equip:g("pro-equip"),injury:g("pro-injury"),focus:g("pro-focus"),status:"offen"};
+  reqs.push(nreq);
   window.__rawStorage.setItem("coachProRequests",JSON.stringify(reqs));
+  try{csProSend(nreq);}catch(e){}
   document.getElementById("ob-pro-form").style.display="none";
   document.getElementById("ob-pro-done").style.display="block";
+}
+function mcLocalConnect(code){
+  var cc=[];try{cc=JSON.parse(window.__rawStorage.getItem("coachClients")||"[]");}catch(e){}
+  var c=cc.filter(function(x){return (x.code||"").toUpperCase()===code;})[0];
+  if(!c)return false;
+  var me=authCurrent();
+  if(me){c.accountId=me.id;myCoachSaveClients(cc);}
+  return true;
+}
+function mcConnect(code,errEl,onOk){
+  if(errEl){errEl.style.color="var(--muted)";errEl.textContent="Verbinde …";}
+  csConnectCode(code,function(r){
+    if(r==="ok"||(r==="local"&&mcLocalConnect(code))){if(errEl)errEl.textContent="";onOk();return;}
+    if(errEl){errEl.style.color="#ff5050";errEl.textContent=r==="taken"?"Dieser Code ist schon mit einem anderen Konto verbunden. Frag deinen Coach nach einem neuen Code.":"Kein Kunde mit diesem Code gefunden. Frag deinen Coach nach dem Code aus deiner Akte.";}
+  });
 }
 function obCoachConnect(){
   var inp=document.getElementById("ob-mc-code");
   var err=document.getElementById("ob-mc-err");
   var code=(inp&&inp.value||"").trim().toUpperCase();
   if(!code){if(err)err.textContent="Bitte den Code von deinem Coach eingeben.";return;}
-  var cc=[];try{cc=JSON.parse(window.__rawStorage.getItem("coachClients")||"[]");}catch(e){}
-  var c=cc.filter(function(x){return (x.code||"").toUpperCase()===code;})[0];
-  if(!c){if(err)err.textContent="Kein Kunde mit diesem Code gefunden \u2013 frag deinen Coach.";return;}
-  var me=authCurrent();
-  if(me){c.accountId=me.id;myCoachSaveClients(cc);}
-  if(err){err.style.color="var(--accent)";err.textContent="Verbunden! Dein Coach \u00fcbernimmt die Pl\u00e4ne.";}
-  setTimeout(function(){try{obPromoSkip();renderMyCoachBanner();}catch(e){}},700);
+  mcConnect(code,err,function(){
+    if(err){err.style.color="var(--accent)";err.textContent="Verbunden! Dein Coach übernimmt die Pläne.";}
+    setTimeout(function(){try{obPromoSkip();renderMyCoachBanner();}catch(e){}},700);
+  });
 }
 function myCoachConnect(){
   var inp=document.getElementById("mc-code");
   var err=document.getElementById("mc-err");
   var code=(inp&&inp.value||"").trim().toUpperCase();
   if(!code){if(err)err.textContent="Bitte den Code von deinem Coach eingeben.";return;}
-  var cc=JSON.parse(window.__rawStorage.getItem("coachClients")||"[]");
-  var c=cc.filter(function(x){return (x.code||"").toUpperCase()===code;})[0];
-  if(!c){if(err)err.textContent="Kein Kunde mit diesem Code gefunden. Frag deinen Coach nach dem Code aus deiner Akte.";return;}
-  var me=authCurrent();
-  c.accountId=me.id;
-  myCoachSaveClients(cc);
-  renderMyCoachBanner();renderMyCoach();showScreen("mycoach");
+  mcConnect(code,err,function(){renderMyCoachBanner();renderMyCoach();showScreen("mycoach");});
 }
 function myCoachSend(){
   var inp=document.getElementById("mc-msg");
   var v=(inp&&inp.value||"").trim();
   if(!v)return;
-  var cc=JSON.parse(window.__rawStorage.getItem("coachClients")||"[]");
-  var me=authCurrent();
-  var c=cc.filter(function(x){return x.accountId===me.id;})[0];
-  if(!c)return;
-  c.chat.push({from:"client",t:v,ts:Date.now(),seen:false});
-  myCoachSaveClients(cc);
+  var st=mcStore();if(!st)return;
+  st.c.chat.push({from:"client",t:v,ts:Date.now(),d:today(),seen:false});
+  mcCommit(st);
   renderMyCoach();
 }
 function myCoachInbodyAdd(){
@@ -8172,16 +8636,13 @@ function myCoachInbodyAdd(){
   var f=parseFloat((document.getElementById("mc-ib-f").value||"").replace(",","."));
   var err=document.getElementById("mc-ib-err");
   if(!w||isNaN(w)){if(err)err.textContent="Bitte mindestens das Gewicht angeben.";return;}
-  var cc=JSON.parse(window.__rawStorage.getItem("coachClients")||"[]");
-  var me=authCurrent();
-  var c=cc.filter(function(x){return x.accountId===me.id;})[0];
-  if(!c)return;
-  c.inbody.push({id:Date.now(),date:today(),w:w,m:isNaN(m)?null:m,f:isNaN(f)?null:f});
-  myCoachSaveClients(cc);
+  var st=mcStore();if(!st)return;
+  st.c.inbody.push({id:Date.now(),date:today(),w:w,m:isNaN(m)?null:m,f:isNaN(f)?null:f});
+  mcCommit(st);
   if(err)err.textContent="";
   renderMyCoach();
 }
-function openSettingsPage(){window.__settingsConfirm=null;renderSettingsPage();showScreen("settings");}
+function openSettingsPage(){window.__settingsConfirm=null;renderSettingsPage();showScreen("settings");try{setNav("settings");}catch(e){}}
 function settingsCoachAsk(mode){window.__settingsConfirm=mode;renderSettingsPage();}
 function settingsCoachCancel(){window.__settingsConfirm=null;renderSettingsPage();}
 function settingsCoachGo(){
@@ -8199,6 +8660,10 @@ function renderSettingsPage(){
   var row='display:flex;align-items:center;justify-content:space-between;background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:14px 16px;cursor:pointer';
   function lbl(t){return '<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:0 2px 7px">'+t+'</div>';}
   var h='';
+  // BEREICHE (aus der Tab-Leiste hierher gezogen)
+  h+=lbl("Bereiche");
+  h+='<div onclick="showScreen(\'plan-edit\');renderPlanEdit();setPlanHeaderMode(\'plan\');setNav(\'settings\')" style="'+row+';margin-bottom:9px"><div><div style="font-size:13.5px;font-weight:700">Trainingsplan</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">Pl\u00e4ne ansehen, bearbeiten & erstellen</div></div><div style="color:var(--muted2)">\u203a</div></div>';
+  h+='<div onclick="renderFriends();showScreen(\'friends\');setNav(\'settings\')" style="'+row+';margin-bottom:18px"><div><div style="font-size:13.5px;font-weight:700">Freunde</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">Aktivit\u00e4t & Fortschritte deiner Freunde</div></div><div style="color:var(--muted2)">\u203a</div></div>';
   // COACHING (nicht für Kunden, die bei einem Coach verbunden sind)
   if(!(c&&!hasCoachProfile)){
   h+=lbl("Coaching");
@@ -8225,6 +8690,9 @@ function renderSettingsPage(){
     h+='<div style="background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:18px"><div style="font-size:13.5px;font-weight:700">Mit deinem Coach verbinden</div><div style="font-size:10.5px;color:var(--muted);margin:2px 0 9px">Dein Coach erstellt und pflegt deine Pl\u00e4ne.</div><div style="display:flex;gap:7px"><input type="text" id="mc-code" placeholder="Code vom Coach" style="flex:1;min-width:0;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12.5px;outline:none;text-transform:uppercase"><button onclick="myCoachConnect()" style="padding:11px 15px;border-radius:10px;border:none;background:var(--accent);color:#111;font-size:12.5px;font-weight:800;cursor:pointer">Verbinden</button></div><div id="mc-err" style="font-size:10.5px;color:#ff5050;min-height:13px;margin-top:5px"></div></div>';
   }
   // FEEDBACK
+  h+=lbl("Konto");
+  var meName=me?me.name+" ("+(me.role==="coach"?"Coach":"Kunde")+")":"";
+  h+='<div style="display:flex;align-items:center;justify-content:space-between;background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:18px"><div><div style="font-size:13.5px;font-weight:700">Angemeldet als</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">'+coachEsc(meName)+'</div></div><div onclick="authLogout()" style="font-size:12px;font-weight:800;color:#ff5050;cursor:pointer;padding:6px 4px">Abmelden</div></div>';
   h+=lbl("Feedback");
   h+='<div onclick="openIdeas()" style="'+row+'"><div><div style="font-size:13.5px;font-weight:700">Verbesserungsvorschl\u00e4ge</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">Ideen & W\u00fcnsche direkt an uns</div></div><div style="color:var(--muted2)">\u203a</div></div>';
   m.innerHTML=h;
@@ -8239,7 +8707,7 @@ function settingsCreateCoach(){
   openCoach();
 }
 function renderStartSettings(){
-  var badge=document.getElementById("settings-badge");
+  var badge=document.getElementById("nav-settings-badge");
   var c=myCoachClient();
   var u=c?(c.chat||[]).filter(function(x){return x.from==="coach"&&!x.cseen;}).length:0;
   if(badge){badge.style.display=u?"flex":"none";badge.textContent=u;}
@@ -8253,15 +8721,15 @@ function renderMyCoach(){
   var cp={};try{cp=JSON.parse(window.__rawStorage.getItem("coachProfile")||"{}");}catch(e){}
   if(!c){el.innerHTML='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:16px;font-size:12.5px;color:var(--muted)">Noch nicht verbunden \u2013 gib auf der Startseite den Code von deinem Coach ein.</div>';return;}
   // Coach-Nachrichten als gelesen markieren
-  var cc=JSON.parse(window.__rawStorage.getItem("coachClients")||"[]");
-  var cRef=cc.filter(function(x){return x.id===c.id;})[0];
+  var st=mcStore();
   var changed=false;
-  (cRef.chat||[]).forEach(function(m){if(m.from==="coach"&&!m.cseen){m.cseen=true;changed=true;}});
-  if(changed)myCoachSaveClients(cc);
-  c=cRef;
+  (st.c.chat||[]).forEach(function(m){if(m.from==="coach"&&!m.cseen){m.cseen=true;changed=true;}});
+  if(changed){mcCommit(st);try{renderStartSettings();}catch(e){}}
+  c=st.c;
   var h='';
   h+='<div style="background:linear-gradient(150deg,rgba(200,241,53,0.14),var(--card) 70%),var(--card);border:1px solid rgba(200,241,53,0.3);border-radius:16px;padding:14px;margin-bottom:12px">';
-  h+='<div style="font-size:15px;font-weight:800">'+(cp.name?coachEsc(cp.name):"Dein Coach")+'</div>';
+  var cName=c._remote?c.coachName:cp.name;
+  h+='<div style="font-size:15px;font-weight:800">'+(cName?coachEsc(cName):"Dein Coach")+'</div>';
   h+='<div style="font-size:10.5px;color:var(--muted);margin-top:2px">Verbunden als '+coachEsc(c.name)+' \u00b7 Code '+coachEsc(c.code||"")+'</div>';
   h+='</div>';
   // Chat
@@ -8340,7 +8808,48 @@ function authSubmit(){
   var err=document.getElementById("auth-err");
   var accs=authAccounts();
   if(!email||email.indexOf("@")<1){err.textContent="Bitte eine g\u00fcltige E-Mail angeben.";return;}
+  if(cloudOn()&&pw.length<6){err.textContent="Passwort: mindestens 6 Zeichen.";return;}
   if(pw.length<4){err.textContent="Passwort: mindestens 4 Zeichen.";return;}
+  if(cloudOn()){
+    var btn=document.getElementById("auth-submit");
+    if(btn){btn.disabled=true;btn.style.opacity="0.6";}
+    err.style.color="#ff5050";
+    var done=function(){if(btn){btn.disabled=false;btn.style.opacity="1";}};
+    if(window.__authMode==="register"){
+      var name=(document.getElementById("auth-name").value||"").trim();
+      if(!name){err.textContent="Bitte deinen Namen angeben.";done();return;}
+      window.__sb.auth.signUp({email:email,password:pw,options:{data:{name:name,role:window.__authRole||"user"}}}).then(function(res){
+        done();
+        if(res.error){
+          var m=res.error.message||"";
+          err.textContent=m.indexOf("already registered")>-1?"F\u00fcr diese E-Mail existiert schon ein Konto.":("Registrierung fehlgeschlagen: "+m);
+          return;
+        }
+        if(res.data&&res.data.session&&res.data.user){
+          cloudMirror(res.data.user);
+          try{location.reload();}catch(e){authBoot();}
+        } else {
+          err.style.color="var(--accent)";
+          err.textContent="Fast geschafft! Wir haben dir eine Best\u00e4tigungs-E-Mail geschickt. Danach hier einfach anmelden.";
+          if(window.__authMode!=="login")authToggle();
+        }
+      });
+    } else {
+      window.__sb.auth.signInWithPassword({email:email,password:pw}).then(function(res){
+        done();
+        if(res.error){
+          var m2=res.error.message||"";
+          err.textContent=m2.indexOf("not confirmed")>-1?"Bitte best\u00e4tige zuerst deine E-Mail (Posteingang pr\u00fcfen).":"E-Mail oder Passwort stimmen nicht.";
+          return;
+        }
+        if(res.data&&res.data.user){
+          cloudMirror(res.data.user);
+          try{location.reload();}catch(e){authBoot();}
+        }
+      });
+    }
+    return;
+  }
   if(window.__authMode==="register"){
     var name=(document.getElementById("auth-name").value||"").trim();
     if(!name){err.textContent="Bitte deinen Namen angeben.";return;}
@@ -8356,10 +8865,16 @@ function authSubmit(){
   try{location.reload();}catch(e){authBoot();}
 }
 function authLogout(){
+  try{if(cloudOn())window.__sb.auth.signOut();}catch(e){}
   window.__rawStorage.removeItem("session");
   try{location.reload();}catch(e){authBoot();}
 }
+function authNoteUpdate(){
+  var n=document.getElementById("auth-mode-note");
+  if(n&&cloudOn())n.innerHTML="Dein Konto wird sicher online gespeichert \u2013<br>funktioniert auf jedem Ger\u00e4t.";
+}
 function authBoot(){
+  authNoteUpdate();
   var g=document.getElementById("auth-gate");
   var me=authCurrent();
   if(!me){
@@ -8377,7 +8892,8 @@ function chooseProfile(w){
 }
 (function(){
   try{
-    if(!authBoot())return;
+    if(!authBoot()){cloudBoot();return;}
+    cloudBoot();
     renderMyCoachBanner();
     var meL=authCurrent();
     var al=document.getElementById("account-label");
