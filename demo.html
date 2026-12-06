@@ -468,6 +468,18 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
     <div style="text-align:center;font-size:9.5px;color:var(--muted2);margin-top:22px;line-height:1.5"><span id="auth-mode-note">Konten werden lokal auf diesem Ger\u00e4t gespeichert.</span></div>
   </div>
 </div>
+<div id="chat-full" style="display:none;position:fixed;inset:0;z-index:320;background:var(--bg);flex-direction:column;height:100vh;height:100dvh">
+  <div style="display:flex;align-items:center;gap:11px;padding:calc(var(--safe-top) + 10px) 12px 10px;background:var(--card);border-bottom:0.5px solid var(--border);flex-shrink:0">
+    <button onclick="chatClose()" style="width:36px;height:36px;border-radius:11px;background:none;border:none;color:var(--accent);font-size:26px;line-height:1;cursor:pointer;flex-shrink:0">&#8249;</button>
+    <div id="chat-full-ini" style="width:38px;height:38px;border-radius:50%;background:rgba(200,241,53,0.18);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0"></div>
+    <div id="chat-full-head" onclick="chatHeadTap()" style="flex:1;min-width:0;cursor:pointer"><div id="chat-full-name" style="font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div><div id="chat-full-sub" style="font-size:11px;color:var(--muted);margin-top:1px"></div></div>
+  </div>
+  <div id="chat-full-list" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 10px 8px;background:radial-gradient(circle at 20% 10%,rgba(200,241,53,0.04),transparent 40%),var(--bg)"></div>
+  <div style="display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(var(--safe-bottom) + 8px);background:var(--card);border-top:0.5px solid var(--border);flex-shrink:0">
+    <textarea id="chat-full-input" rows="1" placeholder="Nachricht" oninput="chatAutoGrow(this)" onkeydown="chatKey(event)" style="flex:1;box-sizing:border-box;max-height:120px;padding:11px 14px;border-radius:22px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:15px;line-height:1.35;outline:none;resize:none;font-family:inherit"></textarea>
+    <button onclick="chatSend()" aria-label="Senden" style="width:44px;height:44px;border-radius:22px;border:none;background:var(--accent);color:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg></button>
+  </div>
+</div>
 <div id="coach-overlay" style="display:none;position:fixed;inset:0;z-index:250;background:var(--bg);flex-direction:column">
   <div id="coach-body" style="flex:1;overflow-y:auto;padding:calc(var(--safe-top) + 18px) 16px 20px"></div>
   <div id="coach-nav" style="display:flex;border-top:0.5px solid var(--border);background:var(--bg);padding:2px 4px calc(var(--safe-bottom) + 4px)">
@@ -6710,6 +6722,11 @@ function renderCoach(){
     if(window.__coachKommChat){
       var kc=coachGet(window.__coachKommChat);
       if(kc){
+        window.__coachKommChat=null;
+        var kcid=kc.id;setTimeout(function(){chatOpen("coach",kcid);},0);
+        kc=null;
+      }
+      if(kc){
         coachChatMarkSeen(kc);
         h='';
         h+=coachBack("Chats","window.__coachKommChat=null;renderCoach()");
@@ -7379,7 +7396,8 @@ function renderCoachClient(el,c){
     h+='<div style="padding:10px 12px;background:var(--card2);border-radius:11px;font-size:10.5px;color:var(--muted);margin-top:10px;line-height:1.5">Phase 2: Ausgef\u00fcllte Dokumente werden hier als Datei gespeichert und direkt vom Kunden hochgeladen.</div>';
     el.innerHTML=h;return;
   }
-  // ===== CHAT =====
+  // ===== CHAT ===== (im Vollbild)
+  if(true){var cid=c.id;window.__coachClientTab=null;setTimeout(function(){chatOpen("coach",cid);},0);renderCoach();return;}
   h+='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px 12px;margin-bottom:10px;min-height:180px">';
   if(!c.chat.length){
     h+='<div style="text-align:center;color:var(--muted);font-size:12.5px;padding:30px 10px">Noch keine Nachrichten.<br>Schreib deinem Kunden die erste Nachricht.</div>';
@@ -8636,6 +8654,7 @@ function csFriendRemove(fid){
 // --- Gesamt-Abgleich -----------------------------------------------------
 function csRefreshViews(){
   try{mcApplyCoachPlan(true);}catch(e){}
+  try{if(chatIsOpen())chatRender(false);}catch(e){}
   if(csTyping()){window.__cs.pendingRender=true;return;}
   window.__cs.pendingRender=false;
   try{renderStartSettings();}catch(e){}
@@ -8662,7 +8681,11 @@ function csSync(){
 }
 (function(){
   try{
-    setInterval(function(){if(csUid()&&!document.hidden)csSync();else if(window.__cs.pendingRender&&!csTyping())csRefreshViews();},15000);
+    setInterval(function(){
+      var due=Date.now()-(window.__cs.last||0)>=(chatIsOpen()?4000:15000);
+      if(csUid()&&!document.hidden){if(due)csSync();}
+      else if(window.__cs.pendingRender&&!csTyping())csRefreshViews();
+    },4000);
     document.addEventListener("visibilitychange",function(){if(!document.hidden)csSoon(300);});
     setTimeout(function(){csSoon(10);},1200);
   }catch(e){}
@@ -9230,6 +9253,117 @@ function mcCommit(st){
   csSoon(400);
 }
 function myCoachClient(){var st=mcStore();return st?st.c:null;}
+// ===== Vollbild-Chat (Coach <-> Kunde), Aufbau wie ein Messenger =====
+window.__chat=null;
+function chatIsOpen(){var el=document.getElementById("chat-full");return !!(el&&el.style.display==="flex"&&window.__chat);}
+function chatOpen(role,id){
+  window.__chat={role:role,id:id,sel:null};
+  var el=document.getElementById("chat-full");if(!el)return;
+  el.style.display="flex";
+  var inp=document.getElementById("chat-full-input");if(inp){inp.value="";chatAutoGrow(inp);}
+  chatRender(true);
+}
+function chatClose(){
+  try{var ci=document.getElementById("chat-full-input");if(ci)ci.blur();}catch(e){}
+  var el=document.getElementById("chat-full");if(el)el.style.display="none";
+  var r=window.__chat;window.__chat=null;
+  try{if(r&&r.role==="coach")renderCoach();else{renderMyCoach();renderStartSettings();}}catch(e){}
+}
+function chatHeadTap(){
+  var r=window.__chat;if(!r||r.role!=="coach")return;
+  var id=r.id;chatClose();
+  try{window.__coachKommChat=null;coachOpenClient(id);}catch(e){}
+}
+function chatRec(){
+  var r=window.__chat;if(!r)return null;
+  if(r.role==="coach"){var c=coachGet(r.id);return c?{c:c,save:function(){saveCoachClients();}}:null;}
+  var st=mcStore();return st?{c:st.c,save:function(){mcCommit(st);}}:null;
+}
+function chatTime(m){
+  if(!m.ts)return "";
+  var d=new Date(m.ts);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+}
+function chatDayLabel(ds){
+  if(!ds)return "";
+  var t=today();
+  var y=new Date();y.setDate(y.getDate()-1);
+  var ys=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+  if(ds===t)return "Heute";
+  if(ds===ys)return "Gestern";
+  return ds.split("-").reverse().join(".");
+}
+function chatTicks(read){
+  var col=read?"#1565C0":"rgba(17,17,17,0.45)";
+  var one='<path d="M2.5 8.5l3 3 6.5-7"/>';
+  var two='<path d="M1.5 8.5l3 3 6.5-7"/><path d="M7.5 11.2l0.3 0.3 6.5-7"/>';
+  return '<svg width="16" height="12" viewBox="0 0 16 14" fill="none" stroke="'+col+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">'+(read?two:one)+'</svg>';
+}
+function chatRender(scrollEnd){
+  var r=window.__chat;if(!r)return;
+  var rec=chatRec();
+  var list=document.getElementById("chat-full-list");if(!list)return;
+  if(!rec){chatClose();return;}
+  var c=rec.c;if(!c.chat)c.chat=[];
+  // Kopfzeile
+  var name="",sub="";
+  if(r.role==="coach"){name=c.name||"Kunde";sub=c.linkId&&c.accountId?"verbunden \u00b7 Kundenprofil \u00f6ffnen":"Kundenprofil \u00f6ffnen";}
+  else{var cp=csRaw("coachProfile",{})||{};name=(c._remote?c.coachName:cp.name)||"Dein Coach";sub="Dein Coach";}
+  var ini=String(name).split(" ").map(function(x){return x.charAt(0);}).join("").toUpperCase().slice(0,2);
+  document.getElementById("chat-full-name").textContent=name;
+  document.getElementById("chat-full-sub").textContent=sub;
+  document.getElementById("chat-full-ini").textContent=ini;
+  var inp=document.getElementById("chat-full-input");if(inp)inp.placeholder="Nachricht an "+String(name).split(" ")[0];
+  // als gelesen markieren
+  var mineFrom=r.role==="coach"?"coach":"client";
+  var changed=false;
+  c.chat.forEach(function(m){
+    if(m.from===mineFrom)return;
+    if(r.role==="coach"&&!m.seen){m.seen=true;changed=true;}
+    if(r.role==="client"&&!m.cseen){m.cseen=true;changed=true;}
+  });
+  if(changed)rec.save();
+  // Nachrichten
+  var nearEnd=list.scrollHeight-list.scrollTop-list.clientHeight<80;
+  var h='';
+  if(!c.chat.length)h+='<div style="margin:30px auto 0;max-width:260px;text-align:center;font-size:12.5px;color:var(--muted);background:var(--card);border-radius:12px;padding:12px 14px;line-height:1.5">Noch keine Nachrichten.<br>Schreib die erste Nachricht.</div>';
+  var lastD="";
+  c.chat.forEach(function(m,i){
+    var d=m.d||(m.ts?csDay(new Date(m.ts).toISOString()):"");
+    if(d&&d!==lastD){lastD=d;h+='<div style="display:flex;justify-content:center;margin:12px 0 10px"><div style="font-size:11px;font-weight:700;color:var(--muted);background:var(--card);border-radius:8px;padding:4px 10px">'+chatDayLabel(d)+'</div></div>';}
+    var mine=m.from===mineFrom;
+    var read=mine&&(r.role==="coach"?!!m.cseen:!!m.seen);
+    var tm=chatTime(m);
+    h+='<div style="display:flex;justify-content:'+(mine?'flex-end':'flex-start')+';margin-bottom:4px">';
+    h+='<div onclick="chatSelect('+i+')" style="max-width:80%;padding:7px 10px 5px;border-radius:16px;'+(mine?'border-bottom-right-radius:5px;background:var(--accent);color:#111':'border-bottom-left-radius:5px;background:var(--card2);color:var(--text)')+';font-size:15px;line-height:1.38;word-wrap:break-word;white-space:pre-wrap;cursor:pointer">';
+    h+=coachEsc(m.t);
+    h+='<span style="display:inline-flex;align-items:center;gap:3px;float:right;margin:6px 0 0 10px;font-size:10.5px;'+(mine?'color:rgba(17,17,17,0.55)':'color:var(--muted)')+'">'+tm+(mine?chatTicks(read):'')+'</span>';
+    h+='</div></div>';
+    if(mine&&r.sel===i){
+      h+='<div style="display:flex;justify-content:flex-end;margin:0 0 8px"><div onclick="chatDelete('+i+')" style="font-size:12px;font-weight:800;color:#ff5050;background:var(--card);border:0.5px solid var(--border);border-radius:10px;padding:6px 12px;cursor:pointer">Nachricht l\u00f6schen</div></div>';
+    }
+  });
+  list.innerHTML=h;
+  if(scrollEnd||nearEnd)list.scrollTop=list.scrollHeight;
+}
+function chatSelect(i){var r=window.__chat;if(!r)return;r.sel=r.sel===i?null:i;chatRender(false);}
+function chatDelete(i){
+  var rec=chatRec();if(!rec)return;var r=window.__chat;
+  var m=rec.c.chat[i];if(!m)return;
+  if(m.sid)try{csDeleteMessage(m.sid);}catch(e){}
+  rec.c.chat.splice(i,1);r.sel=null;rec.save();chatRender(false);
+}
+function chatSend(){
+  var inp=document.getElementById("chat-full-input");
+  var t=(inp&&inp.value||"").trim();if(!t)return;
+  var rec=chatRec();if(!rec)return;var r=window.__chat;
+  rec.c.chat.push({from:r.role==="coach"?"coach":"client",t:t,ts:Date.now(),d:today(),seen:r.role==="coach"?undefined:false});
+  rec.save();
+  inp.value="";chatAutoGrow(inp);
+  chatRender(true);
+  try{inp.focus();}catch(e){}
+}
+function chatKey(ev){if(ev.key==="Enter"&&!ev.shiftKey&&!/Mobi|iPhone|Android/i.test(navigator.userAgent||"")){ev.preventDefault();chatSend();}}
+function chatAutoGrow(el){if(!el)return;el.style.height="auto";el.style.height=Math.min(120,el.scrollHeight)+"px";}
 // Trainingsplan vom Coach: erscheint automatisch als eigener Trainingsplan des Kunden
 function mcApplyCoachPlan(render){
   var c=myCoachClient();
@@ -9421,9 +9555,6 @@ function renderMyCoach(){
   if(!c){el.innerHTML='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:16px;font-size:12.5px;color:var(--muted)">Noch nicht verbunden \u2013 gib auf der Startseite den Code von deinem Coach ein.</div>';return;}
   // Coach-Nachrichten als gelesen markieren
   var st=mcStore();
-  var changed=false;
-  (st.c.chat||[]).forEach(function(m){if(m.from==="coach"&&!m.cseen){m.cseen=true;changed=true;}});
-  if(changed){mcCommit(st);try{renderStartSettings();}catch(e){}}
   c=st.c;
   var h='';
   h+='<div style="background:linear-gradient(150deg,rgba(200,241,53,0.14),var(--card) 70%),var(--card);border:1px solid rgba(200,241,53,0.3);border-radius:16px;padding:14px;margin-bottom:12px">';
@@ -9434,17 +9565,15 @@ function renderMyCoach(){
   if(cSub)h+='<div style="font-size:11.5px;color:var(--text);margin-top:3px">'+coachEsc(cSub)+'</div>';
   h+='<div style="font-size:10.5px;color:var(--muted);margin-top:2px">Verbunden als '+coachEsc(c.name)+' \u00b7 Code '+coachEsc(c.code||"")+'</div>';
   h+='</div>';
-  // Chat
-  h+='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:13px;margin-bottom:10px">';
-  h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:8px">Chat mit deinem Coach</div>';
+  // Chat (oeffnet im Vollbild)
   var msgs=c.chat||[];
-  if(!msgs.length)h+='<div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">Noch keine Nachrichten.</div>';
-  msgs.slice(-30).forEach(function(m){
-    var mine=m.from==="client";
-    h+='<div style="display:flex;justify-content:'+(mine?'flex-end':'flex-start')+';margin-bottom:5px"><div style="max-width:78%;padding:8px 11px;border-radius:12px;font-size:12px;line-height:1.45;background:'+(mine?'var(--accent)':'var(--card2)')+';color:'+(mine?'#111':'var(--text)')+'">'+coachEsc(m.t)+'</div></div>';
-  });
-  h+='<div style="display:flex;gap:7px;margin-top:9px"><input type="text" id="mc-msg" placeholder="Nachricht an deinen Coach \u2026" style="flex:1;box-sizing:border-box;padding:10px 11px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12px;outline:none"><button onclick="myCoachSend()" style="padding:10px 14px;border-radius:10px;border:none;background:var(--accent);color:#111;font-size:12px;font-weight:800;cursor:pointer">Senden</button></div>';
-  h+='</div>';
+  var unread=msgs.filter(function(m){return m.from==="coach"&&!m.cseen;}).length;
+  var lastM=msgs.length?msgs[msgs.length-1]:null;
+  h+='<div onclick="chatOpen(\'client\',null)" style="display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:13px 14px;margin-bottom:10px;cursor:pointer">';
+  h+='<div style="width:40px;height:40px;border-radius:50%;background:rgba(200,241,53,0.18);color:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></div>';
+  h+='<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">Chat mit deinem Coach</div><div style="font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(lastM?(lastM.from==="client"?"Du: ":"")+coachEsc(lastM.t):"Noch keine Nachrichten")+'</div></div>';
+  if(unread)h+='<div style="min-width:20px;height:20px;border-radius:10px;background:var(--accent);color:#111;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px;flex-shrink:0">'+unread+'</div>';
+  h+='<div style="color:var(--muted2)">\u203a</div></div>';
   // Ernährungsplan
   if(c.mealPlan){
     h+='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:13px;margin-bottom:10px">';
