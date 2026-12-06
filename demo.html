@@ -537,15 +537,6 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
     </div>
   </div>
 
-  <div class="extra-row">
-    <div style="width:4px;height:36px;border-radius:4px;background:#3a6a8a"></div>
-    <div><div class="extra-title">Wasser</div><div class="extra-sub">Liter heute</div></div>
-    <div class="water-ctrl">
-      <button class="water-btn" onclick="changeWater(-0.25)">&#8722;</button>
-      <div class="water-num" id="water-val">0 L</div>
-      <button class="water-btn" onclick="changeWater(0.25)">+</button>
-    </div>
-  </div>
   <div class="extra-row" id="periode-row" onclick="togglePeriode()" style="cursor:pointer">
     <div style="width:4px;height:36px;border-radius:4px;background:#9b4a6a"></div>
     <div><div class="extra-title">Periode</div><div class="extra-sub">Heute?</div></div>
@@ -3412,7 +3403,7 @@ function renderDayScreen(){
           cap.textContent="Abgebrochen"+(s.abortReason?" · Grund: "+s.abortReason:"");
           cap.style.color="#E24B4A";
         } else {
-          cap.textContent=plan.exercises.length+" Übungen"+(s.bauch?" · ✓ Bauch":"")+(s.wasser?" · "+parseFloat(s.wasser).toFixed(1)+"L":"")+(s.dauer?" · "+s.dauer+" Min":"")+(s.group&&s.group.with&&s.group.with.length?" \u00b7 mit "+s.group.with.join(", "):"");
+          cap.textContent=plan.exercises.length+" Übungen"+(s.bauch?" · ✓ Bauch":"")+(s.dauer?" · "+s.dauer+" Min":"")+(s.group&&s.group.with&&s.group.with.length?" \u00b7 mit "+s.group.with.join(", "):"");
         }
         info.appendChild(title);info.appendChild(cap);
         var det=document.createElement("div");det.style.cssText="font-size:12px;color:var(--muted)";det.textContent="Details ›";
@@ -4061,7 +4052,7 @@ function openDayReview(date){
   if(stepsLog[date]!==undefined)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:11px;font-weight:700;color:var(--muted)">GEH</span><div><div style="font-size:11px;color:var(--muted)">Schritte</div><div style="font-size:14px;font-weight:700">'+stepsLog[date].toLocaleString("de-DE")+'</div></div></div>');
   (cardioLog[date]||[]).forEach(function(c){items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:rgba(58,138,106,0.15);border-radius:10px"><span style="font-size:11px;font-weight:700;color:#3a8a6a">CARDIO</span><div><div style="font-size:11px;color:var(--muted)">'+c.n+'</div><div style="font-size:14px;font-weight:700">'+c.min+' Min</div></div></div>');});
   var ds=getDaySessions(date).filter(function(s){return s.tag&&!s.rest;});
-  if(ds.length>0){var s0=ds[0];if(s0.wasser)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:rgba(58,106,138,0.15);border-radius:10px"><span style="font-size:12px;font-weight:700;color:#3a6a8a">H₂O</span><div><div style="font-size:11px;color:var(--muted)">Wasser</div><div style="font-size:14px;font-weight:700">'+parseFloat(s0.wasser).toFixed(1)+' L</div></div></div>');if(s0.mood)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:20px">'+["","&#128564;","&#128533;","&#128528;","&#128522;","&#128293;"][s0.mood]+'</span><div><div style="font-size:11px;color:var(--muted)">Stimmung</div><div style="font-size:13px;font-weight:600">'+["","Müde","Schlecht","Okay","Gut","Energiegeladen"][s0.mood]+'</div></div></div>');if(s0.periode)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:rgba(155,74,106,0.1);border-radius:10px"><span style="font-size:12px;font-weight:700;color:#9b4a6a">P</span><div><div style="font-size:11px;color:var(--muted)">Periode</div><div style="font-size:13px;font-weight:600;color:#9b4a6a">Ja</div></div></div>');if(s0.dauer)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:12px;font-weight:700;color:var(--muted)">Zeit</span><div><div style="font-size:11px;color:var(--muted)">Dauer</div><div style="font-size:14px;font-weight:700">'+s0.dauer+' Min</div></div></div>');}
+  if(ds.length>0){var s0=ds[0];if(s0.mood)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:20px">'+["","&#128564;","&#128533;","&#128528;","&#128522;","&#128293;"][s0.mood]+'</span><div><div style="font-size:11px;color:var(--muted)">Stimmung</div><div style="font-size:13px;font-weight:600">'+["","Müde","Schlecht","Okay","Gut","Energiegeladen"][s0.mood]+'</div></div></div>');if(s0.periode)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:rgba(155,74,106,0.1);border-radius:10px"><span style="font-size:12px;font-weight:700;color:#9b4a6a">P</span><div><div style="font-size:11px;color:var(--muted)">Periode</div><div style="font-size:13px;font-weight:600;color:#9b4a6a">Ja</div></div></div>');if(s0.dauer)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:12px;font-weight:700;color:var(--muted)">Zeit</span><div><div style="font-size:11px;color:var(--muted)">Dauer</div><div style="font-size:14px;font-weight:700">'+s0.dauer+' Min</div></div></div>');}
   tracking.innerHTML=items.length>0?items.join(""):'<div style="font-size:13px;color:var(--muted)">Keine Daten</div>';
   var container=document.getElementById("dr-session-container");container.innerHTML="";
   if(ds.length===0){
@@ -8041,7 +8032,6 @@ function renderCoachCheck(ts){
   } else {
     ernInner+=coachNote("Tracke deine Mahlzeiten im Ern\u00e4hrungs-Tab (untere Leiste) \u2013 ab 3 getrackten Tagen bewertet dieser Bereich Kalorien und Protein gegen deine Ziele.");
   }
-  if(avgWater>0)ernInner+=coachRow("\u00d8 Wasser an Trainingstagen",avgWater.toFixed(1)+" L");
   html+=coachSection(7,"cc-7","Ern\u00e4hrung",ernStatus,ernInner);
 
   // 8. Schwachstellenanalyse
