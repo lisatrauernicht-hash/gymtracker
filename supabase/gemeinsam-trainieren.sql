@@ -164,3 +164,69 @@ begin
 end $$;
 revoke execute on function public.strive_group_start(text, jsonb, text, boolean) from public, anon;
 grant execute on function public.strive_group_start(text, jsonb, text, boolean) to authenticated;
+
+-- Beitrittsanfrage: "Mitmachen" ohne Einladung wird zur Anfrage, der Gastgeber nimmt an oder lehnt ab
+alter table public.group_members drop constraint if exists group_members_state_check;
+alter table public.group_members add constraint group_members_state_check
+  check (state in ('invited','requested','joined','done','left','declined'));
+
+create or replace function public.strive_group_guard()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  if current_user not in ('authenticated','anon') then return new; end if;
+  if tg_table_name = 'group_sessions' then
+    if new.id <> old.id or new.host_id <> old.host_id or new.created_at <> old.created_at then
+      raise exception 'not allowed'; end if;
+  elsif tg_table_name = 'group_members' then
+    if new.session_id <> old.session_id or new.user_id <> old.user_id
+       or new.joined_at is distinct from old.joined_at
+       or (new.state <> old.state and new.state in ('invited','requested','joined')) then
+      raise exception 'not allowed'; end if;
+  end if;
+  return new;
+end $$;
+
+create or replace function public.strive_group_join(p_session uuid, p_name text)
+returns json language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); s public.group_sessions; m public.group_members; st text;
+begin
+  if me is null then return json_build_object('error','auth'); end if;
+  select * into s from public.group_sessions where id = p_session;
+  if not found or s.status <> 'live' then return json_build_object('error','ended'); end if;
+  select * into m from public.group_members where session_id = p_session and user_id = me;
+  if found then
+    if m.state = 'done' then return json_build_object('error','ended'); end if;
+    if m.state in ('invited','joined') then st := 'joined'; else st := 'requested'; end if;
+    update public.group_members
+      set state = st, name = coalesce(left(p_name, 80), name),
+          joined_at = case when st = 'joined' then coalesce(case when state = 'joined' then joined_at end, now()) else joined_at end,
+          updated_at = now()
+      where session_id = p_session and user_id = me;
+  elsif exists (select 1 from public.friendships where user_id = me and friend_id = s.host_id) then
+    st := 'requested';
+    insert into public.group_members(session_id, user_id, name, state)
+    values (p_session, me, left(p_name, 80), 'requested');
+  else
+    return json_build_object('error','notfriend');
+  end if;
+  update public.group_sessions set updated_at = now() where id = p_session;
+  if st = 'requested' then
+    return json_build_object('id', s.id, 'requested', true, 'host_name', s.host_name, 'title', s.title);
+  end if;
+  return json_build_object('id', s.id, 'title', s.title, 'plan', s.plan, 'host_name', s.host_name, 'host_id', s.host_id);
+end $$;
+
+create or replace function public.strive_group_answer(p_session uuid, p_user uuid, p_accept boolean)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid();
+begin
+  if not exists (select 1 from public.group_sessions where id = p_session and host_id = me and status = 'live') then
+    return false; end if;
+  update public.group_members
+    set state = case when p_accept then 'joined' else 'declined' end,
+        joined_at = case when p_accept then now() else joined_at end, updated_at = now()
+    where session_id = p_session and user_id = p_user and state = 'requested';
+  return found;
+end $$;
+revoke execute on function public.strive_group_answer(uuid, uuid, boolean) from public, anon;
+grant execute on function public.strive_group_answer(uuid, uuid, boolean) to authenticated;
