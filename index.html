@@ -613,8 +613,8 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
 </div>
 
 <div class="screen" id="screen-friends">
-  <div onclick="openSettingsPage()" style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:12px;cursor:pointer">‹ Mehr</div>
-  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px">
+  <div id="fr-back" onclick="openSettingsPage()" style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:12px;cursor:pointer">‹ Mehr</div>
+  <div id="fr-head" style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px">
     <div><div class="heading">Freunde</div><div style="font-size:13px;color:var(--muted);margin-top:4px">Motivation durch eure gemeinsame Konstanz</div></div>
     <button onclick="window.__friendNew=true;renderFriends()" style="width:34px;height:34px;border-radius:11px;border:none;background:var(--accent);color:#111;font-size:18px;font-weight:800;cursor:pointer;flex-shrink:0">+</button>
   </div>
@@ -8239,6 +8239,10 @@ function renderFriends(){
   var el=document.getElementById("friends-content");if(!el)return;
   var h='';
   var frOnline=!!csUid();
+  var frDet=window.__friendDetail?csCloudFriends().concat(userFriends).filter(function(f){return String(f.id)===String(window.__friendDetail);})[0]:null;
+  if(window.__friendDetail&&!frDet)window.__friendDetail=null;
+  ["fr-back","fr-head"].forEach(function(id){var x=document.getElementById(id);if(x)x.style.display=frDet?"none":(id==="fr-head"?"flex":"block");});
+  if(frDet){el.innerHTML=friendDetailHtml(frDet);try{window.scrollTo(0,0);}catch(e){}return;}
   var myFc=(csRaw("cloudProfile",{})||{}).friend_code||"";
   if(window.__friendNew&&frOnline){
     h+='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px">';
@@ -8271,27 +8275,88 @@ function renderFriends(){
     h+='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:16px;font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:12px">Noch keine Freunde verbunden.</div>';
   }
   frAll.forEach(function(f){
-    var frLive=((f.cloud||window.__gtDemoSb)&&window.__gt&&window.__gt.live&&window.__gt.live[f.id]&&window.__gt.live[f.id].sid!==window.__gt.sid)?window.__gt.live[f.id]:null;
-    var ini=(f.name||"?").split(" ").map(function(x){return x.charAt(0);}).join("").toUpperCase().slice(0,2);
-    h+='<div style="position:relative;border-radius:var(--radius);overflow:hidden;margin-bottom:9px">';
-    h+='<div style="position:absolute;inset:0;border-radius:var(--radius);opacity:0;transition:opacity 0.12s;background:#ff5050;display:flex;align-items:center;justify-content:flex-end;padding-right:14px"><div onclick="event.stopPropagation();friendDel(\''+coachEsc(String(f.id))+'\')" style="width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;font-weight:800;cursor:pointer">\u2715</div></div>';
-    h+='<div class="fswipe" style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px;position:relative">';
-    h+='<div style="display:flex;align-items:center;gap:11px;margin-bottom:9px">';
-    h+='<div style="position:relative;flex-shrink:0;width:40px;height:40px;border-radius:50%;background:rgba(200,241,53,0.18);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--accent)">'+ini+(frLive?'<span class="gt-live-dot" title="Trainiert gerade" style="position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#3ECF5A;border:2px solid var(--card)"></span>':'')+'</div>';
-    h+='<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">'+coachEsc(f.name)+'</div><div style="font-size:10px;color:var(--muted);margin-top:1px">'+coachEsc(f.last||"")+'</div></div>';
-    if(frLive)h+='<button onclick="event.stopPropagation();gtJoin(\''+gtEsc(frLive.sid)+'\')" style="flex-shrink:0;padding:6px 11px;border-radius:10px;border:1px solid rgba(200,241,53,0.45);background:transparent;color:var(--accent);font-size:11px;font-weight:800;cursor:pointer">Mitmachen</button>';
-    h+='</div>';
-    h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:'+((f.prs||[]).length?'9':'0')+'px">';
-    h+='<div style="background:var(--card2);border-radius:10px;padding:9px;text-align:center"><div style="font-size:15px;font-weight:800;color:var(--accent)">'+(f.sw||0)+'</div><div style="font-size:8.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:1px">Einheiten / Woche</div></div>';
-    h+='<div style="background:var(--card2);border-radius:10px;padding:9px;text-align:center"><div style="font-size:15px;font-weight:800;color:'+((f.reg||0)>=75?'var(--accent)':'#F5A623')+'">'+(f.reg||0)+'\u2009%</div><div style="font-size:8.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:1px">Regelm\u00e4\u00dfigkeit</div></div>';
-    h+='</div>';
-    (f.prs||[]).forEach(function(p){
-      h+='<div style="display:flex;justify-content:space-between;font-size:11.5px;padding:4px 0;border-top:1px dotted var(--border)"><div style="color:var(--muted)">'+coachEsc(p.ex)+'</div><div style="font-weight:800">'+coachEsc(p.val)+'</div></div>';
-    });
+    var frLive=friendLive(f);
+    h+='<div style="position:relative;border-radius:16px;overflow:hidden;margin-bottom:8px">';
+    h+='<div style="position:absolute;inset:0;border-radius:16px;opacity:0;transition:opacity 0.12s;background:#ff5050;display:flex;align-items:center;justify-content:flex-end;padding-right:14px"><div onclick="event.stopPropagation();friendDel(\''+coachEsc(String(f.id))+'\')" style="width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:800;cursor:pointer">\u2715</div></div>';
+    h+='<div class="fswipe" onclick="friendOpen(\''+gtEsc(String(f.id))+'\')" style="background:var(--card);border-radius:16px;border:0.5px solid var(--border);padding:12px 14px;position:relative;display:flex;align-items:center;gap:12px;cursor:pointer">';
+    h+=friendAvatar(f,40,frLive);
+    h+='<div style="flex:1;min-width:0;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+coachEsc(f.name)+'</div>';
+    h+='<div style="color:var(--muted2);font-size:20px;line-height:1">\u203a</div>';
     h+='</div></div>';
   });
   el.innerHTML=h;
   try{friendSwipeBind();}catch(e){}
+}
+// Freund: laufendes Training sichtbar? (gr\u00fcner Punkt)
+function friendLive(f){
+  try{var g=window.__gt;if(!(f.cloud||window.__gtDemoSb)||!g||!g.live)return null;var l=g.live[f.id];return (l&&l.sid!==g.sid)?l:null;}catch(e){return null;}
+}
+function friendAvatar(f,size,live){
+  var ini=(f.name||"?").split(" ").map(function(x){return x.charAt(0);}).join("").toUpperCase().slice(0,2);
+  var d=Math.round(size*0.28);
+  return '<div style="position:relative;flex-shrink:0;width:'+size+'px;height:'+size+'px;border-radius:50%;background:rgba(200,241,53,0.18);display:flex;align-items:center;justify-content:center;font-size:'+Math.round(size*0.35)+'px;font-weight:800;color:var(--accent)">'+ini+(live?'<span class="gt-live-dot" title="Trainiert gerade" style="position:absolute;right:0;bottom:0;width:'+d+'px;height:'+d+'px;border-radius:50%;background:#3ECF5A;border:2px solid var(--card)"></span>':'')+'</div>';
+}
+function friendOpen(id){window.__friendDetail=String(id);window.__friendNew=false;renderFriends();}
+function friendClose(){window.__friendDetail=null;renderFriends();}
+function friendDetailHtml(f){
+  var live=friendLive(f);
+  var h='<div onclick="friendClose()" style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:18px;cursor:pointer">\u2039 Freunde</div>';
+  h+='<div style="display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:20px">';
+  h+=friendAvatar(f,72,live);
+  h+='<div style="font-size:22px;font-weight:800;letter-spacing:-0.4px;margin-top:12px">'+coachEsc(f.name)+'</div>';
+  h+='<div style="font-size:12px;color:'+(live?'#3ECF5A':'var(--muted)')+';margin-top:3px;font-weight:'+(live?'700':'400')+'">'+(live?'Trainiert gerade':coachEsc(f.last||""))+'</div>';
+  h+='</div>';
+  // Gemeinsam trainieren
+  var canGroup=(f.cloud||window.__gtDemoSb)&&gtMe();
+  h+='<div style="background:var(--card);border:0.5px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px">';
+  h+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:'+(canGroup?'12':'6')+'px">'+gtIcon("#C8F135",20)+'<div style="font-size:14.5px;font-weight:800">Gemeinsam trainieren</div></div>';
+  if(!canGroup){
+    h+='<div style="font-size:12px;color:var(--muted);line-height:1.5">Geht mit Freunden, die per Freundescode verbunden sind.</div>';
+  } else if(live){
+    h+='<div style="font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:12px">'+gtEsc(gtFirst(f.name))+' trainiert gerade <span style="color:var(--text);font-weight:700">'+gtEsc(live.title)+'</span>. Der Plan \u00f6ffnet sich bei dir automatisch.</div>';
+    h+='<button onclick="gtJoin(\''+gtEsc(live.sid)+'\')" style="width:100%;padding:14px;border-radius:13px;border:none;background:var(--accent);color:#111;font-size:14.5px;font-weight:800;cursor:pointer">Mitmachen</button>';
+  } else {
+    var invited=window.__gt.members.some(function(m){return String(m.user_id)===String(f.id)&&(m.state==="invited"||m.state==="joined");});
+    var active=curTag&&curData&&!isEditMode&&selDate===today();
+    if(invited){
+      h+='<div style="font-size:12.5px;color:var(--accent);font-weight:700">Eingeladen. Sobald '+gtEsc(gtFirst(f.name))+' annimmt, trainiert ihr zusammen.</div>';
+    } else if(active){
+      h+='<div style="font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:12px">Lade '+gtEsc(gtFirst(f.name))+' zu deinem laufenden Training <span style="color:var(--text);font-weight:700">'+gtEsc((PLAN[curTag]||{}).title||curTag)+'</span> ein.</div>';
+      h+='<button id="fr-inv-btn" onclick="friendInvite(\''+gtEsc(String(f.id))+'\')" style="width:100%;padding:14px;border-radius:13px;border:none;background:var(--accent);color:#111;font-size:14.5px;font-weight:800;cursor:pointer">Einladen</button>';
+    } else {
+      h+='<div style="font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:12px">W\u00e4hle dein Training, '+gtEsc(gtFirst(f.name))+' bekommt dann automatisch eine Einladung.</div>';
+      h+='<button onclick="friendStartAndInvite(\''+gtEsc(String(f.id))+'\')" style="width:100%;padding:14px;border-radius:13px;border:none;background:var(--accent);color:#111;font-size:14.5px;font-weight:800;cursor:pointer">Training w\u00e4hlen und einladen</button>';
+    }
+  }
+  h+='</div>';
+  // Werte
+  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">';
+  h+='<div style="background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:14px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--accent)">'+(f.sw||0)+'</div><div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px">Einheiten / Woche</div></div>';
+  h+='<div style="background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:14px;text-align:center"><div style="font-size:20px;font-weight:800;color:'+((f.reg||0)>=75?'var(--accent)':'#F5A623')+'">'+(f.reg||0)+'\u2009%</div><div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px">Regelm\u00e4\u00dfigkeit</div></div>';
+  h+='</div>';
+  if((f.prs||[]).length){
+    h+='<div style="background:var(--card);border:0.5px solid var(--border);border-radius:var(--radius);padding:6px 16px">';
+    h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;padding:10px 0 4px">Bestwerte</div>';
+    (f.prs||[]).forEach(function(p,i){
+      h+='<div style="display:flex;justify-content:space-between;font-size:13px;padding:10px 0;'+(i?'border-top:0.5px solid var(--border)':'')+'"><div style="color:var(--muted)">'+coachEsc(p.ex)+'</div><div style="font-weight:800">'+coachEsc(p.val)+'</div></div>';
+    });
+    h+='</div>';
+  }
+  return h;
+}
+function friendInvite(id){
+  var b=document.getElementById("fr-inv-btn");if(b){b.disabled=true;b.textContent="Wird eingeladen \u2026";}
+  gtInviteIds([String(id)],function(ok){
+    if(ok){window.__gt.members.push({user_id:String(id),state:"invited",name:""});gtToast("Einladung verschickt");}
+    else gtToast("Gerade keine Verbindung.");
+    renderFriends();
+  });
+}
+function friendStartAndInvite(id){
+  window.__gtInviteAfter={id:String(id),t:Date.now()};
+  window.__friendDetail=null;
+  try{setNav("cal");}catch(e){}
+  openDay(today());
 }
 var STRIVE_SB_URL="https://utixhneppryxxddsufyz.supabase.co";
 var STRIVE_SB_KEY="sb_publishable_gedsNDRdUkBhSXa_L72qYg_bK4I5ygI";
@@ -8885,6 +8950,11 @@ function gtOnStartSession(tag){
   var g=window.__gt;
   if(window.__gtJoining)return;
   if(isEditMode||selDate!==today()||!gtMe())return;
+  var pend=window.__gtInviteAfter;window.__gtInviteAfter=null;
+  if(pend&&Date.now()-pend.t<15*60000){
+    gtInviteIds([pend.id],function(ok){gtToast(ok?"Einladung verschickt":"Einladung hat nicht geklappt");try{renderSessionExercises();}catch(e){}});
+    return;
+  }
   var act=null;try{act=JSON.parse(localStorage.getItem("gtActive")||"null");}catch(e){}
   if(act&&act.sid&&act.tag===tag&&act.date===today()){
     if(g.sid!==act.sid){g.sid=act.sid;g.role=act.role;g.tag=act.tag;g.date=act.date;g.title=act.title||"";g.hostName=act.hostName||"";g.members=[];g.sig="";}
@@ -8937,20 +9007,24 @@ function gtSendInvites(){
   var err=document.getElementById("gt-inv-err"),btn=document.getElementById("gt-inv-btn");
   if(!ids.length){if(err)err.textContent="Bitte w\u00e4hle mindestens einen Freund.";return;}
   if(btn){btn.disabled=true;btn.textContent="Wird eingeladen \u2026";}
+  gtInviteIds(ids,function(ok){
+    if(!ok){if(btn){btn.disabled=false;btn.textContent="Einladen";}if(err)err.textContent="Gerade keine Verbindung. Bitte nochmal versuchen.";return;}
+    var ov=document.getElementById("gt-invite-ov");if(ov)ov.remove();
+    gtToast(ids.length>1?"Einladungen verschickt":"Einladung verschickt");
+  });
+}
+function gtInviteIds(ids,done){
   function send(){
     gtSb().rpc("strive_group_invite",{p_session:window.__gt.sid,p_friends:ids}).then(function(res){
-      if(res.error){fail();return;}
-      var ov=document.getElementById("gt-invite-ov");if(ov)ov.remove();
-      gtToast(ids.length>1?"Einladungen verschickt":"Einladung verschickt");
-      gtSchedule(300);
-    },fail);
+      if(res.error){done(false);return;}
+      gtSchedule(300);done(true);
+    },function(){done(false);});
   }
-  function fail(){if(btn){btn.disabled=false;btn.textContent="Einladen";}if(err)err.textContent="Gerade keine Verbindung. Bitte nochmal versuchen.";}
   var g=window.__gt;
   if(g.sid&&g.role==="host"&&g.tag===curTag)send();
   else {
     if(g.sid){if(g.role==="host")gtHostEnd(g.sid);else gtSetState("left");gtReset();}
-    gtStartHost(false,function(ok){if(ok)send();else fail();});
+    gtStartHost(false,function(ok){if(ok)send();else done(false);});
   }
 }
 // --- Mitmachen (Einladung annehmen oder beim Freund einsteigen) ---------
@@ -9483,7 +9557,7 @@ function renderSettingsPage(){
   // BEREICHE (aus der Tab-Leiste hierher gezogen)
   h+=lbl("Bereiche");
   h+='<div onclick="showScreen(\'plan-edit\');renderPlanEdit();setPlanHeaderMode(\'plan\');setNav(\'settings\')" style="'+row+';margin-bottom:9px"><div><div style="font-size:13.5px;font-weight:700">Trainingsplan</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">Pl\u00e4ne ansehen, bearbeiten & erstellen</div></div><div style="color:var(--muted2)">\u203a</div></div>';
-  h+='<div onclick="renderFriends();showScreen(\'friends\');setNav(\'settings\')" style="'+row+';margin-bottom:18px"><div><div style="font-size:13.5px;font-weight:700">Freunde</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">Aktivit\u00e4t & Fortschritte deiner Freunde</div></div><div style="color:var(--muted2)">\u203a</div></div>';
+  h+='<div onclick="window.__friendDetail=null;renderFriends();showScreen(\'friends\');setNav(\'settings\')" style="'+row+';margin-bottom:18px"><div><div style="font-size:13.5px;font-weight:700">Freunde</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">Aktivit\u00e4t & Fortschritte deiner Freunde</div></div><div style="color:var(--muted2)">\u203a</div></div>';
   // COACHING (nicht für Kunden, die bei einem Coach verbunden sind)
   if(!(c&&!hasCoachProfile)){
   h+=lbl("Coaching");
