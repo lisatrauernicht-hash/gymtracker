@@ -8664,6 +8664,7 @@ function gtToggleLive(){
   var g=window.__gt;
   if(g.sid&&g.role==="host"&&gtMe()){try{gtSb().from("group_sessions").update({visible:on,updated_at:new Date().toISOString()}).eq("id",g.sid).then(function(){},function(){});}catch(e){}}
   try{renderSettingsPage();}catch(e){}
+  try{gtInvitePoll();}catch(e){}
 }
 function gtEsc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 function gtIni(n){return String(n||"?").trim().split(/\s+/).map(function(x){return x.charAt(0);}).join("").toUpperCase().slice(0,2)||"?";}
@@ -8981,7 +8982,8 @@ function gtInvitePoll(){
     if(fresh){window.__gt.seenInv[fresh.sid]=1;gtShowInvitePopup(fresh);}
   },function(){});
   var fids=gtFriends().map(function(f){return f.id;});
-  if(!fids.length){window.__gt.live={};return;}
+  // wie bei WhatsApp: wer sich selbst verbirgt, sieht auch die anderen nicht
+  if(!fids.length||!gtShowLive()){var had=Object.keys(window.__gt.live||{}).length;window.__gt.live={};if(had){try{var fr0=document.getElementById("screen-friends");if(fr0&&fr0.classList.contains("active")&&!csTyping())renderFriends();}catch(e){}}return;}
   var since2=new Date(Date.now()-20*60*1000).toISOString();
   sb.from("group_sessions").select("id,host_id,title,updated_at").eq("status","live").eq("visible",true).in("host_id",fids).gt("updated_at",since2).then(function(res){
     if(!res||res.error)return;
@@ -9338,7 +9340,7 @@ function renderSettingsPage(){
   // FEEDBACK
   h+=lbl("Privatsph\u00e4re");
   (function(){var on=gtShowLive();
-  h+='<div onclick="gtToggleLive()" style="'+row+';margin-bottom:18px"><div style="padding-right:12px"><div style="font-size:13.5px;font-weight:700">Zeigen, wenn ich trainiere</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.45">Freunde sehen einen kleinen gr\u00fcnen Punkt und k\u00f6nnen mitmachen. Einladungen funktionieren immer.</div></div>';
+  h+='<div onclick="gtToggleLive()" style="'+row+';margin-bottom:18px"><div style="padding-right:12px"><div style="font-size:13.5px;font-weight:700">Zeigen, wenn ich trainiere</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.45">Freunde sehen einen kleinen gr\u00fcnen Punkt und k\u00f6nnen mitmachen. Ausgeschaltet siehst du die Punkte deiner Freunde auch nicht. Einladungen funktionieren immer.</div></div>';
   h+='<div id="gt-live-switch" style="flex-shrink:0;width:44px;height:26px;border-radius:13px;background:'+(on?'var(--accent)':'var(--card2)')+';border:0.5px solid var(--border);position:relative;transition:background 0.2s"><div style="position:absolute;top:2px;left:'+(on?'20':'2')+'px;width:22px;height:22px;border-radius:50%;background:'+(on?'#111':'var(--muted)')+';transition:left 0.2s"></div></div></div>';
   })();
   h+=lbl("Konto");
