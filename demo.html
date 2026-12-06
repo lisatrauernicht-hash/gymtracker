@@ -8313,6 +8313,7 @@ function cloudMirror(user){
     if(!found)accs.push({id:user.id,name:meta.name||user.email,email:user.email,role:meta.role||"user",cloud:true});
     window.__rawStorage.setItem("accounts",JSON.stringify(accs));
     window.__rawStorage.setItem("session",String(user.id));
+    window.__rawStorage.removeItem("authLoggedOut");
   }catch(e){}
 }
 function cloudBoot(){
@@ -8321,6 +8322,11 @@ function cloudBoot(){
     window.__sb.auth.getSession().then(function(res){
       var sess=res&&res.data&&res.data.session;
       var localSid=window.__rawStorage.getItem("session");
+      if(sess&&sess.user&&!localSid&&window.__rawStorage.getItem("authLoggedOut")==="1"){
+        try{window.__sb.auth.signOut({scope:"local"});}catch(e){}
+        authClearSbTokens();
+        return;
+      }
       if(sess&&sess.user){
         if(String(localSid)!==String(sess.user.id)){
           cloudMirror(sess.user);
@@ -9561,9 +9567,31 @@ function authSubmit(){
   try{location.reload();}catch(e){authBoot();}
 }
 function authLogout(){
-  try{if(cloudOn())window.__sb.auth.signOut();}catch(e){}
+  // Abmelden: erst die Online-Sitzung wirklich beenden, dann neu laden
+  try{window.__rawStorage.setItem("authLoggedOut","1");}catch(e){}
   window.__rawStorage.removeItem("session");
-  try{location.reload();}catch(e){authBoot();}
+  var done=false;
+  function finish(){
+    if(done)return;done=true;
+    authClearSbTokens();
+    try{location.reload();}catch(e){authBoot();}
+  }
+  try{
+    if(cloudOn()){
+      window.__sb.auth.signOut({scope:"local"}).then(finish,finish);
+      setTimeout(finish,1500);
+      return;
+    }
+  }catch(e){}
+  finish();
+}
+// gespeicherte Online-Anmeldedaten von Supabase auf diesem Geraet loeschen
+function authClearSbTokens(){
+  try{
+    var R=window.__rawStorage,ks=[];
+    for(var i=0;i<R.length;i++){var k=R.key(i);if(k&&/^sb-.*-auth-token/.test(k))ks.push(k);}
+    ks.forEach(function(k){R.removeItem(k);});
+  }catch(e){}
 }
 function authNoteUpdate(){
   var n=document.getElementById("auth-mode-note");
