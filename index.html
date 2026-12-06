@@ -603,7 +603,6 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
 </div>
 
 <div class="screen" id="screen-settings">
-  <div style="font-size:21px;font-weight:800;margin:4px 0 18px;text-align:center">Mehr</div>
   <div id="settings-content"></div>
 </div>
 
@@ -9630,8 +9629,8 @@ function myCoachInbodyAdd(){
   if(err)err.textContent="";
   renderMyCoach();
 }
-function openSettingsPage(){window.__settingsConfirm=null;renderSettingsPage();showScreen("settings");try{setNav("settings");}catch(e){}}
-function settingsCoachAsk(mode){window.__settingsConfirm=mode;renderSettingsPage();}
+function openSettingsPage(){window.__settingsConfirm=null;window.__settingsConnect=false;renderSettingsPage();showScreen("settings");try{setNav("settings");}catch(e){}}
+function settingsCoachAsk(mode){window.__settingsConnect=false;window.__settingsConfirm=mode;renderSettingsPage();}
 function settingsCoachCancel(){window.__settingsConfirm=null;renderSettingsPage();}
 function settingsCoachGo(){
   var mode=window.__settingsConfirm;
@@ -9645,51 +9644,78 @@ function renderSettingsPage(){
   var c=myCoachClient();
   var u=c?(c.chat||[]).filter(function(x){return x.from==="coach"&&!x.cseen;}).length:0;
   var hasCoachProfile=(me&&me.role==="coach")||localStorage.getItem("coachMode")==="1";
-  var row='display:flex;align-items:center;justify-content:space-between;background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:14px 16px;cursor:pointer';
-  function lbl(t){return '<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:0 2px 7px">'+t+'</div>';}
+  var showCoaching=!(c&&!hasCoachProfile);
+  var P={
+    plan:'<rect x="3" y="9" width="3" height="6" rx="1"/><rect x="18" y="9" width="3" height="6" rx="1"/><path d="M6 12h12M8 7v10M16 7v10"/>',
+    friends:'<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 13.6c2.6.2 4.5 2.1 4.5 4.9"/>',
+    sw:'<path d="M7 7h12l-3-3M17 17H5l3 3"/>',
+    link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    chat:'<path d="M4 6h16v10H8l-4 3z"/><path d="M8 10h8M8 13h5"/>',
+    eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    idea:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    user:'<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
+    chev:'<path d="M9 6l6 6-6 6"/>'
+  };
+  function ic(n,s){return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+P[n]+'</svg>';}
+  function tile(icon,t,s,act,hl,wide,badge){
+    return '<div onclick="'+act+'" style="'+(wide?'grid-column:1/-1;height:96px;':'height:118px;')+'background:'+(hl?'linear-gradient(145deg,#26300d,var(--card))':'var(--card)')+';border:'+(hl?'1.5px solid var(--accent)':'0.5px solid var(--border)')+';border-radius:18px;padding:16px 14px;display:flex;flex-direction:column;justify-content:space-between;position:relative;cursor:pointer;box-sizing:border-box">'
+      +'<div style="display:flex;justify-content:space-between;align-items:flex-start;color:'+(hl?'var(--accent)':'var(--text)')+'">'+ic(icon,24)+(badge?'<div style="min-width:20px;height:20px;border-radius:10px;background:var(--accent);color:#111;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px">'+badge+'</div>':'')+'</div>'
+      +'<div><div style="font-size:14.5px;font-weight:800">'+t+'</div><div style="font-size:10.5px;color:var(--muted);margin-top:3px">'+s+'</div></div></div>';
+  }
+  function lrow(icon,t,s,right,act,first){
+    return '<div'+(act?' onclick="'+act+'"':'')+' style="display:flex;align-items:center;gap:12px;padding:12px 14px;'+(act?'cursor:pointer;':'')+'"><div style="width:32px;height:32px;border-radius:9px;background:var(--card2);display:flex;align-items:center;justify-content:center;flex-shrink:0">'+ic(icon,18)+'</div>'
+      +'<div style="flex:1;min-width:0;'+(first?'':'')+'"><div style="font-size:14px;font-weight:700">'+t+'</div>'+(s?'<div style="font-size:11px;color:var(--muted);margin-top:2px">'+s+'</div>':'')+'</div>'+right+'</div>';
+  }
+  var sep='<div style="height:0.5px;background:var(--border);margin-left:58px"></div>';
+  var chev='<div style="color:var(--muted2);display:flex">'+ic("chev",16)+'</div>';
   var h='';
-  // BEREICHE (aus der Tab-Leiste hierher gezogen)
-  h+=lbl("Bereiche");
-  h+='<div onclick="showScreen(\'plan-edit\');renderPlanEdit();setPlanHeaderMode(\'plan\');setNav(\'settings\')" style="'+row+';margin-bottom:9px"><div><div style="font-size:13.5px;font-weight:700">Trainingsplan</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">Pl\u00e4ne ansehen, bearbeiten & erstellen</div></div><div style="color:var(--muted2)">\u203a</div></div>';
-  h+='<div onclick="window.__friendDetail=null;renderFriends();showScreen(\'friends\');setNav(\'settings\')" style="'+row+';margin-bottom:18px"><div><div style="font-size:13.5px;font-weight:700">Freunde</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">Aktivit\u00e4t & Fortschritte deiner Freunde</div></div><div style="color:var(--muted2)">\u203a</div></div>';
-  // COACHING (nicht für Kunden, die bei einem Coach verbunden sind)
-  if(!(c&&!hasCoachProfile)){
-  h+=lbl("Coaching");
+  // Kopf: Titel + Profil
+  var nm=(me&&me.name)||localStorage.getItem("userName")||"";
+  var first=String(nm).trim().split(/\s+/)[0]||"";
+  var ini=String(nm||"?").trim().split(/\s+/).map(function(x){return x.charAt(0);}).join("").toUpperCase().slice(0,2)||"?";
+  h+='<div style="display:flex;align-items:center;justify-content:space-between;margin:2px 2px 18px">';
+  h+='<div style="font-size:26px;font-weight:800">Mehr</div>';
+  if(nm)h+='<div style="display:flex;align-items:center;gap:8px;background:var(--card);border:0.5px solid var(--border);border-radius:22px;padding:4px 12px 4px 4px;max-width:55%"><div style="width:28px;height:28px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--accent);flex-shrink:0">'+coachEsc(ini)+'</div><span style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+coachEsc(first)+'</span></div>';
+  h+='</div>';
+  // Kacheln
+  var live=0;try{live=Object.keys((window.__gt&&window.__gt.live)||{}).length;}catch(e){}
+  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:'+(window.__settingsConfirm||(window.__settingsConnect&&!c)?'12':'24')+'px">';
+  h+=tile("plan","Trainingspläne","Bearbeiten & erstellen","showScreen(\'plan-edit\');renderPlanEdit();setPlanHeaderMode(\'plan\');setNav(\'settings\')");
+  h+=tile("friends","Freunde",live?live+" gerade aktiv":"Aktivität deiner Freunde","window.__friendDetail=null;renderFriends();showScreen(\'friends\');setNav(\'settings\')");
+  if(showCoaching){
+    if(hasCoachProfile)h+=tile("sw","Coaching-Bereich","Kunden & Termine","settingsCoachAsk(\'switch\')",true);
+    else h+=tile("sw","Coaching-Profil","Eigenen Bereich anlegen","settingsCoachAsk(\'create\')",false);
+  }
+  if(c)h+=tile("chat","Mein Coach",u?(u===1?"1 neue Nachricht":u+" neue Nachrichten"):"Chat, Pläne & InBody","renderMyCoach();showScreen(\'mycoach\')",!showCoaching,!showCoaching,u||"");
+  else h+=tile("link","Mein Coach","Mit Code verbinden","settingsConnectToggle()",!!window.__settingsConnect,!showCoaching);
+  h+='</div>';
+  // Bestätigung Coaching
   if(window.__settingsConfirm){
     var create=window.__settingsConfirm==="create";
-    h+='<div style="background:var(--card);border:1.5px solid var(--accent);border-radius:14px;padding:15px 16px;margin-bottom:18px">';
+    h+='<div style="background:var(--card);border:1.5px solid var(--accent);border-radius:14px;padding:15px 16px;margin-bottom:24px">';
     h+='<div style="font-size:13.5px;font-weight:800;margin-bottom:5px">'+(create?"Coaching-Profil anlegen?":"Zum Coaching-Profil wechseln?")+'</div>';
-    h+='<div style="font-size:11.5px;color:var(--muted);line-height:1.5;margin-bottom:12px">'+(create?"Dein Konto wird zus\u00e4tzlich zum Coach-Konto. Du bekommst einen eigenen Coaching-Bereich mit Kunden, Pl\u00e4nen, Terminen und Chats \u2013 dein privates Training bleibt unver\u00e4ndert.":"Du verl\u00e4sst dein privates Training und wechselst in deinen Coaching-Bereich mit Kunden, Pl\u00e4nen, Terminen und Chats. Zur\u00fcck geht es dort jederzeit \u00fcber die Einstellungen.")+'</div>';
+    h+='<div style="font-size:11.5px;color:var(--muted);line-height:1.5;margin-bottom:12px">'+(create?"Dein Konto wird zusätzlich zum Coach-Konto. Du bekommst einen eigenen Coaching-Bereich mit Kunden, Plänen, Terminen und Chats – dein privates Training bleibt unverändert.":"Du verlässt dein privates Training und wechselst in deinen Coaching-Bereich mit Kunden, Plänen, Terminen und Chats. Zurück geht es dort jederzeit über die Einstellungen.")+'</div>';
     h+='<div style="display:flex;gap:8px">';
     h+='<button onclick="settingsCoachCancel()" style="flex:1;padding:12px;border-radius:11px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer">Abbrechen</button>';
     h+='<button onclick="settingsCoachGo()" style="flex:1;padding:12px;border-radius:11px;border:none;background:var(--accent);color:#111;font-size:12.5px;font-weight:800;cursor:pointer">'+(create?"Anlegen":"Wechseln")+'</button>';
     h+='</div></div>';
-  } else if(hasCoachProfile){
-    h+='<div onclick="settingsCoachAsk(\'switch\')" style="'+row+';margin-bottom:18px"><div><div style="font-size:13.5px;font-weight:700">Zu Coaching-Profil wechseln</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">Kunden, Pl\u00e4ne, Termine & Chats</div></div><div style="color:var(--muted2)">\u203a</div></div>';
-  } else {
-    h+='<div onclick="settingsCoachAsk(\'create\')" style="'+row+';margin-bottom:18px"><div><div style="font-size:13.5px;font-weight:700">Coaching-Profil anlegen</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">Eigenen Coaching-Bereich einrichten</div></div><div style="color:var(--muted2)">\u203a</div></div>';
   }
+  // Code-Eingabe Mein Coach (aufgeklappt über die Kachel)
+  else if(window.__settingsConnect&&!c){
+    h+='<div style="background:var(--card);border:1.5px solid var(--accent);border-radius:14px;padding:14px 16px;margin-bottom:24px"><div style="font-size:13.5px;font-weight:700">Mit deinem Coach verbinden</div><div style="font-size:10.5px;color:var(--muted);margin:2px 0 9px">Dein Coach erstellt und pflegt deine Pläne.</div><div style="display:flex;gap:7px"><input type="text" id="mc-code" placeholder="Code vom Coach" style="flex:1;min-width:0;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12.5px;outline:none;text-transform:uppercase"><button onclick="myCoachConnect()" style="padding:11px 15px;border-radius:10px;border:none;background:var(--accent);color:#111;font-size:12.5px;font-weight:800;cursor:pointer">Verbinden</button></div><div id="mc-err" style="font-size:10.5px;color:#ff5050;min-height:13px;margin-top:5px"></div></div>';
   }
-  // MEIN COACH
-  h+=lbl("Mein Coach");
-  if(c){
-    h+='<div onclick="renderMyCoach();showScreen(\'mycoach\')" style="'+row+';margin-bottom:18px"><div style="display:flex;align-items:center;gap:9px"><div><div style="font-size:13.5px;font-weight:700">Mein Coach</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">Chat, Pl\u00e4ne & InBody</div></div>'+(u?'<div style="min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:#111;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px">'+u+'</div>':'')+'</div><div style="color:var(--muted2)">\u203a</div></div>';
-  } else {
-    h+='<div style="background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:18px"><div style="font-size:13.5px;font-weight:700">Mit deinem Coach verbinden</div><div style="font-size:10.5px;color:var(--muted);margin:2px 0 9px">Dein Coach erstellt und pflegt deine Pl\u00e4ne.</div><div style="display:flex;gap:7px"><input type="text" id="mc-code" placeholder="Code vom Coach" style="flex:1;min-width:0;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12.5px;outline:none;text-transform:uppercase"><button onclick="myCoachConnect()" style="padding:11px 15px;border-radius:10px;border:none;background:var(--accent);color:#111;font-size:12.5px;font-weight:800;cursor:pointer">Verbinden</button></div><div id="mc-err" style="font-size:10.5px;color:#ff5050;min-height:13px;margin-top:5px"></div></div>';
-  }
-  // FEEDBACK
-  h+=lbl("Privatsph\u00e4re");
-  (function(){var on=gtShowLive();
-  h+='<div onclick="gtToggleLive()" style="'+row+';margin-bottom:18px"><div style="padding-right:12px"><div style="font-size:13.5px;font-weight:700">Zeigen, wenn ich trainiere</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.45">Freunde sehen einen kleinen gr\u00fcnen Punkt und k\u00f6nnen mitmachen. Ausgeschaltet siehst du die Punkte deiner Freunde auch nicht. Einladungen funktionieren immer.</div></div>';
-  h+='<div id="gt-live-switch" style="flex-shrink:0;width:44px;height:26px;border-radius:13px;background:'+(on?'var(--accent)':'var(--card2)')+';border:0.5px solid var(--border);position:relative;transition:background 0.2s"><div style="position:absolute;top:2px;left:'+(on?'20':'2')+'px;width:22px;height:22px;border-radius:50%;background:'+(on?'#111':'var(--muted)')+';transition:left 0.2s"></div></div></div>';
-  })();
-  h+=lbl("Konto");
-  var meName=me?me.name+" ("+(me.role==="coach"?"Coach":"Kunde")+")":"";
-  h+='<div style="display:flex;align-items:center;justify-content:space-between;background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:18px"><div><div style="font-size:13.5px;font-weight:700">Angemeldet als</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">'+coachEsc(meName)+'</div></div><div onclick="authLogout()" style="font-size:12px;font-weight:800;color:#ff5050;cursor:pointer;padding:6px 4px">Abmelden</div></div>';
-  h+=lbl("Feedback");
-  h+='<div onclick="openIdeas()" style="'+row+'"><div><div style="font-size:13.5px;font-weight:700">Verbesserungsvorschl\u00e4ge</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">Ideen & W\u00fcnsche direkt an uns</div></div><div style="color:var(--muted2)">\u203a</div></div>';
+  // Einstellungen
+  h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:0 4px 8px">Einstellungen</div>';
+  h+='<div style="background:var(--card);border:0.5px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:12px">';
+  var on=gtShowLive();
+  h+=lrow("eye","Zeigen, wenn ich trainiere","",'<div id="gt-live-switch" style="flex-shrink:0;width:44px;height:26px;border-radius:13px;background:'+(on?'var(--accent)':'var(--card2)')+';border:0.5px solid var(--border);position:relative;transition:background 0.2s"><div style="position:absolute;top:2px;left:'+(on?'20':'2')+'px;width:22px;height:22px;border-radius:50%;background:'+(on?'#111':'var(--muted)')+';transition:left 0.2s"></div></div>',"gtToggleLive()");
+  h+=sep+lrow("idea","Verbesserungsvorschläge","",chev,"openIdeas()");
+  if(me)h+=sep+lrow("user","Konto",coachEsc(me.name+" · "+(me.role==="coach"?"Coach":"Kunde")),"","");
+  h+='</div>';
+  if(me)h+='<div onclick="authLogout()" style="text-align:center;font-size:13px;font-weight:800;color:#ff5050;padding:10px 0;cursor:pointer">Abmelden</div>';
   m.innerHTML=h;
 }
+function settingsConnectToggle(){window.__settingsConfirm=null;window.__settingsConnect=!window.__settingsConnect;renderSettingsPage();if(window.__settingsConnect){setTimeout(function(){var i=document.getElementById("mc-code");if(i)i.focus();},50);}}
 function settingsCreateCoach(){
   var me=authCurrent();
   if(me){
