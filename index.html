@@ -8302,7 +8302,7 @@ function friendAgo(d){
   if(n<=0)return "Heute";if(n===1)return "Gestern";if(n<14)return "Vor "+n+" Tagen";
   return "Am "+String(d).split("-").reverse().join(".");
 }
-function friendOpen(id){window.__frDayOpen=0;window.__friendDetail=String(id);window.__friendNew=false;renderFriends();}
+function friendOpen(id){window.__frDayOpen=null;window.__friendDetail=String(id);window.__friendNew=false;renderFriends();}
 function friendClose(){window.__friendDetail=null;renderFriends();}
 function friendDetailHtml(f){
   var live=friendLive(f);
