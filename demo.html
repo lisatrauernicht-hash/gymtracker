@@ -96,11 +96,12 @@ html,body{background:var(--bg);color:var(--text);font-family:-apple-system,sans-
 .label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:12px}
 input[type=time]{color-scheme:dark;-webkit-appearance:none;appearance:none}
 input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
-:root{--cr:#f4ede0;--cr2:#ede3d4;--cr3:#ddd0bd;--crb:rgba(44,34,24,0.15);--crt:#2c2218;--crm:#8a7060}
+:root{--cr:#0f0f12;--cr2:#222228;--cr3:#2a2a31;--crb:rgba(255,255,255,0.08);--crt:#f0f0f0;--crm:#9a9aa0}
+.set-row.done{background:rgba(200,241,53,0.08);border-color:rgba(200,241,53,0.35)}
 .sess-back{background:var(--cr2);border:0.5px solid var(--crb);border-radius:12px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;color:var(--crt);flex-shrink:0}
 .sess-prog-bg{height:3px;border-radius:2px;background:var(--cr3);margin-bottom:16px;overflow:hidden}
 .sess-prog-fill{height:100%;border-radius:2px;transition:width 0.3s ease}
-.ex-card{background:#fff;border-radius:14px;margin-bottom:10px;overflow:hidden;border:0.5px solid var(--crb);box-shadow:0 1px 3px rgba(44,34,24,0.06)}
+.ex-card{background:#1a1a1f;border-radius:14px;margin-bottom:10px;overflow:hidden;border:0.5px solid var(--crb)}
 .ex-strip{height:3px}
 .ex-head{display:flex;align-items:flex-start;justify-content:space-between;padding:12px 14px 8px}
 .ex-head-left{flex:1}
@@ -111,15 +112,15 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
 .ex-best-lbl{font-size:10px;color:var(--crm);font-weight:500}
 .ex-best-val{font-size:14px;font-weight:700;color:var(--crt)}
 .ex-body{padding:0 8px 10px}
-.set-row{display:flex;align-items:center;gap:6px;padding:8px 8px;border-radius:10px;background:#fff;border:0.5px solid var(--crb);margin-bottom:5px;overflow:hidden}
+.set-row{display:flex;align-items:center;gap:6px;padding:8px 8px;border-radius:10px;background:#222228;border:0.5px solid var(--crb);margin-bottom:5px;overflow:hidden}
 .set-lbl{font-size:10px;font-weight:600;color:var(--crm);width:38px;cursor:pointer;user-select:none;flex-shrink:0}
 .set-inp{display:flex;gap:4px;flex:1;min-width:0}
-.set-inp input{flex:1;padding:8px 4px;border-radius:8px;border:1px solid var(--crb);background:var(--cr);font-size:15px;text-align:center;color:var(--crt);outline:none;font-family:-apple-system,sans-serif;min-width:0}
+.set-inp input{flex:1;padding:8px 4px;border-radius:8px;border:1px solid var(--crb);background:#2a2a31;font-size:15px;text-align:center;color:var(--crt);outline:none;font-family:-apple-system,sans-serif;min-width:0}
 .set-chk{width:26px;height:26px;border-radius:8px;border:1.5px solid var(--crb);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:700;cursor:pointer}
 .set-note{display:none;width:100%;margin-top:6px;padding:7px 10px;border-radius:8px;border:0.5px solid var(--crb);background:var(--cr);font-size:13px;color:var(--crt);font-family:-apple-system,sans-serif;resize:none;outline:none}
 .set-note.show{display:block}
 .save-btn{width:100%;padding:16px;border-radius:14px;border:none;color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:8px;margin-bottom:8px}
-.extra-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;border:0.5px solid var(--crb);background:#fff;margin-bottom:8px;box-shadow:0 1px 3px rgba(44,34,24,0.05)}
+.extra-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;border:0.5px solid var(--crb);background:#1a1a1f;margin-bottom:8px}
 .extra-title{font-size:14px;font-weight:600;color:var(--crt)}
 .extra-sub{font-size:12px;color:var(--crm);margin-top:1px}
 .water-ctrl{display:flex;align-items:center;gap:8px;margin-left:auto}
@@ -517,14 +518,14 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
   </div>
   <div class="sess-prog-bg"><div class="sess-prog-fill" id="sess-prog"></div></div>
   <div id="sess-exercises"></div>
-  <div style="background:#fff;border-radius:14px;border:0.5px solid var(--crb);padding:14px;margin-bottom:8px">
+  <div style="background:#1a1a1f;border-radius:14px;border:0.5px solid var(--crb);padding:14px;margin-bottom:8px">
     <div style="font-size:12px;font-weight:600;color:var(--crm);margin-bottom:10px">Stimmung vor dem Training</div>
     <div style="display:flex;justify-content:space-between;gap:6px">
-      <button onclick="setMood(1)" id="mood-1" class="mood-btn" style="display:flex;flex-direction:column;align-items:center;gap:3px"><span style="color:#5a5648;display:flex"><svg width="26" height="24" viewBox="0 0 24 22"><rect x="2.0" y="14" width="3.1" height="7" rx="1.4" fill="currentColor"/><rect x="6.4" y="11" width="3.1" height="10" rx="1.4" fill="rgba(0,0,0,0.14)"/><rect x="10.8" y="8" width="3.1" height="13" rx="1.4" fill="rgba(0,0,0,0.14)"/><rect x="15.200000000000001" y="5" width="3.1" height="16" rx="1.4" fill="rgba(0,0,0,0.14)"/><rect x="19.6" y="2" width="3.1" height="19" rx="1.4" fill="rgba(0,0,0,0.14)"/></svg></span><span style="font-size:8.5px;font-weight:700;letter-spacing:0.3px;color:#8a8578;text-transform:uppercase">Müde</span></button>
-      <button onclick="setMood(2)" id="mood-2" class="mood-btn" style="display:flex;flex-direction:column;align-items:center;gap:3px"><span style="color:#5a5648;display:flex"><svg width="26" height="24" viewBox="0 0 24 22"><rect x="2.0" y="14" width="3.1" height="7" rx="1.4" fill="currentColor"/><rect x="6.4" y="11" width="3.1" height="10" rx="1.4" fill="currentColor"/><rect x="10.8" y="8" width="3.1" height="13" rx="1.4" fill="rgba(0,0,0,0.14)"/><rect x="15.200000000000001" y="5" width="3.1" height="16" rx="1.4" fill="rgba(0,0,0,0.14)"/><rect x="19.6" y="2" width="3.1" height="19" rx="1.4" fill="rgba(0,0,0,0.14)"/></svg></span><span style="font-size:8.5px;font-weight:700;letter-spacing:0.3px;color:#8a8578;text-transform:uppercase">Schlapp</span></button>
-      <button onclick="setMood(3)" id="mood-3" class="mood-btn" style="display:flex;flex-direction:column;align-items:center;gap:3px"><span style="color:#5a5648;display:flex"><svg width="26" height="24" viewBox="0 0 24 22"><rect x="2.0" y="14" width="3.1" height="7" rx="1.4" fill="currentColor"/><rect x="6.4" y="11" width="3.1" height="10" rx="1.4" fill="currentColor"/><rect x="10.8" y="8" width="3.1" height="13" rx="1.4" fill="currentColor"/><rect x="15.200000000000001" y="5" width="3.1" height="16" rx="1.4" fill="rgba(0,0,0,0.14)"/><rect x="19.6" y="2" width="3.1" height="19" rx="1.4" fill="rgba(0,0,0,0.14)"/></svg></span><span style="font-size:8.5px;font-weight:700;letter-spacing:0.3px;color:#8a8578;text-transform:uppercase">Okay</span></button>
-      <button onclick="setMood(4)" id="mood-4" class="mood-btn" style="display:flex;flex-direction:column;align-items:center;gap:3px"><span style="color:#5a5648;display:flex"><svg width="26" height="24" viewBox="0 0 24 22"><rect x="2.0" y="14" width="3.1" height="7" rx="1.4" fill="currentColor"/><rect x="6.4" y="11" width="3.1" height="10" rx="1.4" fill="currentColor"/><rect x="10.8" y="8" width="3.1" height="13" rx="1.4" fill="currentColor"/><rect x="15.200000000000001" y="5" width="3.1" height="16" rx="1.4" fill="currentColor"/><rect x="19.6" y="2" width="3.1" height="19" rx="1.4" fill="rgba(0,0,0,0.14)"/></svg></span><span style="font-size:8.5px;font-weight:700;letter-spacing:0.3px;color:#8a8578;text-transform:uppercase">Gut</span></button>
-      <button onclick="setMood(5)" id="mood-5" class="mood-btn" style="display:flex;flex-direction:column;align-items:center;gap:3px"><span style="color:#5a5648;display:flex"><svg width="26" height="24" viewBox="0 0 24 22"><rect x="2.0" y="14" width="3.1" height="7" rx="1.4" fill="currentColor"/><rect x="6.4" y="11" width="3.1" height="10" rx="1.4" fill="currentColor"/><rect x="10.8" y="8" width="3.1" height="13" rx="1.4" fill="currentColor"/><rect x="15.200000000000001" y="5" width="3.1" height="16" rx="1.4" fill="currentColor"/><rect x="19.6" y="2" width="3.1" height="19" rx="1.4" fill="currentColor"/></svg></span><span style="font-size:8.5px;font-weight:700;letter-spacing:0.3px;color:#8a8578;text-transform:uppercase">On Fire</span></button>
+      <button onclick="setMood(1)" id="mood-1" class="mood-btn" style="display:flex;flex-direction:column;align-items:center;gap:3px"><span style="color:#c8c8cc;display:flex"><svg width="26" height="24" viewBox="0 0 24 22"><rect x="2.0" y="14" width="3.1" height="7" rx="1.4" fill="currentColor"/><rect x="6.4" y="11" width="3.1" height="10" rx="1.4" fill="rgba(255,255,255,0.14)"/><rect x="10.8" y="8" width="3.1" height="13" rx="1.4" fill="rgba(255,255,255,0.14)"/><rect x="15.200000000000001" y="5" width="3.1" height="16" rx="1.4" fill="rgba(255,255,255,0.14)"/><rect x="19.6" y="2" width="3.1" height="19" rx="1.4" fill="rgba(255,255,255,0.14)"/></svg></span><span style="font-size:8.5px;font-weight:700;letter-spacing:0.3px;color:#9a9aa0;text-transform:uppercase">Müde</span></button>
+      <button onclick="setMood(2)" id="mood-2" class="mood-btn" style="display:flex;flex-direction:column;align-items:center;gap:3px"><span style="color:#c8c8cc;display:flex"><svg width="26" height="24" viewBox="0 0 24 22"><rect x="2.0" y="14" width="3.1" height="7" rx="1.4" fill="currentColor"/><rect x="6.4" y="11" width="3.1" height="10" rx="1.4" fill="currentColor"/><rect x="10.8" y="8" width="3.1" height="13" rx="1.4" fill="rgba(255,255,255,0.14)"/><rect x="15.200000000000001" y="5" width="3.1" height="16" rx="1.4" fill="rgba(255,255,255,0.14)"/><rect x="19.6" y="2" width="3.1" height="19" rx="1.4" fill="rgba(255,255,255,0.14)"/></svg></span><span style="font-size:8.5px;font-weight:700;letter-spacing:0.3px;color:#9a9aa0;text-transform:uppercase">Schlapp</span></button>
+      <button onclick="setMood(3)" id="mood-3" class="mood-btn" style="display:flex;flex-direction:column;align-items:center;gap:3px"><span style="color:#c8c8cc;display:flex"><svg width="26" height="24" viewBox="0 0 24 22"><rect x="2.0" y="14" width="3.1" height="7" rx="1.4" fill="currentColor"/><rect x="6.4" y="11" width="3.1" height="10" rx="1.4" fill="currentColor"/><rect x="10.8" y="8" width="3.1" height="13" rx="1.4" fill="currentColor"/><rect x="15.200000000000001" y="5" width="3.1" height="16" rx="1.4" fill="rgba(255,255,255,0.14)"/><rect x="19.6" y="2" width="3.1" height="19" rx="1.4" fill="rgba(255,255,255,0.14)"/></svg></span><span style="font-size:8.5px;font-weight:700;letter-spacing:0.3px;color:#9a9aa0;text-transform:uppercase">Okay</span></button>
+      <button onclick="setMood(4)" id="mood-4" class="mood-btn" style="display:flex;flex-direction:column;align-items:center;gap:3px"><span style="color:#c8c8cc;display:flex"><svg width="26" height="24" viewBox="0 0 24 22"><rect x="2.0" y="14" width="3.1" height="7" rx="1.4" fill="currentColor"/><rect x="6.4" y="11" width="3.1" height="10" rx="1.4" fill="currentColor"/><rect x="10.8" y="8" width="3.1" height="13" rx="1.4" fill="currentColor"/><rect x="15.200000000000001" y="5" width="3.1" height="16" rx="1.4" fill="currentColor"/><rect x="19.6" y="2" width="3.1" height="19" rx="1.4" fill="rgba(255,255,255,0.14)"/></svg></span><span style="font-size:8.5px;font-weight:700;letter-spacing:0.3px;color:#9a9aa0;text-transform:uppercase">Gut</span></button>
+      <button onclick="setMood(5)" id="mood-5" class="mood-btn" style="display:flex;flex-direction:column;align-items:center;gap:3px"><span style="color:#c8c8cc;display:flex"><svg width="26" height="24" viewBox="0 0 24 22"><rect x="2.0" y="14" width="3.1" height="7" rx="1.4" fill="currentColor"/><rect x="6.4" y="11" width="3.1" height="10" rx="1.4" fill="currentColor"/><rect x="10.8" y="8" width="3.1" height="13" rx="1.4" fill="currentColor"/><rect x="15.200000000000001" y="5" width="3.1" height="16" rx="1.4" fill="currentColor"/><rect x="19.6" y="2" width="3.1" height="19" rx="1.4" fill="currentColor"/></svg></span><span style="font-size:8.5px;font-weight:700;letter-spacing:0.3px;color:#9a9aa0;text-transform:uppercase">On Fire</span></button>
     </div>
   </div>
 
@@ -624,7 +625,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
     <button class="sess-back" onclick="showScreen('cal');setNav('cal')">&#8249;</button>
     <div style="flex:1"><div style="font-size:17px;font-weight:700;color:var(--crt)" id="dr-title"></div><div style="font-size:12px;color:var(--crm)" id="dr-sub"></div></div>
   </div>
-  <div style="background:#fff;border-radius:14px;border:0.5px solid var(--crb);padding:14px;margin-bottom:12px">
+  <div style="background:#1a1a1f;border-radius:14px;border:0.5px solid var(--crb);padding:14px;margin-bottom:12px">
     <div style="font-size:12px;font-weight:600;color:var(--crm);letter-spacing:0.5px;margin-bottom:10px">TAGES-ÜBERSICHT</div>
     <div id="dr-tracking" style="display:flex;flex-wrap:wrap;gap:8px"></div>
   </div>
@@ -3649,14 +3650,14 @@ function renderSessionExercises(){
     exName.appendChild(document.createTextNode(ex.name));
     var pencil=document.createElement("span");
     pencil.innerHTML="&#9998;";
-    pencil.style.cssText="font-size:11px;color:#b0a894;margin-left:6px;vertical-align:1px";
+    pencil.style.cssText="font-size:11px;color:#6f6f78;margin-left:6px;vertical-align:1px";
     exName.appendChild(pencil);
     exName.style.cursor="pointer";
     (function(ii,nameEl){
       nameEl.onclick=function(){
         if(nameEl.querySelector("input"))return;
         var cur=PLAN[curTag].exercises[ii].name;
-        nameEl.innerHTML='<input value="'+cur.replace(/"/g,"&quot;")+'" style="width:100%;box-sizing:border-box;padding:4px 8px;border-radius:8px;border:1.5px solid '+plan.strip+';background:#fff;color:#1a1a1a;font-size:15px;font-weight:700;outline:none;font-family:-apple-system,sans-serif">';
+        nameEl.innerHTML='<input value="'+cur.replace(/"/g,"&quot;")+'" style="width:100%;box-sizing:border-box;padding:4px 8px;border-radius:8px;border:1.5px solid '+plan.strip+';background:#222228;color:#f0f0f0;font-size:15px;font-weight:700;outline:none;font-family:-apple-system,sans-serif">';
         var inp=nameEl.querySelector("input");
         inp.focus();inp.select();
         function commit(){
@@ -3696,7 +3697,7 @@ function renderSessionExercises(){
       (function(ii,jj,p){repsIn.onchange=function(){updSet(ii,jj,"reps",this.value,p,ex.name,true);};})(i,j,ex.pause);
       inp.appendChild(repsIn);
       var chk=document.createElement("div");chk.className="set-chk";chk.id="chk-"+i+"-"+j;
-      if(done){chk.style.background=plan.strip;chk.style.borderColor=plan.strip;chk.style.color="#fff";chk.textContent="✓";}
+      if(done){row.classList.add("done");chk.style.background="var(--accent)";chk.style.borderColor="var(--accent)";chk.style.color="#111";chk.textContent="✓";}
       row.appendChild(lbl);row.appendChild(inp);row.appendChild(chk);wrap.appendChild(row);
       var noteArea=document.createElement("textarea");noteArea.className="set-note"+(note?" show":"");noteArea.id="note-"+i+"-"+j;noteArea.placeholder="Notiz...";noteArea.rows=2;noteArea.textContent=note;
       (function(ii,jj){noteArea.onchange=function(){updNote(ii,jj,this.value);};})(i,j);
@@ -3709,7 +3710,7 @@ function renderSessionExercises(){
     noteWrap.style.cssText="margin-top:8px";
     if(last){
       var lastEl=document.createElement("div");
-      lastEl.style.cssText="font-size:11px;color:#8a8578;margin-bottom:5px;line-height:1.4";
+      lastEl.style.cssText="font-size:11px;color:#9a9aa0;margin-bottom:5px;line-height:1.4";
       var pDate=last.date.split("-");
       lastEl.textContent="Letzte Notiz ("+pDate[2]+"."+pDate[1]+".): "+last.note;
       noteWrap.appendChild(lastEl);
@@ -3717,7 +3718,7 @@ function renderSessionExercises(){
     var exNoteIn=document.createElement("input");
     exNoteIn.placeholder="Notiz zur Übung (z.B. gut gespürt, Griff enger...)";
     exNoteIn.value=exNoteVal;
-    exNoteIn.style.cssText="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px dashed #d8d2c4;background:#faf8f2;color:#3a382f;font-size:12px;outline:none;font-family:-apple-system,sans-serif";
+    exNoteIn.style.cssText="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px dashed rgba(255,255,255,0.15);background:#222228;color:#f0f0f0;font-size:12px;outline:none;font-family:-apple-system,sans-serif";
     (function(ii){exNoteIn.onchange=function(){updExNote(ii,this.value);};})(i);
     noteWrap.appendChild(exNoteIn);
     body.appendChild(noteWrap);
@@ -3725,7 +3726,7 @@ function renderSessionExercises(){
     var rirWrap=document.createElement("div");
     rirWrap.style.cssText="margin-top:8px";
     var rirLbl=document.createElement("div");
-    rirLbl.style.cssText="font-size:11px;color:#8a8578;margin-bottom:5px";
+    rirLbl.style.cssText="font-size:11px;color:#9a9aa0;margin-bottom:5px";
     rirLbl.textContent="Wie viel war noch drin?";
     rirWrap.appendChild(rirLbl);
     var rirRow=document.createElement("div");
@@ -3734,7 +3735,7 @@ function renderSessionExercises(){
       var b=document.createElement("button");
       var act=curExRir[i]===opt[0];
       b.textContent=opt[1];
-      b.style.cssText="flex:1;padding:8px 4px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid "+(act?plan.strip:"#d8d2c4")+";background:"+(act?plan.strip:"#faf8f2")+";color:"+(act?"#fff":"#8a8578");
+      b.style.cssText="flex:1;padding:8px 4px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid "+(act?plan.strip:"rgba(255,255,255,0.12)")+";background:"+(act?plan.strip:"#222228")+";color:"+(act?"#fff":"#9a9aa0");
       (function(ii,v){b.onclick=function(){updExRir(ii,v);};})(i,opt[0]);
       rirRow.appendChild(b);
     });
@@ -3745,7 +3746,7 @@ function renderSessionExercises(){
   // Add exercise during active session
   var addBtn=document.createElement("button");
   addBtn.textContent="+ Übung hinzufügen";
-  addBtn.style.cssText="width:100%;padding:15px;border-radius:16px;border:1.5px dashed "+plan.strip+";background:#fff;color:"+plan.strip+";font-size:14px;font-weight:700;cursor:pointer;margin-top:4px;margin-bottom:8px";
+  addBtn.style.cssText="width:100%;padding:15px;border-radius:16px;border:1.5px dashed "+plan.strip+";background:transparent;color:"+plan.strip+";font-size:14px;font-weight:700;cursor:pointer;margin-top:4px;margin-bottom:8px";
   addBtn.onclick=openSessionAddExercise;
   container.appendChild(addBtn);
 }
@@ -3863,7 +3864,7 @@ function updSet(exIdx,setIdx,field,value,pauseSecs,exName,isReps){
   var done=isBodyweight(exName)?!!reps:!!(kg&&reps);
   var row=document.getElementById("sr-"+exIdx+"-"+setIdx);var chk=document.getElementById("chk-"+exIdx+"-"+setIdx);
   if(row)row.classList.toggle("done",done);
-  if(chk){var plan=PLAN[curTag]||{strip:"var(--accent)"};chk.style.background=done?plan.strip:"";chk.style.borderColor=done?plan.strip:"";chk.style.color=done?"#fff":"";chk.innerHTML=done?"✓":"";}
+  if(chk){chk.style.background=done?"var(--accent)":"";chk.style.borderColor=done?"var(--accent)":"";chk.style.color=done?"#111":"";chk.innerHTML=done?"✓":"";}
   if(isReps&&done&&selDate>=today())startTimer(pauseSecs,"Nächster Satz: "+exName,(PLAN[curTag]||{}).strip||"var(--accent)");
   updateProgress();
 }
@@ -4018,7 +4019,7 @@ function openDayReview(date){
       reasonEl.textContent="Grund: "+s.abortReason;
       titleDiv.appendChild(reasonEl);
     }
-    var editBtn=document.createElement("button");editBtn.innerHTML="&#9998; Bearbeiten";editBtn.style.cssText="background:#faf8f2;border:0.5px solid var(--crb);color:var(--crt);font-size:13px;font-weight:600;padding:7px 12px;border-radius:10px;cursor:pointer";
+    var editBtn=document.createElement("button");editBtn.innerHTML="&#9998; Bearbeiten";editBtn.style.cssText="background:#222228;border:0.5px solid var(--crb);color:var(--crt);font-size:13px;font-weight:600;padding:7px 12px;border-radius:10px;cursor:pointer";
     (function(k){editBtn.onclick=function(){currentReviewKey=k;editSession();};})(s.key);
     dayHead.appendChild(emoji2);dayHead.appendChild(titleDiv);dayHead.appendChild(editBtn);dayWrap.appendChild(dayHead);
     plan.exercises.forEach(function(ex,i){
@@ -9326,7 +9327,7 @@ function gtInviteBar(){
   var g=window.__gt;
   var invited=g.members.filter(function(m){return m.state==="invited";}).map(function(m){return gtFirst(m.name);});
   var sub=invited.length?("Eingeladen: "+invited.join(", ")):"Freunde einladen und zusammen trainieren";
-  return '<div onclick="gtOpenInvite()" style="display:flex;align-items:center;gap:12px;background:#fff;border:0.5px solid var(--crb);border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer">'
+  return '<div onclick="gtOpenInvite()" style="display:flex;align-items:center;gap:12px;background:#1a1a1f;border:0.5px solid var(--crb);border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer">'
     +'<div style="width:36px;height:36px;border-radius:11px;background:var(--cr2);display:flex;align-items:center;justify-content:center;flex-shrink:0">'+gtIcon("#2c2218",19)+'</div>'
     +'<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800;color:var(--crt)">Gemeinsam trainieren</div><div style="font-size:11.5px;color:var(--crm);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+gtEsc(sub)+'</div></div>'
     +'<div style="font-size:20px;color:var(--crm);line-height:1">\u203a</div></div>';
@@ -9359,7 +9360,7 @@ function gtRender(container){
   });
   h+='</div>';
   // Hauptkarte
-  h+='<div style="background:#fff;border:0.5px solid var(--crb);border-radius:20px;overflow:hidden;margin-bottom:10px;box-shadow:0 6px 24px rgba(44,34,24,0.08)">';
+  h+='<div style="background:#1a1a1f;border:0.5px solid var(--crb);border-radius:20px;overflow:hidden;margin-bottom:10px;box-shadow:0 6px 24px rgba(0,04,24,0.08)">';
   if(st.cur<0){
     h+='<div style="padding:28px 20px;text-align:center">';
     h+='<div style="width:56px;height:56px;border-radius:50%;background:'+col+';margin:0 auto 14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;font-weight:800">\u2713</div>';
@@ -9385,7 +9386,7 @@ function gtRender(container){
       h+='<div style="padding:18px">';
       h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><div style="font-size:22px;font-weight:800;color:'+col+';letter-spacing:-0.4px">Du bist dran</div><div style="font-size:13px;font-weight:800;color:var(--crt);background:var(--cr);padding:6px 11px;border-radius:10px">Satz '+(myDone+1)+' von '+need+'</div></div>';
       if(myLastAt&&myDone>0&&Date.now()-myLastAt<GT_MIN_PAUSE*1000){
-        h+='<div id="gt-hint" style="font-size:12px;color:#8a6a1f;background:#fbf1d8;border-radius:10px;padding:9px 12px;margin-bottom:12px;line-height:1.45">Erst <span id="gt-hint-sec">'+gtFmt((Date.now()-myLastAt)/1000)+'</span> Pause. Nimm dir ruhig noch einen Moment.</div>';
+        h+='<div id="gt-hint" style="font-size:12px;color:#F5A623;background:rgba(245,166,35,0.12);border-radius:10px;padding:9px 12px;margin-bottom:12px;line-height:1.45">Erst <span id="gt-hint-sec">'+gtFmt((Date.now()-myLastAt)/1000)+'</span> Pause. Nimm dir ruhig noch einen Moment.</div>';
         h+='<span id="gt-rest" data-since="'+myLastAt+'" style="display:none"></span>';
       }
       h+='<div style="display:flex;gap:10px">';
@@ -9425,7 +9426,7 @@ function gtRender(container){
   }
   // Uebersicht der Uebungen (kompakt)
   var mine=gtMyDone();
-  h+='<div style="background:#fff;border:0.5px solid var(--crb);border-radius:16px;padding:6px 14px;margin-bottom:10px">';
+  h+='<div style="background:#1a1a1f;border:0.5px solid var(--crb);border-radius:16px;padding:6px 14px;margin-bottom:10px">';
   exs.forEach(function(e,i){
     var need=parseInt(e.sets)||0,dn=Math.min(need,mine[i]||0);
     var isCur=i===st.cur,allDone=st.cur<0||i<st.cur;
