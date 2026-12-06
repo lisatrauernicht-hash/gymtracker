@@ -3722,25 +3722,6 @@ function renderSessionExercises(){
     (function(ii){exNoteIn.onchange=function(){updExNote(ii,this.value);};})(i);
     noteWrap.appendChild(exNoteIn);
     body.appendChild(noteWrap);
-    // Intensit\u00e4t (RIR) \u2013 ein Tipp
-    var rirWrap=document.createElement("div");
-    rirWrap.style.cssText="margin-top:8px";
-    var rirLbl=document.createElement("div");
-    rirLbl.style.cssText="font-size:11px;color:#9a9aa0;margin-bottom:5px";
-    rirLbl.textContent="Wie viel war noch drin?";
-    rirWrap.appendChild(rirLbl);
-    var rirRow=document.createElement("div");
-    rirRow.style.cssText="display:flex;gap:6px";
-    [[1,"Leicht (4+)"],[2,"Genau richtig (1\u20133)"],[3,"Am Limit (0)"]].forEach(function(opt){
-      var b=document.createElement("button");
-      var act=curExRir[i]===opt[0];
-      b.textContent=opt[1];
-      b.style.cssText="flex:1;padding:8px 4px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid "+(act?plan.strip:"rgba(255,255,255,0.12)")+";background:"+(act?plan.strip:"#222228")+";color:"+(act?"#fff":"#9a9aa0");
-      (function(ii,v){b.onclick=function(){updExRir(ii,v);};})(i,opt[0]);
-      rirRow.appendChild(b);
-    });
-    rirWrap.appendChild(rirRow);
-    body.appendChild(rirWrap);
     card.appendChild(body);container.appendChild(card);
   });
   // Add exercise during active session
