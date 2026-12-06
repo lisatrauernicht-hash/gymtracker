@@ -138,3 +138,29 @@ revoke execute on function public.strive_group_access(uuid), public.strive_group
   public.strive_group_guard() from public, anon;
 grant execute on function public.strive_group_access(uuid), public.strive_group_start(text, jsonb, text),
   public.strive_group_invite(uuid, uuid[]), public.strive_group_join(uuid, text) to authenticated;
+
+-- Privatsphaere: "Zeigen, wenn ich trainiere" (Einstellungen). Unsichtbare laufende Trainings
+-- sehen nur Gastgeber und Eingeladene.
+alter table public.group_sessions add column if not exists visible boolean not null default true;
+
+alter policy group_sessions_select on public.group_sessions
+  using (host_id = (select auth.uid())
+         or public.strive_group_access(id) is not null
+         or (status = 'live' and visible and exists (select 1 from public.friendships f
+                                         where f.user_id = (select auth.uid()) and f.friend_id = group_sessions.host_id)));
+
+create or replace function public.strive_group_start(p_title text, p_plan jsonb, p_name text, p_visible boolean)
+returns uuid language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); sid uuid;
+begin
+  if me is null then raise exception 'auth'; end if;
+  update public.group_sessions set status = 'done', updated_at = now() where host_id = me and status = 'live';
+  insert into public.group_sessions(host_id, host_name, title, plan, visible)
+  values (me, left(p_name, 80), left(p_title, 120), coalesce(p_plan, '{}'::jsonb), coalesce(p_visible, true))
+  returning id into sid;
+  insert into public.group_members(session_id, user_id, name, state, joined_at)
+  values (sid, me, left(p_name, 80), 'joined', now());
+  return sid;
+end $$;
+revoke execute on function public.strive_group_start(text, jsonb, text, boolean) from public, anon;
+grant execute on function public.strive_group_start(text, jsonb, text, boolean) to authenticated;

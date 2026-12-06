@@ -8256,9 +8256,9 @@ function renderFriends(){
     h+='<div style="position:absolute;inset:0;border-radius:var(--radius);opacity:0;transition:opacity 0.12s;background:#ff5050;display:flex;align-items:center;justify-content:flex-end;padding-right:14px"><div onclick="event.stopPropagation();friendDel(\''+coachEsc(String(f.id))+'\')" style="width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;font-weight:800;cursor:pointer">\u2715</div></div>';
     h+='<div class="fswipe" style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px;position:relative">';
     h+='<div style="display:flex;align-items:center;gap:11px;margin-bottom:9px">';
-    h+='<div style="width:40px;height:40px;border-radius:50%;background:rgba(200,241,53,0.18);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--accent)">'+ini+'</div>';
-    h+='<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">'+coachEsc(f.name)+'</div><div style="font-size:10px;color:'+(frLive?'var(--accent)':'var(--muted)')+';margin-top:1px;font-weight:'+(frLive?'700':'400')+'">'+(frLive?'Trainiert gerade: '+gtEsc(frLive.title):coachEsc(f.last||""))+'</div></div>';
-    if(frLive)h+='<button onclick="event.stopPropagation();gtJoin(\''+gtEsc(frLive.sid)+'\')" style="flex-shrink:0;padding:8px 14px;border-radius:11px;border:none;background:var(--accent);color:#111;font-size:12px;font-weight:800;cursor:pointer">Mitmachen</button>';
+    h+='<div style="position:relative;flex-shrink:0;width:40px;height:40px;border-radius:50%;background:rgba(200,241,53,0.18);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--accent)">'+ini+(frLive?'<span class="gt-live-dot" title="Trainiert gerade" style="position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#3ECF5A;border:2px solid var(--card)"></span>':'')+'</div>';
+    h+='<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">'+coachEsc(f.name)+'</div><div style="font-size:10px;color:var(--muted);margin-top:1px">'+coachEsc(f.last||"")+'</div></div>';
+    if(frLive)h+='<button onclick="event.stopPropagation();gtJoin(\''+gtEsc(frLive.sid)+'\')" style="flex-shrink:0;padding:6px 11px;border-radius:10px;border:1px solid rgba(200,241,53,0.45);background:transparent;color:var(--accent);font-size:11px;font-weight:800;cursor:pointer">Mitmachen</button>';
     h+='</div>';
     h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:'+((f.prs||[]).length?'9':'0')+'px">';
     h+='<div style="background:var(--card2);border-radius:10px;padding:9px;text-align:center"><div style="font-size:15px;font-weight:800;color:var(--accent)">'+(f.sw||0)+'</div><div style="font-size:8.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:1px">Einheiten / Woche</div></div>';
@@ -8656,6 +8656,15 @@ function csSync(){
 // erledigten Saetzen aller Teilnehmer (reihum), es gibt keinen gemeinsamen Zaehler.
 window.__gt={sid:null,role:null,tag:null,date:null,title:"",hostName:"",members:[],ignore:{},sig:"",poll:null,tick:null,lastBeat:0,planSig:"",invites:[],live:{},seenInv:{},prevEx:-1,joinedNames:{}};
 var GT_MIN_PAUSE=60;
+// Privatsph\u00e4re: Freunde sehen einen gr\u00fcnen Punkt, wenn man trainiert (abschaltbar)
+function gtShowLive(){try{return localStorage.getItem("gtShowLive")!=="0";}catch(e){return true;}}
+function gtToggleLive(){
+  var on=!gtShowLive();
+  try{localStorage.setItem("gtShowLive",on?"1":"0");}catch(e){}
+  var g=window.__gt;
+  if(g.sid&&g.role==="host"&&gtMe()){try{gtSb().from("group_sessions").update({visible:on,updated_at:new Date().toISOString()}).eq("id",g.sid).then(function(){},function(){});}catch(e){}}
+  try{renderSettingsPage();}catch(e){}
+}
 function gtEsc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 function gtIni(n){return String(n||"?").trim().split(/\s+/).map(function(x){return x.charAt(0);}).join("").toUpperCase().slice(0,2)||"?";}
 function gtFirst(n){return String(n||"").trim().split(/\s+/)[0]||"Freund";}
@@ -8771,7 +8780,7 @@ function gtState(){
 function gtStartHost(silent,done){
   var uid=gtMe();if(!uid||!curTag){if(done)done(false);return;}
   var snap=gtSnapshot(curTag);
-  gtSb().rpc("strive_group_start",{p_title:snap.title,p_plan:snap,p_name:gtMyName()}).then(function(res){
+  gtSb().rpc("strive_group_start",{p_title:snap.title,p_plan:snap,p_name:gtMyName(),p_visible:gtShowLive()}).then(function(res){
     if(res.error||!res.data){if(done)done(false);return;}
     var g=window.__gt;
     g.sid=res.data;g.role="host";g.tag=curTag;g.date=today();g.title=snap.title;g.hostName=gtMyName();g.planSig=gtExSig(snap.exercises);
@@ -8974,7 +8983,7 @@ function gtInvitePoll(){
   var fids=gtFriends().map(function(f){return f.id;});
   if(!fids.length){window.__gt.live={};return;}
   var since2=new Date(Date.now()-20*60*1000).toISOString();
-  sb.from("group_sessions").select("id,host_id,title,updated_at").eq("status","live").in("host_id",fids).gt("updated_at",since2).then(function(res){
+  sb.from("group_sessions").select("id,host_id,title,updated_at").eq("status","live").eq("visible",true).in("host_id",fids).gt("updated_at",since2).then(function(res){
     if(!res||res.error)return;
     var live={};(res.data||[]).forEach(function(s){live[s.host_id]={sid:s.id,title:s.title};});
     var changed=JSON.stringify(live)!==JSON.stringify(window.__gt.live);
@@ -9327,6 +9336,11 @@ function renderSettingsPage(){
     h+='<div style="background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:18px"><div style="font-size:13.5px;font-weight:700">Mit deinem Coach verbinden</div><div style="font-size:10.5px;color:var(--muted);margin:2px 0 9px">Dein Coach erstellt und pflegt deine Pl\u00e4ne.</div><div style="display:flex;gap:7px"><input type="text" id="mc-code" placeholder="Code vom Coach" style="flex:1;min-width:0;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12.5px;outline:none;text-transform:uppercase"><button onclick="myCoachConnect()" style="padding:11px 15px;border-radius:10px;border:none;background:var(--accent);color:#111;font-size:12.5px;font-weight:800;cursor:pointer">Verbinden</button></div><div id="mc-err" style="font-size:10.5px;color:#ff5050;min-height:13px;margin-top:5px"></div></div>';
   }
   // FEEDBACK
+  h+=lbl("Privatsph\u00e4re");
+  (function(){var on=gtShowLive();
+  h+='<div onclick="gtToggleLive()" style="'+row+';margin-bottom:18px"><div style="padding-right:12px"><div style="font-size:13.5px;font-weight:700">Zeigen, wenn ich trainiere</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.45">Freunde sehen einen kleinen gr\u00fcnen Punkt und k\u00f6nnen mitmachen. Einladungen funktionieren immer.</div></div>';
+  h+='<div id="gt-live-switch" style="flex-shrink:0;width:44px;height:26px;border-radius:13px;background:'+(on?'var(--accent)':'var(--card2)')+';border:0.5px solid var(--border);position:relative;transition:background 0.2s"><div style="position:absolute;top:2px;left:'+(on?'20':'2')+'px;width:22px;height:22px;border-radius:50%;background:'+(on?'#111':'var(--muted)')+';transition:left 0.2s"></div></div></div>';
+  })();
   h+=lbl("Konto");
   var meName=me?me.name+" ("+(me.role==="coach"?"Coach":"Kunde")+")":"";
   h+='<div style="display:flex;align-items:center;justify-content:space-between;background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:18px"><div><div style="font-size:13.5px;font-weight:700">Angemeldet als</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">'+coachEsc(meName)+'</div></div><div onclick="authLogout()" style="font-size:12px;font-weight:800;color:#ff5050;cursor:pointer;padding:6px 4px">Abmelden</div></div>';
