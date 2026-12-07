@@ -25,6 +25,7 @@
   --accent:#C8F135;
 }
 html,body{background:var(--bg);color:var(--text);font-family:-apple-system,system-ui,Roboto,sans-serif;height:100%;overflow:hidden}
+html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .screen{display:none;flex-direction:column;height:100vh;height:100dvh;overflow-y:auto;padding:calc(var(--safe-top) + 16px) 16px calc(var(--safe-bottom) + 24px)}
 .screen::after{content:"";display:block;flex-shrink:0;height:calc(var(--safe-bottom) + 120px)}
 #screen-session::after{height:calc(var(--safe-bottom) + 170px)}
@@ -9865,6 +9866,49 @@ function chooseProfile(w){
       if(pc)pc.style.display="flex";
     }
   }catch(e){}
+})();
+</script>
+<script>
+/* Android: Zurueck-Taste / Zurueck-Wischgeste verhaelt sich wie die Zurueck-Pfeile in der App (wie auf dem iPhone, App schliesst sich nicht) */
+(function(){
+  if(!/Android/i.test(navigator.userAgent||""))return;
+  var guards=0,busy=false;
+  function topUp(){try{while(guards<3){history.pushState({striveBack:1},"");guards++;}}catch(e){}}
+  ["pointerdown","touchstart","keydown","click"].forEach(function(t){document.addEventListener(t,topUp,{capture:true,passive:true});});
+  function src(el){var f="";try{if(typeof el.onclick==="function")f=el.onclick.toString();}catch(e){}return (el.getAttribute("onclick")||"")+" "+f;}
+  function isBackish(el){
+    var t=(el.textContent||"").replace(/\s+/g," ").trim();if(!t||t.length>32)return false;
+    var s=src(el);if(!s.trim())return false;
+    if(/^[‹❮<]/.test(t)){return !/Shift|prevMonth|PrevDay|prev\(|Prev\(/.test(s);}
+    if(/^[✕×✖]$/.test(t)){
+      if(/[dD]el(?!ay)|[rR]emove[A-Z(]|[dD]elete|Swipe/.test(s.replace(/\.remove\(\)/g,"")))return false;
+      return /[cC]lose|\.remove\(\)|[hH]ide|Seen|display\s*=\s*["']none/.test(s);
+    }
+    if(/^(Abbrechen|Schließen|Zurück)$/.test(t))return true;
+    return false;
+  }
+  function layer(el){var z=-1,n=el;while(n&&n!==document.body){var cs=getComputedStyle(n);if(cs.position==="fixed"){var zi=parseInt(cs.zIndex,10);z=Math.max(z,isNaN(zi)?0:zi);}n=n.parentElement;}return z;}
+  function visible(el){var r=el.getBoundingClientRect();if(r.width<2||r.height<2)return false;var n=el;while(n&&n!==document){var cs=getComputedStyle(n);if(cs.display==="none"||cs.visibility==="hidden"||parseFloat(cs.opacity)===0)return false;n=n.parentElement;if(n===document.documentElement)break;}return true;}
+  function onTop(el){var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>innerWidth||y>innerHeight)return null;var h=document.elementFromPoint(x,y);return !!(h&&(h===el||el.contains(h)));}
+  function findBack(){
+    var all=document.querySelectorAll("button,div,span,a"),c=[];
+    for(var i=0;i<all.length;i++){var el=all[i];if(el.children.length>1)continue;if(!isBackish(el)||!visible(el))continue;var ot=onTop(el);var z=layer(el);if(ot===false)continue;c.push({el:el,z:z,i:i,off:ot===null});}
+    if(!c.length)return null;
+    var maxZ=Math.max.apply(null,c.map(function(o){return o.z;}));
+    var top=c.filter(function(o){return o.z===maxZ;});
+    var on=top.filter(function(o){return !o.off;});
+    var pool=on.length?on:top;
+    /* Rueck-Pfeil vor Schliessen-Kreuz bevorzugen, sonst das zuletzt eingefuegte */
+    pool.sort(function(a,b){return b.i-a.i;});
+    return pool[0].el;
+  }
+  window.__striveFindBack=findBack;
+  window.addEventListener("popstate",function(){
+    if(guards>0)guards--;
+    if(busy)return;busy=true;
+    try{var b=findBack();if(b){b.click();}}catch(e){}
+    setTimeout(function(){busy=false;},250);
+  });
 })();
 </script>
 </body>
