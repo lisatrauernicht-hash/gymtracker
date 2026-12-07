@@ -12,9 +12,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Strive">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="demo.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="Strive">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
@@ -24,14 +24,14 @@
   --text:#f0f0f0;--muted:#888;--muted2:#555;--radius:16px;
   --accent:#C8F135;
 }
-html,body{background:var(--bg);color:var(--text);font-family:-apple-system,sans-serif;height:100%;overflow:hidden}
+html,body{background:var(--bg);color:var(--text);font-family:-apple-system,system-ui,Roboto,sans-serif;height:100%;overflow:hidden}
 .screen{display:none;flex-direction:column;height:100vh;height:100dvh;overflow-y:auto;padding:calc(var(--safe-top) + 16px) 16px calc(var(--safe-bottom) + 24px)}
 .screen::after{content:"";display:block;flex-shrink:0;height:calc(var(--safe-bottom) + 120px)}
 #screen-session::after{height:calc(var(--safe-bottom) + 170px)}
 .screen.active{display:flex}
 .screen-full{display:none;flex-direction:column;height:100vh;height:100dvh;overflow-y:auto}
 .screen-full.active{display:flex}
-.ob-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(var(--safe-top) + 24px) 28px calc(var(--safe-bottom) + 24px);min-height:100vh}
+.ob-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(var(--safe-top) + 24px) 28px calc(var(--safe-bottom) + 24px);min-height:100vh;min-height:100dvh}
 .ob-wrap input,.ob-wrap .ob-btn{max-width:340px}
 .ob-dots{display:flex;gap:8px;margin-top:40px;justify-content:center}
 .ob-dot{width:5px;height:5px;border-radius:50%;background:var(--card2)}
@@ -47,7 +47,7 @@ html,body{background:var(--bg);color:var(--text);font-family:-apple-system,sans-
 .ob-step{display:none}
 .ob-title{font-size:26px;font-weight:800;letter-spacing:-0.5px;margin-bottom:8px;line-height:1.2}
 .ob-sub{font-size:14px;color:var(--muted);margin-bottom:32px;line-height:1.5}
-.ob-input{width:100%;padding:16px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);color:var(--text);font-size:18px;font-family:-apple-system,sans-serif;outline:none}
+.ob-input{width:100%;padding:16px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);color:var(--text);font-size:18px;font-family:-apple-system,system-ui,Roboto,sans-serif;outline:none}
 .ob-input:focus{border-color:var(--accent)}
 .ob-btn{width:100%;padding:16px;border-radius:14px;border:none;background:var(--accent);color:#111;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px}
 .ob-btn.secondary{background:var(--card2);color:var(--text);border:1px solid var(--border)}
@@ -115,9 +115,9 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
 .set-row{display:flex;align-items:center;gap:6px;padding:8px 8px;border-radius:10px;background:#222228;border:0.5px solid var(--crb);margin-bottom:5px;overflow:hidden}
 .set-lbl{font-size:10px;font-weight:600;color:var(--crm);width:38px;cursor:pointer;user-select:none;flex-shrink:0}
 .set-inp{display:flex;gap:4px;flex:1;min-width:0}
-.set-inp input{flex:1;padding:8px 4px;border-radius:8px;border:1px solid var(--crb);background:#2a2a31;font-size:15px;text-align:center;color:var(--crt);outline:none;font-family:-apple-system,sans-serif;min-width:0}
+.set-inp input{flex:1;padding:8px 4px;border-radius:8px;border:1px solid var(--crb);background:#2a2a31;font-size:15px;text-align:center;color:var(--crt);outline:none;font-family:-apple-system,system-ui,Roboto,sans-serif;min-width:0}
 .set-chk{width:26px;height:26px;border-radius:8px;border:1.5px solid var(--crb);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:700;cursor:pointer}
-.set-note{display:none;width:100%;margin-top:6px;padding:7px 10px;border-radius:8px;border:0.5px solid var(--crb);background:var(--cr);font-size:13px;color:var(--crt);font-family:-apple-system,sans-serif;resize:none;outline:none}
+.set-note{display:none;width:100%;margin-top:6px;padding:7px 10px;border-radius:8px;border:0.5px solid var(--crb);background:var(--cr);font-size:13px;color:var(--crt);font-family:-apple-system,system-ui,Roboto,sans-serif;resize:none;outline:none}
 .set-note.show{display:block}
 .save-btn{width:100%;padding:16px;border-radius:14px;border:none;color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:8px;margin-bottom:8px}
 .extra-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;border:0.5px solid var(--crb);background:#1a1a1f;margin-bottom:8px}
@@ -157,7 +157,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
     <div style="width:36px;height:1.5px;background:var(--accent);margin:36px auto 32px;opacity:0.8"></div>
     <div style="font-size:26px;font-weight:800;letter-spacing:-0.5px;margin-bottom:8px">Wie heißt du?</div>
     <div style="font-size:14px;color:var(--muted);margin-bottom:28px">Damit wir dich persönlich ansprechen können.</div>
-    <input id="ob-name-input" placeholder="Dein Name" autocomplete="given-name" style="width:100%;max-width:340px;padding:17px 20px;border-radius:16px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:17px;text-align:center;outline:none;font-family:-apple-system,sans-serif;transition:border-color 0.2s" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
+    <input id="ob-name-input" placeholder="Dein Name" autocomplete="given-name" style="width:100%;max-width:340px;padding:17px 20px;border-radius:16px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:17px;text-align:center;outline:none;font-family:-apple-system,system-ui,Roboto,sans-serif;transition:border-color 0.2s" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
     <button class="ob-btn" onclick="obNameNext()" style="max-width:340px">Weiter</button>
     <div style="display:flex;gap:8px;margin-top:40px">
       <div style="width:22px;height:5px;border-radius:4px;background:var(--accent)"></div>
@@ -877,7 +877,7 @@ try{Object.defineProperty(window,"localStorage",{value:fake,configurable:true});
 setTimeout(function(){
   if(window.__striveReady===true)return;
   var d=document.createElement("div");
-  d.style.cssText="position:fixed;inset:0;z-index:100000;background:#0f0f12;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;font-family:-apple-system,sans-serif";
+  d.style.cssText="position:fixed;inset:0;z-index:100000;background:#0f0f12;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;font-family:-apple-system,system-ui,Roboto,sans-serif";
   d.innerHTML='<div style="font-size:17px;font-weight:700;margin-bottom:10px">App-Code unvollst\u00e4ndig geladen</div><div style="font-size:13px;color:#999;line-height:1.5;max-width:300px">Die Datei wurde vermutlich beim Hochladen abgeschnitten oder besch\u00e4digt. Bitte die Datei komplett neu hochladen (als Datei, nicht per Copy&nbsp;&amp;&nbsp;Paste) und die Seite neu laden.</div>';
   document.body.appendChild(d);
   var sp=document.getElementById("splash");if(sp)sp.remove();
@@ -1078,7 +1078,7 @@ function obWeightManual(){
   inp.min="30";
   inp.max="250";
   inp.value=obStartWeight.toFixed(1);
-  inp.style.cssText="font-size:44px;font-weight:800;letter-spacing:-2px;width:160px;text-align:center;color:var(--accent);background:var(--card2);border:1.5px solid var(--accent);border-radius:14px;outline:none;padding:4px;font-family:-apple-system,sans-serif";
+  inp.style.cssText="font-size:44px;font-weight:800;letter-spacing:-2px;width:160px;text-align:center;color:var(--accent);background:var(--card2);border:1.5px solid var(--accent);border-radius:14px;outline:none;padding:4px;font-family:-apple-system,system-ui,Roboto,sans-serif";
   display.style.display="none";
   display.parentNode.insertBefore(inp,display);
   inp.focus();
@@ -1183,7 +1183,7 @@ function renderPlanBuilder(){
     content.innerHTML="";
     // Search bar
     var searchWrap=document.createElement("div");searchWrap.style.cssText="position:relative;margin-bottom:12px";
-    var searchIn=document.createElement("input");searchIn.type="text";searchIn.placeholder="Übung suchen...";searchIn.style.cssText="width:100%;padding:12px 16px;border-radius:12px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:15px;outline:none;font-family:-apple-system,sans-serif";
+    var searchIn=document.createElement("input");searchIn.type="text";searchIn.placeholder="Übung suchen...";searchIn.style.cssText="width:100%;padding:12px 16px;border-radius:12px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:15px;outline:none;font-family:-apple-system,system-ui,Roboto,sans-serif";
     searchWrap.appendChild(searchIn);content.appendChild(searchWrap);
     // + Custom exercise button
     var addBtn=document.createElement("button");
@@ -1197,7 +1197,7 @@ function renderPlanBuilder(){
       inputRow.style.cssText="display:flex;gap:8px;margin-bottom:12px";
       var inp=document.createElement("input");
       inp.placeholder="Name der Übung...";
-      inp.style.cssText="flex:1;padding:12px 14px;border-radius:12px;border:1.5px solid var(--accent);background:var(--card2);color:var(--text);font-size:15px;outline:none;font-family:-apple-system,sans-serif";
+      inp.style.cssText="flex:1;padding:12px 14px;border-radius:12px;border:1.5px solid var(--accent);background:var(--card2);color:var(--text);font-size:15px;outline:none;font-family:-apple-system,system-ui,Roboto,sans-serif";
       var okBtn=document.createElement("button");
       okBtn.textContent="OK";
       okBtn.style.cssText="padding:12px 18px;border-radius:12px;border:none;background:var(--accent);color:#111;font-size:14px;font-weight:700;cursor:pointer";
@@ -1432,7 +1432,7 @@ function editPauseInline(idx,dayIdx){
 }
 function buildPauseInputs(el,cur,onCommit){
   var mins=Math.floor(cur/60),secs=cur%60;
-  var st="width:38px;padding:6px 2px;border-radius:8px;border:1.5px solid var(--accent);background:var(--card2);color:var(--text);font-size:14px;font-weight:700;text-align:center;outline:none;font-family:-apple-system,sans-serif";
+  var st="width:38px;padding:6px 2px;border-radius:8px;border:1.5px solid var(--accent);background:var(--card2);color:var(--text);font-size:14px;font-weight:700;text-align:center;outline:none;font-family:-apple-system,system-ui,Roboto,sans-serif";
   el.innerHTML='<span style="display:inline-flex;align-items:center;gap:3px">'
     +'<input type="number" inputmode="numeric" class="p-min" value="'+mins+'" style="'+st+'"><span style="font-size:10px;color:var(--muted)">min</span>'
     +'<input type="number" inputmode="numeric" class="p-sec" value="'+secs+'" style="'+st+'"><span style="font-size:10px;color:var(--muted)">sek</span>'
@@ -1792,7 +1792,7 @@ function renderPlanEdit(){
         html+='<span style="font-size:10px;color:var(--muted)">Sätze</span>';
         html+='</div>';
         // Reps input
-        html+='<input value="'+ex.reps+'" onchange="planChReps(this)" style="flex:1;min-width:0;padding:7px 8px;border-radius:9px;border:0.5px solid var(--border);background:var(--card);color:var(--text);font-size:13px;font-weight:600;text-align:center;outline:none;font-family:-apple-system,sans-serif" placeholder="Wdh">';
+        html+='<input value="'+ex.reps+'" onchange="planChReps(this)" style="flex:1;min-width:0;padding:7px 8px;border-radius:9px;border:0.5px solid var(--border);background:var(--card);color:var(--text);font-size:13px;font-weight:600;text-align:center;outline:none;font-family:-apple-system,system-ui,Roboto,sans-serif" placeholder="Wdh">';
         // Pause tap-to-edit
         html+='<div class="pe-pause-val" onclick="planEditPause(this)" style="font-size:12px;font-weight:700;color:var(--text);background:var(--card);border:0.5px solid var(--border);border-radius:9px;padding:8px 9px;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;white-space:nowrap">'+formatPause(exPauseP)+'</div>';
         html+='</div>';
@@ -1899,7 +1899,7 @@ function buildPlanPrintHTML(planObj,dateStr,userName){
   // Grab logo from the app (small, subtle)
   var logoImg=document.querySelector('img[src^="data:image/jpeg"]');
   var logoSrc=logoImg?logoImg.src:null;
-  var h='<div style="font-family:-apple-system,Helvetica,Arial,sans-serif;color:#1a1a1a;max-width:760px;margin:0 auto">';
+  var h='<div style="font-family:-apple-system,system-ui,Roboto,Helvetica,Arial,sans-serif;color:#1a1a1a;max-width:760px;margin:0 auto">';
   // ===== SUBTLE HEADER =====
   h+='<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1.5px solid #1a1a1a;margin-bottom:6px">';
   h+='<div style="display:flex;align-items:center;gap:10px">';
@@ -2633,7 +2633,7 @@ function openMuscleExercisePicker(tag,mg){
     inpRow.style.cssText="display:flex;gap:8px;margin-bottom:8px";
     var inp2=document.createElement("input");
     inp2.placeholder="Name der Übung...";
-    inp2.style.cssText="flex:1;padding:12px 14px;border-radius:12px;border:1.5px solid var(--accent);background:var(--card2);color:var(--text);font-size:15px;outline:none;font-family:-apple-system,sans-serif";
+    inp2.style.cssText="flex:1;padding:12px 14px;border-radius:12px;border:1.5px solid var(--accent);background:var(--card2);color:var(--text);font-size:15px;outline:none;font-family:-apple-system,system-ui,Roboto,sans-serif";
     var ok2=document.createElement("button");
     ok2.textContent="OK";
     ok2.style.cssText="padding:12px 18px;border-radius:12px;border:none;background:var(--accent);color:#111;font-weight:700;cursor:pointer";
@@ -3678,7 +3678,7 @@ function renderSessionExercises(){
       nameEl.onclick=function(){
         if(nameEl.querySelector("input"))return;
         var cur=PLAN[curTag].exercises[ii].name;
-        nameEl.innerHTML='<input value="'+cur.replace(/"/g,"&quot;")+'" style="width:100%;box-sizing:border-box;padding:4px 8px;border-radius:8px;border:1.5px solid '+plan.strip+';background:#222228;color:#f0f0f0;font-size:15px;font-weight:700;outline:none;font-family:-apple-system,sans-serif">';
+        nameEl.innerHTML='<input value="'+cur.replace(/"/g,"&quot;")+'" style="width:100%;box-sizing:border-box;padding:4px 8px;border-radius:8px;border:1.5px solid '+plan.strip+';background:#222228;color:#f0f0f0;font-size:15px;font-weight:700;outline:none;font-family:-apple-system,system-ui,Roboto,sans-serif">';
         var inp=nameEl.querySelector("input");
         inp.focus();inp.select();
         function commit(){
@@ -3739,7 +3739,7 @@ function renderSessionExercises(){
     var exNoteIn=document.createElement("input");
     exNoteIn.placeholder="Notiz zur Übung (z.B. gut gespürt, Griff enger...)";
     exNoteIn.value=exNoteVal;
-    exNoteIn.style.cssText="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px dashed rgba(255,255,255,0.15);background:#222228;color:#f0f0f0;font-size:12px;outline:none;font-family:-apple-system,sans-serif";
+    exNoteIn.style.cssText="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px dashed rgba(255,255,255,0.15);background:#222228;color:#f0f0f0;font-size:12px;outline:none;font-family:-apple-system,system-ui,Roboto,sans-serif";
     (function(ii){exNoteIn.onchange=function(){updExNote(ii,this.value);};})(i);
     noteWrap.appendChild(exNoteIn);
     body.appendChild(noteWrap);
@@ -3772,7 +3772,7 @@ function openSessionAddExercise(){
   // Search
   var searchIn=document.createElement("input");
   searchIn.placeholder="Übung suchen...";
-  searchIn.style.cssText="width:100%;padding:13px 14px;border-radius:12px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:15px;outline:none;margin-bottom:10px;flex-shrink:0;font-family:-apple-system,sans-serif";
+  searchIn.style.cssText="width:100%;padding:13px 14px;border-radius:12px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:15px;outline:none;margin-bottom:10px;flex-shrink:0;font-family:-apple-system,system-ui,Roboto,sans-serif";
   sheet.appendChild(searchIn);
   var list=document.createElement("div");
   list.style.cssText="overflow-y:auto;flex:1";
@@ -3933,7 +3933,7 @@ function abortSession(){
   var reasonIn=document.createElement("textarea");
   reasonIn.placeholder="Grund (optional) \u2013 z.B. Zeitmangel, Schmerzen, keine Energie...";
   reasonIn.rows=2;
-  reasonIn.style.cssText="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:14px;outline:none;font-family:-apple-system,sans-serif;resize:none;margin-bottom:14px";
+  reasonIn.style.cssText="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:14px;outline:none;font-family:-apple-system,system-ui,Roboto,sans-serif;resize:none;margin-bottom:14px";
   box.appendChild(reasonIn);
   var okBtn=document.createElement("button");
   okBtn.textContent="Training abbrechen";
@@ -4130,7 +4130,7 @@ function gwManual(){
   inp.min="30";
   inp.max="250";
   inp.value=(gwCurrent||70).toFixed(1);
-  inp.style.cssText="font-size:40px;font-weight:700;letter-spacing:-2px;width:140px;text-align:center;color:var(--text);background:var(--card2);border:1.5px solid var(--accent);border-radius:14px;outline:none;padding:4px;font-family:-apple-system,sans-serif";
+  inp.style.cssText="font-size:40px;font-weight:700;letter-spacing:-2px;width:140px;text-align:center;color:var(--text);background:var(--card2);border:1.5px solid var(--accent);border-radius:14px;outline:none;padding:4px;font-family:-apple-system,system-ui,Roboto,sans-serif";
   display.style.display="none";
   display.parentNode.insertBefore(inp,display);
   inp.focus();
@@ -5101,7 +5101,7 @@ function renderMgDetail(){
         h+='<button onclick="mgSetDelta(\''+tag+'\','+ei+',1)" style="width:22px;height:22px;border-radius:6px;border:none;background:var(--card2);color:var(--text);font-size:13px;cursor:pointer">+</button>';
         h+='<span style="font-size:10px;color:var(--muted)">S\u00e4tze</span>';
         h+='</div>';
-        h+='<input value="'+ex.reps+'" onchange="mgChReps(\''+tag+'\','+ei+',this.value)" style="flex:1;min-width:0;padding:7px 8px;border-radius:9px;border:0.5px solid var(--border);background:var(--card);color:var(--text);font-size:13px;font-weight:600;text-align:center;outline:none;font-family:-apple-system,sans-serif" placeholder="Wdh">';
+        h+='<input value="'+ex.reps+'" onchange="mgChReps(\''+tag+'\','+ei+',this.value)" style="flex:1;min-width:0;padding:7px 8px;border-radius:9px;border:0.5px solid var(--border);background:var(--card);color:var(--text);font-size:13px;font-weight:600;text-align:center;outline:none;font-family:-apple-system,system-ui,Roboto,sans-serif" placeholder="Wdh">';
         h+='<div style="font-size:12px;font-weight:700;color:var(--text);background:var(--card);border:0.5px solid var(--border);border-radius:9px;padding:8px 9px;white-space:nowrap">'+formatPause(exPauseP)+'</div>';
         h+='</div>';
         h+='</div></div>';
@@ -5932,7 +5932,7 @@ function coachTplPrint(id){
   bar.innerHTML='<div style="font-size:15px;font-weight:700;color:#fff">'+coachEsc(t.name)+'</div><div style="display:flex;gap:8px"><button onclick="window.print()" style="padding:9px 14px;border-radius:10px;border:none;background:#C8F135;color:#111;font-size:12px;font-weight:800;cursor:pointer">Drucken / PDF</button><button onclick="document.getElementById(\'pdf-preview\').remove()" style="padding:9px 12px;border-radius:10px;border:1px solid #555;background:none;color:#fff;font-size:12px;font-weight:700;cursor:pointer">\u2715</button></div>';
   overlay.appendChild(bar);
   var sheet=document.createElement("div");
-  sheet.style.cssText="max-width:640px;margin:18px auto 40px;background:#fff;color:#111;border-radius:6px;padding:34px 38px;font-family:-apple-system,sans-serif;box-shadow:0 4px 24px rgba(0,0,0,0.18)";
+  sheet.style.cssText="max-width:640px;margin:18px auto 40px;background:#fff;color:#111;border-radius:6px;padding:34px 38px;font-family:-apple-system,system-ui,Roboto,sans-serif;box-shadow:0 4px 24px rgba(0,0,0,0.18)";
   var hh='<div style="font-size:10px;letter-spacing:3px;font-weight:800;color:#888">STRIVE \u00b7 TRAININGSPLAN</div>';
   hh+='<div style="font-size:24px;font-weight:800;margin:6px 0 2px">'+coachEsc(t.name)+'</div>';
   hh+='<div style="font-size:11px;color:#666;margin-bottom:20px">'+t.days.length+' Trainingstage</div>';
@@ -8175,7 +8175,7 @@ setTimeout(function(){
     var splashEl=document.getElementById("splash");
     if(!anyVisible&&!splashEl){
       var d=document.createElement("div");
-      d.style.cssText="position:fixed;inset:0;z-index:99998;background:#0f0f12;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;font-family:-apple-system,sans-serif";
+      d.style.cssText="position:fixed;inset:0;z-index:99998;background:#0f0f12;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;font-family:-apple-system,system-ui,Roboto,sans-serif";
       d.innerHTML='<div style="font-size:17px;font-weight:700;margin-bottom:10px">Die App konnte nicht starten</div><div style="font-size:13px;color:#999;margin-bottom:20px">Vermutlich sind alte Daten einer Testversion gespeichert.</div>';
       var btn=document.createElement("button");
       btn.textContent="Daten zurücksetzen & neu starten";
@@ -9392,7 +9392,7 @@ function gtRender(container){
         h+='<span id="gt-rest" data-since="'+myLastAt+'" style="display:none"></span>';
       }
       h+='<div style="display:flex;gap:10px">';
-      var inSt='width:100%;box-sizing:border-box;padding:14px 8px;border-radius:14px;border:1.5px solid var(--crb);background:var(--cr);color:var(--crt);font-size:24px;font-weight:800;text-align:center;outline:none;font-family:-apple-system,sans-serif';
+      var inSt='width:100%;box-sizing:border-box;padding:14px 8px;border-radius:14px;border:1.5px solid var(--crb);background:var(--cr);color:var(--crt);font-size:24px;font-weight:800;text-align:center;outline:none;font-family:-apple-system,system-ui,Roboto,sans-serif';
       if(!bw)h+='<div style="flex:1"><div style="font-size:10px;font-weight:800;letter-spacing:1px;color:var(--crm);text-align:center;margin-bottom:5px">KG</div><input id="gt-kg" type="number" inputmode="decimal" value="'+gtEsc(prevKg)+'" placeholder="0" style="'+inSt+'"></div>';
       h+='<div style="flex:1"><div style="font-size:10px;font-weight:800;letter-spacing:1px;color:var(--crm);text-align:center;margin-bottom:5px">WDH</div><input id="gt-reps" type="number" inputmode="numeric" placeholder="'+gtEsc(String(ex.reps||"").split(/[^0-9]/)[0]||"0")+'" style="'+inSt+'"></div>';
       h+='</div>';
