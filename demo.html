@@ -11181,10 +11181,10 @@ function gbFormRerender(){if(window.__gbOb)gbObRender();else if(window.__gbEdit)
 function gbProfileForm(kind){
   var f=window.__gbForm||gbFormInit(kind);window.__gbForm=f;
   var col=kind==="date"?GB_PINK:"var(--accent)";
-  var ph=myPhoto();var nm=gbName();
+  var own=gbOwnPhoto(kind);var ph=own||myPhoto();var nm=gbName();
   var h='<div style="display:flex;flex-direction:column;align-items:center;margin-bottom:4px"><label style="position:relative;cursor:pointer">'+(ph?'<img src="'+ph+'" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid '+col+';display:block">':'<div style="width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#3b3b44,#24242a);border:2px solid '+col+';display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:'+col+'">'+gtEsc((nm||"?").charAt(0).toUpperCase())+'</div>')
     +'<div style="position:absolute;right:-2px;bottom:2px;width:30px;height:30px;border-radius:50%;background:'+col+';display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div><input type="file" accept="image/*" onchange="gbPhotoPick(this)" style="display:none"></label>'
-    +'<div style="font-size:12px;color:var(--muted);margin-top:6px">'+(ph?'Foto \u00e4ndern':'Foto hinzuf\u00fcgen')+'</div><div style="font-size:15px;font-weight:800;margin-top:6px">'+gtEsc(nm||"")+(gbAge(gbCfg().birth)?', '+gbAge(gbCfg().birth):'')+'</div></div>';
+    +'<div style="font-size:12px;color:var(--muted);margin-top:6px">'+(own?'Eigenes Foto f\u00fcr '+(kind==="date"?'Gym Date':'Gym Buddies')+' \u00b7 \u00e4ndern':(ph?'Dein normales Profilbild \u00b7 tippen f\u00fcr ein eigenes':'Foto hinzuf\u00fcgen'))+'</div>'+(own?'<div onclick="gbPhotoReset()" style="font-size:12px;color:var(--muted);margin-top:4px;text-decoration:underline;cursor:pointer">Normales Profilbild nehmen</div>':'')+'<div style="font-size:15px;font-weight:800;margin-top:6px">'+gtEsc(nm||"")+(gbAge(gbCfg().birth)?', '+gbAge(gbCfg().birth):'')+'</div></div>';
   function lbl(t){return '<div style="font-size:11.5px;color:var(--muted);font-weight:600;margin:14px 2px 6px">'+t+'</div>';}
   var inp='width:100%;box-sizing:border-box;background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:12px 13px;font-size:14.5px;color:var(--text);font-family:inherit;outline:none';
   h+=lbl("\u00dcber mich")+'<textarea maxlength="150" rows="3" oninput="gbFormSet(\'about\',this.value)" placeholder="'+(kind==="date"?'Was dich ausmacht und wie dein perfektes Gym Date aussieht':'z. B. Trainiere meist abends, suche jemanden zum Motivieren')+'" style="'+inp+';resize:none;line-height:1.45">'+gtEsc(f.about)+'</textarea>';
@@ -11201,7 +11201,11 @@ function gbProfileForm(kind){
   }
   return h;
 }
-function gbPhotoPick(inp){var fl=inp&&inp.files&&inp.files[0];if(!fl)return;try{photoPrepare(fl,function(d){if(!d)return;myPhotoSet(d);try{accountPhotoUpload();}catch(e){}var c=gbCfg();gbCfgSave(c,!!c.on);gbFormRerender();});}catch(e){}}
+// Eigenes Profilbild je Bereich: Gym Buddies (bPhoto) und Gym Date (dPhoto); ohne eigenes gilt das normale Profilbild (auch fuer Freunde)
+function gbOwnPhoto(kind){var c=gbCfg();return (kind==="date"?c.dPhoto:c.bPhoto)||"";}
+function gbPhotoFor(kind){return gbOwnPhoto(kind)||myPhoto()||"";}
+function gbPhotoPick(inp){var fl=inp&&inp.files&&inp.files[0];if(!fl)return;var k=(window.__gbForm&&window.__gbForm.kind)||"buddy";try{photoPrepare(fl,function(d){if(!d)return;var c=gbCfg();if(k==="date")c.dPhoto=d;else c.bPhoto=d;gbCfgSave(c,!!c.on);gbFormRerender();});}catch(e){}}
+function gbPhotoReset(){var k=(window.__gbForm&&window.__gbForm.kind)||"buddy";var c=gbCfg();if(k==="date")delete c.dPhoto;else delete c.bPhoto;gbCfgSave(c,!!c.on);gbFormRerender();}
 // Profil bearbeiten (eigene Seite \u00fcber dem Inhalt)
 function gbOpenProfileEdit(kind){window.__gbForm=gbFormInit(kind);window.__gbEdit=kind;gbEditRender();}
 function gbEditRender(){
@@ -11755,12 +11759,12 @@ function gbSync(sb,uid){
     if(!c.on){
       p=p.then(function(){return Promise.all([sb.from("buddy_profiles").delete().eq("user_id",uid),sb.from("date_profiles").delete().eq("user_id",uid)]);});
     } else {
-      var age=gbAge(c.birth);var loc=c.loc||{};var pr=c.prof||{};var av=myPhoto()||null;var nm=gbFirst(gbName())||"";
+      var age=gbAge(c.birth);var loc=c.loc||{};var pr=c.prof||{};var av=gbPhotoFor("buddy")||null;var dav=gbPhotoFor("date")||null;var nm=gbFirst(gbName())||"";
       var open=c.status==="open"&&c.open&&c.open.at;
       var row={user_id:uid,name:nm,avatar:av,age:Math.max(18,age),gender:c.gender||null,about:pr.about||"",gym:pr.gym||"",tags:pr.tags||[],times:(pr.times||[]).join(","),visible:c.visible!==false,status:open?"open":"available",open_at:open?new Date(c.open.at).toISOString():null,open_place:open?c.open.place:null,open_note:open?(c.open.note||null):null,lat:loc.lat!=null?gbRound(loc.lat):null,lng:loc.lng!=null?gbRound(loc.lng):null,updated_at:new Date().toISOString()};
       p=p.then(function(){return sb.from("buddy_profiles").upsert(row);});
       if(c.date){var dp=c.dprof||{};
-        var drow={user_id:uid,name:nm,avatar:av,age:Math.max(18,age),gender:c.gender||"female",seek:dp.seek||"all",age_min:dp.amin||18,age_max:dp.amax||99,about:dp.about||"",gym:pr.gym||"",tags:pr.tags||[],visible:c.dVisible!==false,lat:row.lat,lng:row.lng,updated_at:row.updated_at};
+        var drow={user_id:uid,name:nm,avatar:dav,age:Math.max(18,age),gender:c.gender||"female",seek:dp.seek||"all",age_min:dp.amin||18,age_max:dp.amax||99,about:dp.about||"",gym:pr.gym||"",tags:pr.tags||[],visible:c.dVisible!==false,lat:row.lat,lng:row.lng,updated_at:row.updated_at};
         p=p.then(function(){return sb.from("date_profiles").upsert(drow);});
       } else p=p.then(function(){return sb.from("date_profiles").delete().eq("user_id",uid);});
     }
