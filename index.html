@@ -9804,7 +9804,7 @@ function renderMyCoach(){
   h+='<div onclick="chatOpen(\'client\',null)" style="display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:13px 14px;margin-bottom:10px;cursor:pointer">';
   h+='<div style="width:40px;height:40px;border-radius:50%;background:rgba(200,241,53,0.18);color:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></div>';
   h+='<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">Chat mit deinem Coach</div><div style="font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(lastM?(lastM.from==="client"?"Du: ":"")+coachEsc(lastM.t):"Noch keine Nachrichten")+'</div></div>';
-  if(unread)h+='<div style="min-width:20px;height:20px;border-radius:10px;background:var(--accent);color:#111;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px;flex-shrink:0">'+unread+'</div>';
+  if(unread)h+='<div style="min-width:20px;height:20px;border-radius:10px;background:#89CFF0;color:#111;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px;flex-shrink:0">'+unread+'</div>';
   h+='<div style="color:var(--muted2)">\u203a</div></div>';
   // Ernährungsplan
   if(c.mealPlan){
