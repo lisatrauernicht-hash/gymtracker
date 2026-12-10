@@ -1650,7 +1650,7 @@ function renderPlanEdit(){
       html+='<button onclick="openPlanEditDay(this.getAttribute(\'data-tag\'))" data-tag="'+tag+'" style="flex:1;padding:9px;border-radius:10px;border:none;background:var(--accent);color:#111;font-size:12px;font-weight:600;cursor:pointer">+ Übung</button>';
       html+='<button onclick="openAddMuscle(this.getAttribute(\'data-tag\'))" data-tag="'+tag+'" style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--accent);background:transparent;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer">+ Muskel</button>';
       html+='</div>';
-      if(!window.__coachPlanCtx&&plan.exercises.length)html+='<button onclick="planShareOpen({tag:this.getAttribute(\'data-tag\')})" data-tag="'+cAttr(tag)+'" style="width:100%;padding:9px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;margin-bottom:10px">An Freunde schicken</button>';
+      if(!window.__coachPlanCtx&&plan.exercises.length)html+='<button onclick="planShareOpen({tag:this.getAttribute(\'data-tag\')})" data-tag="'+cAttr(tag)+'" style="width:100%;padding:12px;border-radius:12px;border:1px solid rgba(200,241,53,0.45);background:rgba(200,241,53,0.1);color:var(--accent);font-size:13px;font-weight:800;cursor:pointer;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/></svg>An Freunde schicken</button>';
       plan.exercises.forEach(function(ex,ei){
         var exPauseP=ex.pause||90;
         html+='<div class="pe-ex-wrap" data-tag="'+tag+'" data-idx="'+ei+'" style="position:relative;border-radius:12px;overflow:hidden;margin-bottom:6px">';
@@ -3465,7 +3465,23 @@ function renderDayScreen(){
 }
 
 function delSession(key){delete sessions[key];save();renderCalendar();if(document.getElementById("screen-day").classList.contains("active"))renderDayScreen();}
-function markRest(){var key=selDate+"_rest_"+Date.now();sessions[key]={date:selDate,rest:true,key:key};save();renderDayScreen();renderCalendar();}
+function markRest(){var key=selDate+"_rest_"+Date.now();sessions[key]={date:selDate,rest:true,key:key};save();
+  var rd=selDate;var rp=rd.split("-");curYear=+rp[0];curMonth=+rp[1];
+  showScreen("cal");setNav("cal");renderCalendar();restCalendarDay(rd);}
+function restCalendarDay(ds){
+  var cell=document.querySelector('[data-ds="'+ds+'"]');
+  if(!cell)return;
+  cell.style.position="relative";
+  var badge=document.createElement("div");
+  badge.style.cssText="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:5;pointer-events:none";
+  badge.innerHTML='<div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(150deg,#2E9E8F,#3FCDB9);display:flex;align-items:center;justify-content:center;animation:checkpop 0.5s cubic-bezier(0.34,1.56,0.64,1) both;box-shadow:0 3px 14px rgba(63,205,185,0.45)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="#0f2b27"/></svg></div>';
+  cell.appendChild(badge);
+  setTimeout(function(){
+    badge.style.transition="opacity 0.4s ease";
+    badge.style.opacity="0";
+    setTimeout(function(){badge.remove();},450);
+  },1100);
+}
 
 function startSession(tag){
   isEditMode=false;editKey=null;
