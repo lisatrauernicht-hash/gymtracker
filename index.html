@@ -3064,12 +3064,7 @@ function renderCalendar(){
     if(ds>t&&daySess.length===0&&month===curMonth){
       var cycArr=getCycle();
       if(isPlannedBreak(ds)){
-        var brk2=getBreaks().find(function(b){return ds>=b.from&&ds<=b.to;});
-        var sickB=brk2&&brk2.type==="sick";
-        var bWrap=document.createElement("div");
-        bWrap.style.cssText="position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:10px;height:2.5px;border-radius:2px;background:"+(sickB?"#E07B39":"var(--muted2)")+";opacity:"+(sickB?"0.9":"0.6");
-        el.appendChild(bWrap);
-        el.style.opacity="0.55";
+        // Auszeit wird unten als Band gezeigt
       } else if(cycArr.length>1){
         var projOff=projOffsetForDate(ds);
         var futureTag=projOff===null?null:nextCycleTag(Math.max(0,projOff));
@@ -3084,6 +3079,28 @@ function renderCalendar(){
             fWrap.appendChild(d2);
           });
           el.appendChild(fWrap);
+        }
+      }
+    }
+    // Urlaub / Krankheit: durchgehendes Band (Entwurf A)
+    if(!breakSelectMode&&month===curMonth){
+      var bkA=getBreaks().find(function(b){return ds>=b.from&&ds<=b.to;});
+      if(bkA){
+        var bkSick=bkA.type==="sick";
+        var bkCol=bkSick?"#E07B39":"#5B9BF0";
+        var dowA=(i%7);
+        var bL=ds===bkA.from||dowA===0||day===1;
+        var bR=ds===bkA.to||dowA===6||day===daysInMonth;
+        el.style.isolation="isolate";
+        if(!isToday){el.style.color=bkCol;el.style.fontWeight="800";}
+        var band=document.createElement("div");
+        band.style.cssText="position:absolute;top:6px;bottom:6px;z-index:-1;pointer-events:none;background:"+(bkSick?"#3a2618":"#1b2a3f")+";left:"+(bL?"3px":"-6px")+";right:"+(bR?"3px":"-6px")+";border-radius:"+(bL?"12px":"0")+" "+(bR?"12px":"0")+" "+(bR?"12px":"0")+" "+(bL?"12px":"0");
+        el.appendChild(band);
+        if(ds===bkA.from||day===1){
+          var bLbl=document.createElement("div");
+          bLbl.textContent=bkSick?"KRANK":"URLAUB";
+          bLbl.style.cssText="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:7.5px;font-weight:800;letter-spacing:0.5px;pointer-events:none;color:"+bkCol;
+          el.appendChild(bLbl);
         }
       }
     }
