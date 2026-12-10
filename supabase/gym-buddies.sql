@@ -262,3 +262,6 @@ revoke execute on function public.strive_buddy_nearby(text,double precision,doub
   public.strive_buddy_people(text), public.strive_buddy_befriend(uuid) from public, anon;
 grant execute on function public.strive_buddy_nearby(text,double precision,double precision,double precision),
   public.strive_buddy_people(text), public.strive_buddy_befriend(uuid) to authenticated;
+
+-- Gym Buddies: Alter ist freiwillig (nur Haekchen 18+), Geburtsdatum nur bei Gym Date
+alter table public.buddy_profiles alter column age drop not null;
