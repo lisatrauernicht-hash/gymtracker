@@ -590,6 +590,11 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
   <div id="settings-content"></div>
 </div>
 
+<div class="screen" id="screen-account">
+  <div onclick="openSettingsPage()" style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:14px;cursor:pointer">‹ Mehr</div>
+  <div id="account-content"></div>
+</div>
+
 <div class="screen" id="screen-mycoach">
   <div onclick="showScreen('cal');setNav('cal')" style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:14px;cursor:pointer">‹ Zurück</div>
   <div id="mycoach-content"></div>
@@ -9969,7 +9974,7 @@ function renderSettingsPage(){
   var on=gtShowLive();
   h+=lrow("eye","Zeigen, wenn ich trainiere","",'<div id="gt-live-switch" style="flex-shrink:0;width:44px;height:26px;border-radius:13px;background:'+(on?'var(--accent)':'var(--card2)')+';border:0.5px solid var(--border);position:relative;transition:background 0.2s"><div style="position:absolute;top:2px;left:'+(on?'20':'2')+'px;width:22px;height:22px;border-radius:50%;background:'+(on?'#111':'var(--muted)')+';transition:left 0.2s"></div></div>',"gtToggleLive()");
   h+=sep+lrow("idea","Verbesserungsvorschläge","",chev,"openIdeas()");
-  if(me)h+=sep+lrow("user","Konto",coachEsc(me.name+" · "+(me.role==="coach"?"Coach":"Kunde")),"","");
+  if(me)h+=sep+lrow("user","Konto",coachEsc(me.name+" · "+(me.role==="coach"?"Coach":"Kunde")),chev,"openAccountPage()");
   h+='</div>';
   // Für Trainer (bewusst unauffällig unten)
   if(showCoaching){
@@ -9992,6 +9997,52 @@ function renderSettingsPage(){
   }
   if(me)h+='<div onclick="authLogout()" style="text-align:center;font-size:13px;font-weight:800;color:#ff5050;padding:10px 0;cursor:pointer">Abmelden</div>';
   m.innerHTML=h;
+}
+function openAccountPage(){window.__accEdit=false;renderAccountPage();showScreen("account");try{setNav("settings");}catch(e){}}
+function renderAccountPage(){
+  var el=document.getElementById("account-content");if(!el)return;
+  var me=authCurrent();
+  if(!me){el.innerHTML='<div style="font-size:13px;color:var(--muted)">Nicht angemeldet.</div>';return;}
+  var nm=me.name||"";
+  var ini=String(nm||"?").trim().split(/\s+/).map(function(x){return x.charAt(0);}).join("").toUpperCase().slice(0,2)||"?";
+  var coach=me.role==="coach";
+  var fc=(csRaw("cloudProfile",{})||{}).friend_code||"";
+  function row(t,v,right,act){return '<div'+(act?' onclick="'+act+'"':'')+' style="display:flex;align-items:center;gap:12px;padding:13px 16px;'+(act?'cursor:pointer;':'')+'"><div style="flex:1;min-width:0"><div style="font-size:11px;color:var(--muted)">'+t+'</div><div style="font-size:14.5px;font-weight:700;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+v+'</div></div>'+(right||'')+'</div>';}
+  var sep='<div style="height:0.5px;background:var(--border);margin-left:16px"></div>';
+  var h='';
+  h+='<div style="font-size:26px;font-weight:800;margin:2px 2px 18px">Konto</div>';
+  h+='<div style="display:flex;flex-direction:column;align-items:center;margin-bottom:22px">';
+  h+='<div style="width:72px;height:72px;border-radius:50%;background:var(--card2);border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:var(--accent)">'+coachEsc(ini)+'</div>';
+  h+='<div style="font-size:19px;font-weight:800;margin-top:10px">'+coachEsc(nm)+'</div>';
+  h+='<div style="margin-top:7px;font-size:10px;font-weight:800;letter-spacing:1.5px;padding:4px 11px;border-radius:10px;background:'+(coach?'rgba(200,241,53,0.12);color:var(--accent)':'rgba(137,207,240,0.14);color:#89CFF0')+'">'+(coach?'COACH':'KUNDE')+'</div>';
+  h+='</div>';
+  h+='<div style="background:var(--card);border:0.5px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:12px">';
+  if(window.__accEdit){
+    h+='<div style="padding:13px 16px"><div style="font-size:11px;color:var(--muted);margin-bottom:7px">Name</div><div style="display:flex;gap:8px"><input id="acc-name" type="text" value="'+coachEsc(nm)+'" maxlength="40" style="flex:1;min-width:0;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:14px;outline:none"><button onclick="accountSaveName()" style="padding:0 16px;border-radius:10px;border:none;background:var(--accent);color:#111;font-size:13px;font-weight:800;cursor:pointer">Speichern</button></div><div id="acc-err" style="font-size:11px;color:#ff5050;margin-top:6px"></div></div>';
+  } else {
+    h+=row("Name",coachEsc(nm),'<div style="font-size:12.5px;font-weight:700;color:var(--accent)">Ändern</div>',"window.__accEdit=true;renderAccountPage();setTimeout(function(){var i=document.getElementById(\'acc-name\');if(i)i.focus();},50)");
+  }
+  if(me.email)h+=sep+row("E-Mail",coachEsc(me.email));
+  h+=sep+row("Rolle",coach?"Coach":"Kunde");
+  if(fc)h+=sep+row("Dein Freundes-Code",coachEsc(fc));
+  h+=sep+row("Speicherort",cloudOn()&&me.cloud?"Online gesichert":"Nur auf diesem Gerät");
+  h+='</div>';
+  h+='<div onclick="authLogout()" style="background:var(--card);border:0.5px solid var(--border);border-radius:16px;padding:14px 16px;text-align:center;font-size:14px;font-weight:800;color:#ff5050;cursor:pointer;margin-top:12px">Abmelden</div>';
+  el.innerHTML=h;
+}
+function accountSaveName(){
+  var i=document.getElementById("acc-name");if(!i)return;
+  var v=String(i.value||"").trim().replace(/\s+/g," ");
+  var err=document.getElementById("acc-err");
+  if(!v){if(err)err.textContent="Bitte gib einen Namen ein.";return;}
+  var me=authCurrent();if(!me)return;
+  var accs=authAccounts();
+  accs.forEach(function(a){if(String(a.id)===String(me.id))a.name=v;});
+  authSaveAccounts(accs);
+  try{localStorage.setItem("userName",v);}catch(e){}
+  try{if(cloudOn()&&me.cloud){window.__sb.auth.updateUser({data:{name:v}}).then(function(){},function(){});window.__sb.from("profiles").update({name:v,updated_at:new Date().toISOString()}).eq("id",me.id).then(function(){},function(){});}}catch(e){}
+  window.__accEdit=false;
+  renderAccountPage();
 }
 function settingsConnectToggle(){window.__settingsConfirm=null;window.__settingsConnect=!window.__settingsConnect;renderSettingsPage();if(window.__settingsConnect){setTimeout(function(){var i=document.getElementById("mc-code");if(i)i.focus();},50);}}
 function settingsCreateCoach(){
