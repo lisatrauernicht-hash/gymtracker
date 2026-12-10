@@ -10097,8 +10097,9 @@ function renderSettingsPage(){
   var ini=String(nm||"?").trim().split(/\s+/).map(function(x){return x.charAt(0);}).join("").toUpperCase().slice(0,2)||"?";
   h+='<div style="display:flex;align-items:center;justify-content:space-between;margin:2px 2px 18px">';
   h+='<div style="font-size:26px;font-weight:800">Mehr</div>';
-  if(nm)h+='<div style="display:flex;align-items:center;gap:8px;background:var(--card);border:0.5px solid var(--border);border-radius:22px;padding:4px 12px 4px 4px;max-width:55%"><div style="width:28px;height:28px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--accent);flex-shrink:0">'+coachEsc(ini)+'</div><span style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+coachEsc(first)+'</span></div>';
   h+='</div>';
+  // Profilkarte: einziger Weg zur Kontoverwaltung
+  if(me)h+='<div onclick="openAccountPage()" style="display:flex;align-items:center;gap:14px;background:var(--card);border:0.5px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:12px;cursor:pointer"><div style="width:48px;height:48px;border-radius:50%;background:var(--card2);border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:var(--accent);flex-shrink:0">'+coachEsc(ini)+'</div><div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+coachEsc(nm)+'</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(me.email?coachEsc(me.email)+' \u00b7 ':'')+'Konto verwalten</div></div>'+chev+'</div>';
   // Kacheln
   var live=0;try{live=Object.keys((window.__gt&&window.__gt.live)||{}).length;}catch(e){}
   h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:'+(window.__settingsConnect&&!c?'12':'24')+'px">';
@@ -10118,7 +10119,6 @@ function renderSettingsPage(){
   var on=gtShowLive();
   h+=lrow("eye","Zeigen, wenn ich trainiere","",'<div id="gt-live-switch" style="flex-shrink:0;width:44px;height:26px;border-radius:13px;background:'+(on?'var(--accent)':'var(--card2)')+';border:0.5px solid var(--border);position:relative;transition:background 0.2s"><div style="position:absolute;top:2px;left:'+(on?'20':'2')+'px;width:22px;height:22px;border-radius:50%;background:'+(on?'#111':'var(--muted)')+';transition:left 0.2s"></div></div>',"gtToggleLive()");
   h+=sep+lrow("idea","Verbesserungsvorschläge","",chev,"openIdeas()");
-  if(me)h+=sep+lrow("user","Konto",coachEsc(me.name+" · "+(me.role==="coach"?"Coach":"Kunde")),chev,"openAccountPage()");
   h+='</div>';
   // Für Trainer (bewusst unauffällig unten)
   if(showCoaching){
@@ -10139,7 +10139,6 @@ function renderSettingsPage(){
     h+='<button onclick="settingsCoachGo()" style="flex:1;padding:12px;border-radius:11px;border:none;background:var(--accent);color:#111;font-size:12.5px;font-weight:800;cursor:pointer">'+(create?"Anlegen":"Wechseln")+'</button>';
     h+='</div></div>';
   }
-  if(me)h+='<div onclick="authLogout()" style="text-align:center;font-size:13px;font-weight:800;color:#ff5050;padding:10px 0;cursor:pointer">Abmelden</div>';
   m.innerHTML=h;
 }
 function openAccountPage(){window.__accEdit=false;renderAccountPage();showScreen("account");try{setNav("settings");}catch(e){}}
