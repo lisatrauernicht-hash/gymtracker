@@ -8268,6 +8268,7 @@ function friendSwipeBind(){
   })(cards[i]);}
 }
 function friendDel(id){
+  try{var fca=fcAll();if(fca[String(id)]){delete fca[String(id)];fcSave(fca);}}catch(e){}
   if(csCloudFriends().some(function(f){return String(f.id)===String(id);})){csFriendRemove(id);renderFriends();return;}
   userFriends=userFriends.filter(function(f){return String(f.id)!==String(id);});
   saveFriends();renderFriends();
@@ -8346,8 +8347,12 @@ function renderFriends(){
     h+='<div style="position:absolute;inset:0;border-radius:16px;opacity:0;transition:opacity 0.12s;background:#ff5050;display:flex;align-items:center;justify-content:flex-end;padding-right:14px"><div onclick="event.stopPropagation();friendDel(\''+coachEsc(String(f.id))+'\')" style="width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:800;cursor:pointer">\u2715</div></div>';
     h+='<div class="fswipe" onclick="friendOpen(\''+gtEsc(String(f.id))+'\')" style="background:var(--card);border-radius:16px;border:0.5px solid var(--border);padding:12px 14px;position:relative;display:flex;align-items:center;gap:12px;cursor:pointer">';
     h+=friendAvatar(f,40,frLive);
-    h+='<div style="flex:1;min-width:0;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+coachEsc(f.name)+'</div>';
-    h+='<div style="color:var(--muted2);font-size:20px;line-height:1">\u203a</div>';
+    var fcL=fcCan(f)?fcLast(f.id):null,fcU=fcCan(f)?fcUnread(f.id):0;
+    h+='<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+coachEsc(f.name)+'</div>';
+    if(fcL)h+='<div style="display:flex;align-items:center;gap:4px;font-size:12px;color:'+(fcU?'var(--text)':'var(--muted)')+';margin-top:2px;min-width:0">'+(fcL.from==="me"?chatTicks(chatMsgState(fcL,"friend"),true):'')+'<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+coachEsc(fcL.t)+'</span></div>';
+    h+='</div>';
+    if(fcL)h+='<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0"><div style="font-size:10.5px;color:'+(fcU?'var(--accent)':'var(--muted)')+'">'+friendChatWhen(fcL)+'</div>'+(fcU?'<div style="min-width:20px;height:20px;border-radius:10px;background:var(--accent);color:#111;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px">'+fcU+'</div>':'')+'</div>';
+    else h+='<div style="color:var(--muted2);font-size:20px;line-height:1">\u203a</div>';
     h+='</div></div>';
   });
   el.innerHTML=h;
@@ -8368,6 +8373,11 @@ function friendAgo(d){
   if(n<=0)return "Heute";if(n===1)return "Gestern";if(n<14)return "Vor "+n+" Tagen";
   return "Am "+String(d).split("-").reverse().join(".");
 }
+function friendChatWhen(m){
+  var d=m.d||(m.ts?csDay(new Date(m.ts).toISOString()):"");
+  if(d===today())return chatTime(m);
+  return chatDayLabel(d);
+}
 function friendOpen(id){window.__frDayOpen=null;window.__friendDetail=String(id);window.__friendNew=false;renderFriends();}
 function friendClose(){window.__friendDetail=null;renderFriends();}
 function friendDetailHtml(f){
@@ -8378,6 +8388,14 @@ function friendDetailHtml(f){
   h+='<div style="font-size:22px;font-weight:800;letter-spacing:-0.4px;margin-top:12px">'+coachEsc(f.name)+'</div>';
   h+='<div style="font-size:12px;color:'+(live?'#3ECF5A':'var(--muted)')+';margin-top:3px;font-weight:'+(live?'700':'400')+'">'+(live?'Trainiert gerade':coachEsc(f.last||""))+'</div>';
   h+='</div>';
+  if(fcCan(f)){
+    var fcU2=fcUnread(f.id),fcL2=fcLast(f.id);
+    h+='<div onclick="friendChatOpen(\''+gtEsc(String(f.id))+'\')" style="display:flex;align-items:center;gap:12px;background:var(--card);border:'+(fcU2?'1.5px solid var(--accent)':'0.5px solid var(--border)')+';border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer">';
+    h+='<div style="width:36px;height:36px;border-radius:11px;background:rgba(200,241,53,0.16);color:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v10H8l-4 3z"/><path d="M8 10h8M8 13h5"/></svg></div>';
+    h+='<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">Chat mit '+gtEsc(gtFirst(f.name))+'</div><div style="font-size:11.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(fcL2?(fcL2.from==="me"?"Du: ":"")+coachEsc(fcL2.t):"Schreib "+gtEsc(gtFirst(f.name))+" eine Nachricht")+'</div></div>';
+    if(fcU2)h+='<div style="min-width:20px;height:20px;border-radius:10px;background:var(--accent);color:#111;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px;flex-shrink:0">'+fcU2+'</div>';
+    h+='<div style="font-size:20px;color:var(--muted2);line-height:1">\u203a</div></div>';
+  }
   // Neueste Bestleistung (Motivation)
   if(f.np&&f.np.ex){
     h+='<div style="border-radius:var(--radius);padding:16px;margin-bottom:12px;background:linear-gradient(135deg,rgba(200,241,53,0.16),rgba(200,241,53,0.03));border:0.5px solid rgba(200,241,53,0.35)">';
@@ -8553,7 +8571,7 @@ function csMergeChat(local,rows){
   var bySid={};local.forEach(function(m){if(m.sid)bySid[m.sid]=m;});
   var out=rows.map(function(r){
     var o=bySid[r.id]||{};
-    var m={sid:r.id,from:r.from_role==="coach"?"coach":"client",t:r.body,ts:csTs(r.created_at),d:csDay(r.created_at),_r:!!r.read_at};
+    var m={sid:r.id,from:r.from_role==="coach"?"coach":"client",t:r.body,ts:csTs(r.created_at),d:csDay(r.created_at),_r:!!r.read_at,_d:!!r.delivered_at,dl:!!(r.delivered_at||r.read_at)};
     if(m.from==="coach"){m.cseen=!!r.read_at||!!o.cseen;}else{m.seen=!!r.read_at||!!o.seen;}
     return m;
   });
@@ -8584,6 +8602,14 @@ function csPushChat(sb,linkId,chat,myRole){
     });
   });
   jobs.push(chain);
+  // Zugestellt-Markierungen (Nachrichten der anderen Seite sind jetzt auf diesem Geraet)
+  var dIds=(chat||[]).filter(function(m){
+    if(!m.sid||m._d)return false;
+    return myRole==="coach"?(m.from!=="coach"):(m.from==="coach");
+  }).map(function(m){return m.sid;});
+  if(dIds.length)jobs.push(sb.from("messages").update({delivered_at:new Date().toISOString()}).in("id",dIds).then(function(res){
+    if(res&&!res.error)(chat||[]).forEach(function(m){if(dIds.indexOf(m.sid)>=0)m._d=true;});
+  }));
   // Gelesen-Markierungen
   var ids=(chat||[]).filter(function(m){
     if(!m.sid||m._r)return false;
@@ -8636,7 +8662,7 @@ function csCoachPull(sb,uid){
     var links=res.data;if(!links.length)return false;
     var ids=links.map(function(l){return l.id;});
     return Promise.all([
-      sb.from("messages").select("id,link_id,from_role,body,created_at,read_at").in("link_id",ids).order("created_at",{ascending:true}),
+      sb.from("messages").select("id,link_id,from_role,body,created_at,read_at,delivered_at").in("link_id",ids).order("created_at",{ascending:true}),
       sb.from("inbody_entries").select("id,link_id,entry_date,weight,muscle,fat,created_at").in("link_id",ids).order("created_at",{ascending:true})
     ]).then(function(r){
       if(r[0].error||r[1].error)return false;
@@ -8682,7 +8708,7 @@ function csClientPull(sb,uid){
       return false;
     }
     return Promise.all([
-      sb.from("messages").select("id,link_id,from_role,body,created_at,read_at").eq("link_id",l.id).order("created_at",{ascending:true}),
+      sb.from("messages").select("id,link_id,from_role,body,created_at,read_at,delivered_at").eq("link_id",l.id).order("created_at",{ascending:true}),
       sb.from("inbody_entries").select("id,link_id,entry_date,weight,muscle,fat,created_at").eq("link_id",l.id).order("created_at",{ascending:true})
     ]).then(function(r){
       if(r[0].error||r[1].error)return false;
@@ -9006,6 +9032,103 @@ function csFriendRemove(fid){
   localStorage.setItem("cloudFriends",JSON.stringify(list));
   if(uid)try{window.__sb.rpc("strive_remove_friend",{p_friend:fid}).then(function(){});}catch(e){}
 }
+// --- Freunde-Chat ----------------------------------------------------------
+// Speicher: localStorage.friendChats = {freundId:[{sid,from:"me"|"them",t,ts,d,dl,rd}]}
+function fcAll(){try{var a=JSON.parse(localStorage.getItem("friendChats")||"{}");return (a&&typeof a==="object"&&!Array.isArray(a))?a:{};}catch(e){return {};}}
+function fcSave(a){try{localStorage.setItem("friendChats",JSON.stringify(a||{}));}catch(e){}}
+function fcFriends(){return csCloudFriends().concat(userFriends);}
+function fcFriend(id){return fcFriends().filter(function(f){return String(f.id)===String(id);})[0]||null;}
+function fcCan(f){return !!(f&&(f.cloud||window.__chatDemo));}
+function fcUnread(id){var l=fcAll()[String(id)]||[];return l.filter(function(m){return m.from==="them"&&!m.rd;}).length;}
+function fcUnreadTotal(){var a=fcAll(),n=0;fcFriends().forEach(function(f){if(!fcCan(f))return;(a[String(f.id)]||[]).forEach(function(m){if(m.from==="them"&&!m.rd)n++;});});return n;}
+function fcLast(id){var l=fcAll()[String(id)]||[];return l.length?l[l.length-1]:null;}
+function friendChatOpen(id){chatOpen("friend",String(id));}
+function csDeleteFriendMsg(sid){if(!sid||!csUid())return;try{window.__sb.from("friend_messages").delete().eq("id",sid).then(function(){});}catch(e){}}
+function csFriendMsgsPull(sb,uid){
+  return sb.from("friend_messages").select("id,sender_id,receiver_id,body,created_at,delivered_at,read_at").order("created_at",{ascending:false}).limit(1500).then(function(res){
+    if(!res||res.error)return false;
+    var rows=(res.data||[]).slice().reverse();
+    var before=localStorage.getItem("friendChats")||"{}";
+    var all=fcAll();
+    var byF={};
+    rows.forEach(function(r){var mine=String(r.sender_id)===uid;var fid=String(mine?r.receiver_id:r.sender_id);(byF[fid]=byF[fid]||[]).push(r);});
+    var cloudIds={};csCloudFriends().forEach(function(f){cloudIds[String(f.id)]=1;});
+    var out={};
+    Object.keys(all).concat(Object.keys(byF)).forEach(function(fid){
+      if(out[fid])return;
+      var local=Array.isArray(all[fid])?all[fid]:[];
+      var bySid={};local.forEach(function(m){if(m.sid)bySid[m.sid]=m;});
+      var list=(byF[fid]||[]).map(function(r){
+        var mine=String(r.sender_id)===uid,o=bySid[r.id]||{};
+        return {sid:r.id,from:mine?"me":"them",t:r.body,ts:csTs(r.created_at),d:csDay(r.created_at),dl:!!(r.delivered_at||r.read_at),rd:!!r.read_at||(!mine&&!!o.rd),_d:!!r.delivered_at,_r:!!r.read_at};
+      });
+      local.forEach(function(m){if(!m.sid)list.push(m);});
+      out[fid]=list;
+    });
+    var chain=Promise.resolve();
+    Object.keys(out).forEach(function(fid){
+      if(!cloudIds[fid])return;
+      out[fid].filter(function(m){return !m.sid&&m.from==="me";}).forEach(function(m){
+        chain=chain.then(function(){
+          return sb.from("friend_messages").insert({receiver_id:fid,body:String(m.t||"").slice(0,4000)}).select("id,created_at").single().then(function(r2){
+            if(r2&&r2.data){m.sid=r2.data.id;}
+          });
+        });
+      });
+    });
+    var dIds=[],rIds=[];
+    Object.keys(out).forEach(function(fid){out[fid].forEach(function(m){
+      if(!m.sid||m.from!=="them")return;
+      if(!m._d)dIds.push(m.sid);
+      if(m.rd&&!m._r)rIds.push(m.sid);
+    });});
+    var nowIso=new Date().toISOString();
+    if(dIds.length)chain=chain.then(function(){return sb.from("friend_messages").update({delivered_at:nowIso}).in("id",dIds).then(function(r3){
+      if(r3&&!r3.error)Object.keys(out).forEach(function(fid){out[fid].forEach(function(m){if(dIds.indexOf(m.sid)>=0)m._d=true;});});
+    });});
+    if(rIds.length)chain=chain.then(function(){return sb.from("friend_messages").update({read_at:nowIso}).in("id",rIds).then(function(r4){
+      if(r4&&!r4.error)Object.keys(out).forEach(function(fid){out[fid].forEach(function(m){if(rIds.indexOf(m.sid)>=0)m._r=true;});});
+    });});
+    return chain.then(function(){
+      // Waehrend des Abgleichs lokal neu geschriebene Nachrichten nicht verlieren
+      var now=fcAll();
+      Object.keys(now).forEach(function(fid){
+        var have={};(out[fid]||[]).forEach(function(m){have[m.ts+"|"+m.t]=1;});
+        (now[fid]||[]).forEach(function(m){
+          if(!m.sid&&!have[m.ts+"|"+m.t]){(out[fid]=out[fid]||[]).push(m);}
+          else if(m.from==="them"&&m.rd&&m.sid){(out[fid]||[]).forEach(function(x){if(x.sid===m.sid)x.rd=true;});}
+        });
+      });
+      var js=JSON.stringify(out);localStorage.setItem("friendChats",js);
+      return js!==before;
+    });
+  },function(){return false;});
+}
+// Demo: Haken laufen sichtbar durch, Freunde antworten
+function chatDemoSim(role,id,ts){
+  if(!window.__chatDemo)return;
+  function step(fn){
+    var rec=chatRecFor(role,id);if(!rec)return;
+    var m=rec.c.chat.filter(function(x){return x.ts===ts;})[0];if(!m)return;
+    fn(m,rec);rec.save();
+    try{if(chatIsOpen())chatRender(false);}catch(e){}
+    try{renderStartSettings();}catch(e){}
+    try{var fr=document.getElementById("screen-friends");if(fr&&fr.classList.contains("active")&&!chatIsOpen())renderFriends();}catch(e){}
+  }
+  setTimeout(function(){step(function(m){m.dl=true;});},1800);
+  setTimeout(function(){step(function(m){if(role==="friend")m.rd=true;else if(role==="coach")m.cseen=true;else m.seen=true;});},5000);
+  if(role==="friend"){
+    var R=["Klingt gut!","Bin dabei.","Haha, sehr gut.","Alles klar, bis sp\u00e4ter!","Danke dir!"];
+    setTimeout(function(){
+      var rec=chatRecFor(role,id);if(!rec)return;
+      rec.c.chat.push({from:"them",t:R[Math.floor(Math.random()*R.length)],ts:Date.now(),d:today()});
+      rec.save();
+      try{if(chatIsOpen())chatRender(false);}catch(e){}
+      try{renderStartSettings();}catch(e){}
+      try{var fr=document.getElementById("screen-friends");if(fr&&fr.classList.contains("active")&&!chatIsOpen())renderFriends();}catch(e){}
+    },7500);
+  }
+}
 // --- Gesamt-Abgleich -----------------------------------------------------
 function csRefreshViews(){
   try{mcApplyCoachPlan(true);}catch(e){}
@@ -9030,6 +9153,7 @@ function csSync(){
   p=p.then(function(){return csClientPull(sb,uid);}).then(mark)
    .then(function(){return csProfileSync(sb,uid);}).then(mark)
    .then(function(){return csFriendsPull(sb,uid);}).then(mark)
+   .then(function(){return csFriendMsgsPull(sb,uid);}).then(mark)
    .then(function(){return csFriendReqsPull(sb);}).then(mark)
    .then(function(){return csPlanSharesPull(sb,uid);}).then(mark)
    .then(function(){return csProPull(sb);}).then(mark);
@@ -9699,16 +9823,26 @@ function chatClose(){
   try{var ci=document.getElementById("chat-full-input");if(ci)ci.blur();}catch(e){}
   var el=document.getElementById("chat-full");if(el)el.style.display="none";
   var r=window.__chat;window.__chat=null;
-  try{if(r&&r.role==="coach")renderCoach();else{renderMyCoach();renderStartSettings();}}catch(e){}
+  try{if(r&&r.role==="coach")renderCoach();else if(r&&r.role==="friend"){renderFriends();renderStartSettings();}else{renderMyCoach();renderStartSettings();}}catch(e){}
 }
 function chatHeadTap(){
-  var r=window.__chat;if(!r||r.role!=="coach")return;
+  var r=window.__chat;if(!r)return;
+  if(r.role==="friend"){var fid=r.id;chatClose();try{friendOpen(fid);showScreen("friends");setNav("settings");}catch(e){}return;}
+  if(r.role!=="coach")return;
   var id=r.id;chatClose();
   try{window.__coachKommChat=null;coachOpenClient(id);}catch(e){}
 }
 function chatRec(){
   var r=window.__chat;if(!r)return null;
-  if(r.role==="coach"){var c=coachGet(r.id);return c?{c:c,save:function(){saveCoachClients();}}:null;}
+  return chatRecFor(r.role,r.id);
+}
+function chatRecFor(role,id){
+  if(role==="friend"){
+    if(!fcFriend(id))return null;
+    var all=fcAll();var k=String(id);if(!Array.isArray(all[k]))all[k]=[];
+    return {c:{chat:all[k]},save:function(){fcSave(all);csSoon(400);}};
+  }
+  if(role==="coach"){var c=coachGet(id);return c?{c:c,save:function(){saveCoachClients();}}:null;}
   var st=mcStore();return st?{c:st.c,save:function(){mcCommit(st);}}:null;
 }
 function chatTime(m){
@@ -9724,11 +9858,19 @@ function chatDayLabel(ds){
   if(ds===ys)return "Gestern";
   return ds.split("-").reverse().join(".");
 }
-function chatTicks(read){
-  var col=read?"#1565C0":"rgba(17,17,17,0.45)";
+// Haken wie im Messenger: 0 = gesendet (ein grauer), 1 = zugestellt (zwei graue), 2 = gelesen (zwei blaue)
+function chatTicks(st,onDark){
+  st=st===true?2:(st||0);
+  var col=st===2?(onDark?"#4FA3F7":"#1565C0"):(onDark?"rgba(255,255,255,0.45)":"rgba(17,17,17,0.45)");
   var one='<path d="M2.5 8.5l3 3 6.5-7"/>';
   var two='<path d="M1.5 8.5l3 3 6.5-7"/><path d="M7.5 11.2l0.3 0.3 6.5-7"/>';
-  return '<svg width="16" height="12" viewBox="0 0 16 14" fill="none" stroke="'+col+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">'+(read?two:one)+'</svg>';
+  var lbl=st===2?"Gelesen":st===1?"Zugestellt":"Gesendet";
+  return '<svg width="16" height="12" viewBox="0 0 16 14" fill="none" stroke="'+col+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0" aria-label="'+lbl+'"><title>'+lbl+'</title>'+(st>=1?two:one)+'</svg>';
+}
+function chatMsgState(m,role){
+  var read=role==="coach"?!!m.cseen:role==="friend"?!!m.rd:!!m.seen;
+  if(read)return 2;
+  return m.dl?1:0;
 }
 function chatRender(scrollEnd){
   var r=window.__chat;if(!r)return;
@@ -9739,6 +9881,7 @@ function chatRender(scrollEnd){
   // Kopfzeile
   var name="",sub="";
   if(r.role==="coach"){name=c.name||"Kunde";sub=c.linkId&&c.accountId?"verbunden \u00b7 Kundenprofil \u00f6ffnen":"Kundenprofil \u00f6ffnen";}
+  else if(r.role==="friend"){var fr=fcFriend(r.id)||{};name=fr.name||"Freund";sub=friendLive(fr)?"Trainiert gerade":"Freund \u00b7 Profil \u00f6ffnen";}
   else{var cp=csRaw("coachProfile",{})||{};name=(c._remote?c.coachName:cp.name)||"Dein Coach";sub="Dein Coach";}
   var ini=String(name).split(" ").map(function(x){return x.charAt(0);}).join("").toUpperCase().slice(0,2);
   document.getElementById("chat-full-name").textContent=name;
@@ -9746,10 +9889,11 @@ function chatRender(scrollEnd){
   document.getElementById("chat-full-ini").textContent=ini;
   var inp=document.getElementById("chat-full-input");if(inp)inp.placeholder="Nachricht an "+String(name).split(" ")[0];
   // als gelesen markieren
-  var mineFrom=r.role==="coach"?"coach":"client";
+  var mineFrom=r.role==="coach"?"coach":r.role==="friend"?"me":"client";
   var changed=false;
   c.chat.forEach(function(m){
     if(m.from===mineFrom)return;
+    if(r.role==="friend"&&!m.rd){m.rd=true;m.dl=true;changed=true;}
     if(r.role==="coach"&&!m.seen){m.seen=true;changed=true;}
     if(r.role==="client"&&!m.cseen){m.cseen=true;changed=true;}
   });
@@ -9763,12 +9907,12 @@ function chatRender(scrollEnd){
     var d=m.d||(m.ts?csDay(new Date(m.ts).toISOString()):"");
     if(d&&d!==lastD){lastD=d;h+='<div style="display:flex;justify-content:center;margin:12px 0 10px"><div style="font-size:11px;font-weight:700;color:var(--muted);background:var(--card);border-radius:8px;padding:4px 10px">'+chatDayLabel(d)+'</div></div>';}
     var mine=m.from===mineFrom;
-    var read=mine&&(r.role==="coach"?!!m.cseen:!!m.seen);
+    var mst=mine?chatMsgState(m,r.role):0;
     var tm=chatTime(m);
     h+='<div style="display:flex;justify-content:'+(mine?'flex-end':'flex-start')+';margin-bottom:4px">';
     h+='<div onclick="chatSelect('+i+')" style="max-width:80%;padding:7px 10px 5px;border-radius:16px;'+(mine?'border-bottom-right-radius:5px;background:var(--accent);color:#111':'border-bottom-left-radius:5px;background:var(--card2);color:var(--text)')+';font-size:15px;line-height:1.38;word-wrap:break-word;white-space:pre-wrap;cursor:pointer">';
     h+=coachEsc(m.t);
-    h+='<span style="display:inline-flex;align-items:center;gap:3px;float:right;margin:6px 0 0 10px;font-size:10.5px;'+(mine?'color:rgba(17,17,17,0.55)':'color:var(--muted)')+'">'+tm+(mine?chatTicks(read):'')+'</span>';
+    h+='<span style="display:inline-flex;align-items:center;gap:3px;float:right;margin:6px 0 0 10px;font-size:10.5px;'+(mine?'color:rgba(17,17,17,0.55)':'color:var(--muted)')+'">'+tm+(mine?chatTicks(mst):'')+'</span>';
     h+='</div></div>';
     if(mine&&r.sel===i){
       h+='<div style="display:flex;justify-content:flex-end;margin:0 0 8px"><div onclick="chatDelete('+i+')" style="font-size:12px;font-weight:800;color:#ff5050;background:var(--card);border:0.5px solid var(--border);border-radius:10px;padding:6px 12px;cursor:pointer">Nachricht l\u00f6schen</div></div>';
@@ -9781,15 +9925,18 @@ function chatSelect(i){var r=window.__chat;if(!r)return;r.sel=r.sel===i?null:i;c
 function chatDelete(i){
   var rec=chatRec();if(!rec)return;var r=window.__chat;
   var m=rec.c.chat[i];if(!m)return;
-  if(m.sid)try{csDeleteMessage(m.sid);}catch(e){}
+  if(m.sid)try{if(r.role==="friend")csDeleteFriendMsg(m.sid);else csDeleteMessage(m.sid);}catch(e){}
   rec.c.chat.splice(i,1);r.sel=null;rec.save();chatRender(false);
 }
 function chatSend(){
   var inp=document.getElementById("chat-full-input");
   var t=(inp&&inp.value||"").trim();if(!t)return;
   var rec=chatRec();if(!rec)return;var r=window.__chat;
-  rec.c.chat.push({from:r.role==="coach"?"coach":"client",t:t,ts:Date.now(),d:today(),seen:r.role==="coach"?undefined:false});
+  var nts=Date.now();
+  if(r.role==="friend")rec.c.chat.push({from:"me",t:t,ts:nts,d:today()});
+  else rec.c.chat.push({from:r.role==="coach"?"coach":"client",t:t,ts:nts,d:today(),seen:r.role==="coach"?undefined:false});
   rec.save();
+  try{chatDemoSim(r.role,r.id,nts);}catch(e){}
   inp.value="";chatAutoGrow(inp);
   chatRender(true);
   try{inp.focus();}catch(e){}
@@ -9954,8 +10101,9 @@ function renderSettingsPage(){
   var live=0;try{live=Object.keys((window.__gt&&window.__gt.live)||{}).length;}catch(e){}
   h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:'+(window.__settingsConnect&&!c?'12':'24')+'px">';
   h+=tile("plan","Trainingspläne","Bearbeiten & erstellen","showScreen(\'plan-edit\');renderPlanEdit();setPlanHeaderMode(\'plan\');setNav(\'settings\')");
-  var frq=frReqCount();
-  h+=tile("friends","Freunde",frq?(frq===1?"1 neue Anfrage":frq+" neue Anfragen"):live?live+" gerade aktiv":"Aktivit\u00e4t deiner Freunde","window.__friendDetail=null;renderFriends();showScreen(\'friends\');setNav(\'settings\')",false,false,frq||"");
+  var frq=frReqCount();var frm=0;try{frm=fcUnreadTotal();}catch(e){}
+  var frSubT=frm?(frm===1?"1 neue Nachricht":frm+" neue Nachrichten"):frq?(frq===1?"1 neue Anfrage":frq+" neue Anfragen"):live?live+" gerade aktiv":"Aktivit\u00e4t deiner Freunde";
+  h+=tile("friends","Freunde",frSubT,"window.__friendDetail=null;renderFriends();showScreen(\'friends\');setNav(\'settings\')",false,false,(frq+frm)||"");
   if(c)h+=tile("chat","Mein Coach",u?(u===1?"1 neue Nachricht":u+" neue Nachrichten"):"Chat, Pläne & InBody","renderMyCoach();showScreen(\'mycoach\')",false,true,u||"","#89CFF0");
   else h+=tile("link","Mein Coach","Mit Code verbinden","settingsConnectToggle()",!!window.__settingsConnect,true);
   h+='</div>';
@@ -10007,7 +10155,7 @@ function renderStartSettings(){
   var badge=document.getElementById("nav-settings-badge");
   var c=myCoachClient();
   var u=c?(c.chat||[]).filter(function(x){return x.from==="coach"&&!x.cseen;}).length:0;
-  var fq=0;try{fq=frReqCount();}catch(e){}
+  var fq=0;try{fq=frReqCount()+fcUnreadTotal();}catch(e){}
   if(badge){badge.style.display=u?"flex":"none";badge.textContent=u;}
   var fb=document.getElementById("nav-settings-badge-fr");
   if(fb){fb.style.display=fq?"flex":"none";fb.textContent=fq;fb.style.marginTop=u?"-4px":"0";fb.style.marginLeft=u?"8px":"0";}
