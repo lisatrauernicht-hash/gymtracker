@@ -8149,6 +8149,7 @@ function friendAddCode(){
   var err=document.getElementById("fr-err");
   var v=(inp&&inp.value||"").trim().toUpperCase();
   if(!v){if(err)err.textContent="Bitte den Freundescode eingeben.";return;}
+  if(!csUid()){if(err){err.style.color="#ff5050";err.textContent=window.__STRIVE_NO_CLOUD?"In der Demo werden keine echten Anfragen gesendet.":"Freunde verbinden klappt mit einem Online-Konto. Bitte mit Internet anmelden.";}return;}
   if(err){err.style.color="var(--muted)";err.textContent="Sende Anfrage \u2026";}
   csFriendAddCode(v,function(r,nm){
     if(r==="requested"||r==="already"||r==="friends"){
@@ -8174,9 +8175,12 @@ function renderFriends(){
   if(frDet){el.innerHTML=friendDetailHtml(frDet);try{window.scrollTo(0,0);}catch(e){}return;}
   if(window.__frReqView){el.innerHTML=friendReqsHtml(frRq);return;}
   var myFc=(csRaw("cloudProfile",{})||{}).friend_code||"";
-  if(window.__friendNew&&frOnline){
+  if(window.__friendNew){
     h+='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px">';
-    h+=qrScanBtn("qrScanFriend()")+'<div style="text-align:center;font-size:10.5px;color:var(--muted);margin:0 0 10px">oder Code eintippen</div>';
+    h+='<div style="display:flex;gap:8px;margin-bottom:10px">';
+    h+='<button onclick="qrScanFriend()" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 8px;border-radius:12px;border:1px solid var(--accent);background:none;color:var(--accent);font-size:12.5px;font-weight:800;cursor:pointer">'+QR_SCAN_ICON+'QR-Code scannen</button>';
+    h+='<button onclick="qrShowMine()" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 8px;border-radius:12px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12.5px;font-weight:800;cursor:pointer">'+QR_ICON+'Mein QR-Code</button>';
+    h+='</div><div style="text-align:center;font-size:10.5px;color:var(--muted);margin:0 0 10px">oder Code eintippen</div>';
     h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:5px">Freundescode *</div>';
     h+='<input type="text" id="fr-code" placeholder="z. B. FR-7KQ2M" style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:13px;outline:none;text-transform:uppercase">';
     h+='<div style="font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.5">Den Code findet dein Freund in seiner App unter Freunde. Dein Freund bekommt eine Anfrage. Sobald er sie annimmt, seht ihr gegenseitig eure Einheiten, Regelmäßigkeit und Bestwerte.</div>';
@@ -8185,16 +8189,6 @@ function renderFriends(){
     h+='<button onclick="window.__friendNew=false;renderFriends()" style="width:100%;margin-top:8px;padding:11px;border-radius:12px;border:none;background:none;color:var(--muted);font-size:12px;cursor:pointer">Abbrechen</button>';
     h+='</div>';
     el.innerHTML=h;return;
-  }
-  if(window.__friendNew){
-    h+='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px">';
-    h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:5px">Name *</div>';
-    h+='<input type="text" id="fr-name" placeholder="z.\u2009B. Chris" style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:13px;outline:none">';
-    h+='<div id="fr-err" style="font-size:11px;color:#ff5050;min-height:13px;margin-top:8px"></div>';
-    h+='<button onclick="friendAdd()" style="width:100%;padding:13px;border-radius:12px;border:none;background:var(--accent);color:#111;font-size:13.5px;font-weight:800;cursor:pointer">Hinzuf\u00fcgen</button>';
-    h+='<button onclick="window.__friendNew=false;renderFriends()" style="width:100%;margin-top:8px;padding:11px;border-radius:12px;border:none;background:none;color:var(--muted);font-size:12px;cursor:pointer">Abbrechen</button>';
-    h+='</div>';
-    el.innerHTML=h;try{friendSwipeBind();}catch(e){}return;
   }
   if(frOnline&&myFc){
     h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:var(--card);border:0.5px solid var(--border);border-radius:12px;margin-bottom:12px"><div><div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase">Dein Freundescode</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">Weitergeben oder als QR-Code zeigen</div></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0"><div style="font-size:16px;font-weight:800;letter-spacing:1px;white-space:nowrap;color:var(--accent);user-select:all;-webkit-user-select:all">'+coachEsc(myFc)+'</div><div onclick="qrShow(\'friend\',\''+cAttr(myFc)+'\')" style="width:34px;height:34px;border-radius:10px;background:var(--card2);color:var(--accent);display:flex;align-items:center;justify-content:center;cursor:pointer">'+QR_ICON+'</div></div></div>';
@@ -10034,6 +10028,12 @@ function qrSvg(text){
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+s+' '+s+'" shape-rendering="crispEdges" style="display:block;width:100%;height:auto"><rect width="'+s+'" height="'+s+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';
 }
 function qrShowClient(id){var c=coachGet(id);if(c&&c.code)qrShow("coach",c.code,c.name);}
+function qrShowMine(){
+  var fc=(csRaw("cloudProfile",{})||{}).friend_code||"";
+  if(!fc&&window.__STRIVE_NO_CLOUD)fc="FR-DEMO7";
+  if(fc){qrShow("friend",fc);return;}
+  var e=document.getElementById("fr-err");if(e){e.style.color="#ff5050";e.textContent="Deinen Freundescode gibt es mit einem Online-Konto. Bitte mit Internet anmelden.";}
+}
 function qrClose(){var o=document.getElementById("qr-overlay");if(o)o.remove();}
 function qrShow(kind,code,name){
   qrClose();
