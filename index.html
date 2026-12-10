@@ -6169,7 +6169,8 @@ var COACH_AREAS=[
 ];
 function coachAvatarHTML(c,size){
   size=size||38;
-  if(c.avatar)return '<img src="'+c.avatar+'" style="width:'+size+'px;height:'+size+'px;border-radius:50%;object-fit:cover;flex-shrink:0">';
+  var av=c.avatar||avatarOf(c.accountId);
+  if(av)return '<img src="'+av+'" style="width:'+size+'px;height:'+size+'px;border-radius:50%;object-fit:cover;flex-shrink:0">';
   var g=(c.info&&c.info.gender)||"";
   var bg=g==="w"?"rgba(184,92,138,0.35)":(g==="m"?"rgba(58,101,152,0.4)":"var(--card2)");
   var ini=(c.name||"?").split(" ").map(function(x){return x.charAt(0);}).join("").toUpperCase().slice(0,2);
@@ -8396,6 +8397,8 @@ function friendLive(f){
   try{var g=window.__gt;if(!(f.cloud||window.__gtDemoSb)||!g||!g.live)return null;var l=g.live[f.id];return (l&&l.sid!==g.sid)?l:null;}catch(e){return null;}
 }
 function friendAvatar(f,size,live){
+  var av=f.avatar||avatarOf(f.id);
+  if(av){var d0=Math.round(size*0.28);return '<div style="position:relative;flex-shrink:0;width:'+size+'px;height:'+size+'px">'+avatarImg(av,size)+(live?'<span class="gt-live-dot" title="Trainiert gerade" style="position:absolute;right:0;bottom:0;width:'+d0+'px;height:'+d0+'px;border-radius:50%;background:#3ECF5A;border:2px solid var(--card)"></span>':'')+'</div>';}
   var ini=(f.name||"?").split(" ").map(function(x){return x.charAt(0);}).join("").toUpperCase().slice(0,2);
   var d=Math.round(size*0.28);
   return '<div style="position:relative;flex-shrink:0;width:'+size+'px;height:'+size+'px;border-radius:50%;background:rgba(200,241,53,0.18);display:flex;align-items:center;justify-content:center;font-size:'+Math.round(size*0.35)+'px;font-weight:800;color:var(--accent)">'+ini+(live?'<span class="gt-live-dot" title="Trainiert gerade" style="position:absolute;right:0;bottom:0;width:'+d+'px;height:'+d+'px;border-radius:50%;background:#3ECF5A;border:2px solid var(--card)"></span>':'')+'</div>';
@@ -8850,6 +8853,49 @@ function csProfileSync(sb,uid){
     return JSON.stringify(csRaw("cloudProfile",{}))!==before;
   });
 }
+// --- Profilfotos ---------------------------------------------------------
+function myPhotoKey(){var me=authCurrent();return me?"myPhoto_"+me.id:"myPhoto_local";}
+function myPhoto(){try{return window.__rawStorage.getItem(myPhotoKey())||"";}catch(e){return "";}}
+function myPhotoSet(v){try{if(v)window.__rawStorage.setItem(myPhotoKey(),v);else window.__rawStorage.removeItem(myPhotoKey());window.__rawStorage.setItem(myPhotoKey()+"_dirty","1");}catch(e){}}
+function avatarOf(id){if(!id)return "";var m=csRaw("cloudAvatars",{})||{};return m[id]||"";}
+function avatarImg(src,size,extra){return '<img src="'+src+'" alt="" style="width:'+size+'px;height:'+size+'px;border-radius:50%;object-fit:cover;flex-shrink:0;display:block;'+(extra||'')+'">';}
+// Foto laden, mittig quadratisch zuschneiden, verkleinern
+function photoPrepare(file,cb){
+  if(!file)return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var sz=Math.min(img.width,img.height),sx=(img.width-sz)/2,sy=(img.height-sz)/2,out=320;
+      var cv=document.createElement("canvas");cv.width=out;cv.height=out;
+      var ctx=cv.getContext("2d");ctx.drawImage(img,sx,sy,sz,sz,0,0,out,out);
+      var q=0.82,d=cv.toDataURL("image/jpeg",q);
+      while(d.length>90000&&q>0.4){q-=0.1;d=cv.toDataURL("image/jpeg",q);}
+      cb(d);
+    };
+    img.onerror=function(){cb("");};
+    img.src=rd.result;
+  };
+  rd.readAsDataURL(file);
+}
+// Eigenes Foto hoch-/runterladen, Fotos von Freunden und Coach/Kunden holen
+function csAvatarSync(sb,uid){
+  try{
+    var key="myPhoto_"+uid,raw=window.__rawStorage;
+    var mine=raw.getItem(key)||"",dirty=raw.getItem(key+"_dirty")==="1";
+    var map={};var before=JSON.stringify(csRaw("cloudAvatars",{})||{});
+    var p1=dirty
+      ?sb.from("profiles").update({avatar:mine||null,updated_at:new Date().toISOString()}).eq("id",uid).then(function(r){if(r&&!r.error)raw.removeItem(key+"_dirty");return false;},function(){return false;})
+      :sb.from("profiles").select("avatar").eq("id",uid).maybeSingle().then(function(r){if(r&&!r.error&&r.data&&r.data.avatar&&r.data.avatar!==mine){raw.setItem(key,r.data.avatar);return true;}return false;},function(){return false;});
+    var fr=[];try{fr=JSON.parse(localStorage.getItem("cloudFriends")||"[]").map(function(f){return f.id;});}catch(e){}
+    var p2=fr.length?sb.from("profiles").select("id,avatar").in("id",fr).then(function(r){if(r&&!r.error)(r.data||[]).forEach(function(x){if(x.avatar)map[x.id]=x.avatar;});},function(){}):Promise.resolve();
+    var p3=sb.rpc("strive_link_avatars").then(function(r){if(r&&!r.error)(r.data||[]).forEach(function(x){if(x.avatar){map[x.user_id]=x.avatar;if(x.is_coach)map.__coach=x.avatar;}});},function(){});
+    return Promise.all([p1,p2,p3]).then(function(r){
+      csRawSet("cloudAvatars",map);
+      return r[0]||JSON.stringify(map)!==before;
+    },function(){return false;});
+  }catch(e){return Promise.resolve(false);}
+}
 function csFriendsPull(sb,uid){
   return sb.from("friendships").select("friend_id").eq("user_id",uid).then(function(res){
     if(!res||res.error)return false;
@@ -9189,6 +9235,7 @@ function csSync(){
    .then(function(){return csFriendMsgsPull(sb,uid);}).then(mark)
    .then(function(){return csFriendReqsPull(sb);}).then(mark)
    .then(function(){return csPlanSharesPull(sb,uid);}).then(mark)
+   .then(function(){return csAvatarSync(sb,uid);}).then(mark)
    .then(function(){return csProPull(sb);}).then(mark);
   p.then(function(){window.__cs.busy=false;if(changed||window.__cs.pendingRender)csRefreshViews();},
          function(){window.__cs.busy=false;});
@@ -10130,7 +10177,7 @@ function renderSettingsPage(){
   h+='<div style="font-size:26px;font-weight:800">Mehr</div>';
   h+='</div>';
   // Profilkarte: einziger Weg zur Kontoverwaltung
-  if(me)h+='<div onclick="openAccountPage()" style="display:flex;align-items:center;gap:14px;background:var(--card);border:0.5px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:12px;cursor:pointer"><div style="width:48px;height:48px;border-radius:50%;background:var(--card2);border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:var(--accent);flex-shrink:0">'+coachEsc(ini)+'</div><div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+coachEsc(nm)+'</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(me.email?coachEsc(me.email)+' \u00b7 ':'')+'Konto verwalten</div></div>'+chev+'</div>';
+  if(me)h+='<div onclick="openAccountPage()" style="display:flex;align-items:center;gap:14px;background:var(--card);border:0.5px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:12px;cursor:pointer">'+(myPhoto()?avatarImg(myPhoto(),48,'border:1.5px solid var(--accent);box-sizing:border-box'):'<div style="width:48px;height:48px;border-radius:50%;background:var(--card2);border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:var(--accent);flex-shrink:0">'+coachEsc(ini)+'</div>')+'<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+coachEsc(nm)+'</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(me.email?coachEsc(me.email)+' \u00b7 ':'')+'Konto verwalten</div></div>'+chev+'</div>';
   // Kacheln
   var live=0;try{live=Object.keys((window.__gt&&window.__gt.live)||{}).length;}catch(e){}
   h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:'+(window.__settingsConnect&&!c?'12':'24')+'px">';
@@ -10187,7 +10234,15 @@ function renderAccountPage(){
   var h='';
   h+='<div style="font-size:26px;font-weight:800;margin:2px 2px 18px">Konto</div>';
   h+='<div style="display:flex;flex-direction:column;align-items:center;margin-bottom:22px">';
-  h+='<div style="width:72px;height:72px;border-radius:50%;background:var(--card2);border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:var(--accent)">'+coachEsc(ini)+'</div>';
+  var ph=myPhoto();
+  h+='<input type="file" id="acc-photo-in" accept="image/*" style="display:none" onchange="accountPhotoPick(this)">';
+  h+='<div onclick="document.getElementById(\'acc-photo-in\').click()" style="position:relative;width:88px;height:88px;cursor:pointer">';
+  if(ph)h+=avatarImg(ph,88,'border:1.5px solid var(--accent);box-sizing:border-box');
+  else h+='<div style="width:88px;height:88px;box-sizing:border-box;border-radius:50%;background:var(--card2);border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--accent)">'+coachEsc(ini)+'</div>';
+  h+='<div style="position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#111;border:2.5px solid var(--bg);display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>';
+  h+='</div>';
+  h+='<div style="display:flex;gap:16px;margin-top:10px;font-size:12.5px;font-weight:700"><span onclick="document.getElementById(\'acc-photo-in\').click()" style="color:var(--accent);cursor:pointer">'+(ph?'Foto \u00e4ndern':'Foto hinzuf\u00fcgen')+'</span>'+(ph?'<span onclick="accountPhotoRemove()" style="color:var(--muted);cursor:pointer">Entfernen</span>':'')+'</div>';
+  h+='<div id="acc-photo-msg" style="font-size:11px;color:#ff5050;margin-top:4px"></div>';
   h+='<div style="font-size:19px;font-weight:800;margin-top:10px">'+coachEsc(nm)+'</div>';
   h+='<div style="margin-top:7px;font-size:10px;font-weight:800;letter-spacing:1.5px;padding:4px 11px;border-radius:10px;background:'+(coach?'rgba(200,241,53,0.12);color:var(--accent)':'rgba(137,207,240,0.14);color:#89CFF0')+'">'+(coach?'COACH':'KUNDE')+'</div>';
   h+='</div>';
@@ -10204,6 +10259,18 @@ function renderAccountPage(){
   h+='</div>';
   h+='<div onclick="authLogout()" style="background:var(--card);border:0.5px solid var(--border);border-radius:16px;padding:14px 16px;text-align:center;font-size:14px;font-weight:800;color:#ff5050;cursor:pointer;margin-top:12px">Abmelden</div>';
   el.innerHTML=h;
+}
+function accountPhotoPick(inp){
+  var f=inp&&inp.files&&inp.files[0];if(!f)return;
+  photoPrepare(f,function(d){
+    if(!d){var m=document.getElementById("acc-photo-msg");if(m)m.textContent="Das Foto konnte nicht geladen werden.";return;}
+    myPhotoSet(d);renderAccountPage();accountPhotoUpload();
+  });
+}
+function accountPhotoRemove(){myPhotoSet("");renderAccountPage();accountPhotoUpload();}
+function accountPhotoUpload(){
+  var me=authCurrent();
+  try{if(cloudOn()&&me&&me.cloud)csAvatarSync(window.__sb,String(me.id));}catch(e){}
 }
 function accountSaveName(){
   var i=document.getElementById("acc-name");if(!i)return;
@@ -10253,6 +10320,8 @@ function renderMyCoach(){
   h+='<div style="background:linear-gradient(150deg,rgba(200,241,53,0.14),var(--card) 70%),var(--card);border:1px solid rgba(200,241,53,0.3);border-radius:16px;padding:14px;margin-bottom:12px">';
   var cName=c._remote?c.coachName:cp.name;
   var cInfo=c._remote?(c.coachInfo||{}):{company:cp.company||"",tagline:cp.tagline||""};
+  var cAv=c._remote?((csRaw("cloudAvatars",{})||{}).__coach||""):(cp.avatar||"");
+  if(cAv)h+='<div style="float:right;margin-left:10px">'+avatarImg(cAv,46,'border:1.5px solid var(--accent)')+'</div>';
   h+='<div style="font-size:15px;font-weight:800">'+(cName?coachEsc(cName):"Dein Coach")+'</div>';
   var cSub=[cInfo.tagline,cInfo.company].filter(function(x){return x;}).join(" \u00b7 ");
   if(cSub)h+='<div style="font-size:11.5px;color:var(--text);margin-top:3px">'+coachEsc(cSub)+'</div>';
