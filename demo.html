@@ -9823,30 +9823,15 @@ function renderSettingsPage(){
   h+='</div>';
   // Kacheln
   var live=0;try{live=Object.keys((window.__gt&&window.__gt.live)||{}).length;}catch(e){}
-  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:'+(window.__settingsConfirm||(window.__settingsConnect&&!c)?'12':'24')+'px">';
+  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:'+(window.__settingsConnect&&!c?'12':'24')+'px">';
   h+=tile("plan","Trainingspläne","Bearbeiten & erstellen","showScreen(\'plan-edit\');renderPlanEdit();setPlanHeaderMode(\'plan\');setNav(\'settings\')");
   var frq=frReqCount();
   h+=tile("friends","Freunde",frq?(frq===1?"1 neue Anfrage":frq+" neue Anfragen"):live?live+" gerade aktiv":"Aktivit\u00e4t deiner Freunde","window.__friendDetail=null;renderFriends();showScreen(\'friends\');setNav(\'settings\')",false,false,frq||"");
-  if(showCoaching){
-    if(hasCoachProfile)h+=tile("sw","Coaching-Bereich","Kunden & Termine","settingsCoachAsk(\'switch\')");
-    else h+=tile("sw","Coaching-Profil","Eigenen Bereich anlegen","settingsCoachAsk(\'create\')",false);
-  }
-  if(c)h+=tile("chat","Mein Coach",u?(u===1?"1 neue Nachricht":u+" neue Nachrichten"):"Chat, Pläne & InBody","renderMyCoach();showScreen(\'mycoach\')",false,!showCoaching,u||"","#89CFF0");
-  else h+=tile("link","Mein Coach","Mit Code verbinden","settingsConnectToggle()",!!window.__settingsConnect,!showCoaching);
+  if(c)h+=tile("chat","Mein Coach",u?(u===1?"1 neue Nachricht":u+" neue Nachrichten"):"Chat, Pläne & InBody","renderMyCoach();showScreen(\'mycoach\')",false,true,u||"","#89CFF0");
+  else h+=tile("link","Mein Coach","Mit Code verbinden","settingsConnectToggle()",!!window.__settingsConnect,true);
   h+='</div>';
-  // Bestätigung Coaching
-  if(window.__settingsConfirm){
-    var create=window.__settingsConfirm==="create";
-    h+='<div style="background:var(--card);border:1.5px solid var(--accent);border-radius:14px;padding:15px 16px;margin-bottom:24px">';
-    h+='<div style="font-size:13.5px;font-weight:800;margin-bottom:5px">'+(create?"Coaching-Profil anlegen?":"Zum Coaching-Profil wechseln?")+'</div>';
-    h+='<div style="font-size:11.5px;color:var(--muted);line-height:1.5;margin-bottom:12px">'+(create?"Dein Konto wird zusätzlich zum Coach-Konto. Du bekommst einen eigenen Coaching-Bereich mit Kunden, Plänen, Terminen und Chats – dein privates Training bleibt unverändert.":"Du verlässt dein privates Training und wechselst in deinen Coaching-Bereich mit Kunden, Plänen, Terminen und Chats. Zurück geht es dort jederzeit über die Einstellungen.")+'</div>';
-    h+='<div style="display:flex;gap:8px">';
-    h+='<button onclick="settingsCoachCancel()" style="flex:1;padding:12px;border-radius:11px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer">Abbrechen</button>';
-    h+='<button onclick="settingsCoachGo()" style="flex:1;padding:12px;border-radius:11px;border:none;background:var(--accent);color:#111;font-size:12.5px;font-weight:800;cursor:pointer">'+(create?"Anlegen":"Wechseln")+'</button>';
-    h+='</div></div>';
-  }
   // Code-Eingabe Mein Coach (aufgeklappt über die Kachel)
-  else if(window.__settingsConnect&&!c){
+  if(window.__settingsConnect&&!c){
     h+='<div style="background:var(--card);border:1.5px solid var(--accent);border-radius:14px;padding:14px 16px;margin-bottom:24px"><div style="font-size:13.5px;font-weight:700">Mit deinem Coach verbinden</div><div style="font-size:10.5px;color:var(--muted);margin:2px 0 9px">Dein Coach erstellt und pflegt deine Pläne.</div>'+qrScanBtn("qrScanCoach()")+'<div style="display:flex;gap:7px"><input type="text" id="mc-code" placeholder="Code vom Coach" style="flex:1;min-width:0;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12.5px;outline:none;text-transform:uppercase"><button onclick="myCoachConnect()" style="padding:11px 15px;border-radius:10px;border:none;background:var(--accent);color:#111;font-size:12.5px;font-weight:800;cursor:pointer">Verbinden</button></div><div id="mc-err" style="font-size:10.5px;color:#ff5050;min-height:13px;margin-top:5px"></div></div>';
   }
   // Einstellungen
@@ -9857,6 +9842,25 @@ function renderSettingsPage(){
   h+=sep+lrow("idea","Verbesserungsvorschläge","",chev,"openIdeas()");
   if(me)h+=sep+lrow("user","Konto",coachEsc(me.name+" · "+(me.role==="coach"?"Coach":"Kunde")),"","");
   h+='</div>';
+  // Für Trainer (bewusst unauffällig unten)
+  if(showCoaching){
+    h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:12px 4px 8px">F\u00fcr Trainer</div>';
+    h+='<div style="background:var(--card);border:0.5px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:12px">';
+    if(hasCoachProfile)h+=lrow("sw","Zum Coaching-Bereich","Kunden, Pl\u00e4ne, Termine",chev,"settingsCoachAsk(\'switch\')");
+    else h+=lrow("sw","Coaching-Profil anlegen","Eigenen Bereich f\u00fcr Kunden",chev,"settingsCoachAsk(\'create\')");
+    h+='</div>';
+  }
+  // Bestätigung Coaching
+  if(window.__settingsConfirm){
+    var create=window.__settingsConfirm==="create";
+    h+='<div style="background:var(--card);border:1.5px solid var(--accent);border-radius:14px;padding:15px 16px;margin-bottom:12px">';
+    h+='<div style="font-size:13.5px;font-weight:800;margin-bottom:5px">'+(create?"Coaching-Profil anlegen?":"Zum Coaching-Profil wechseln?")+'</div>';
+    h+='<div style="font-size:11.5px;color:var(--muted);line-height:1.5;margin-bottom:12px">'+(create?"Dein Konto wird zusätzlich zum Coach-Konto. Du bekommst einen eigenen Coaching-Bereich mit Kunden, Plänen, Terminen und Chats – dein privates Training bleibt unverändert.":"Du verlässt dein privates Training und wechselst in deinen Coaching-Bereich mit Kunden, Plänen, Terminen und Chats. Zurück geht es dort jederzeit über die Einstellungen.")+'</div>';
+    h+='<div style="display:flex;gap:8px">';
+    h+='<button onclick="settingsCoachCancel()" style="flex:1;padding:12px;border-radius:11px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer">Abbrechen</button>';
+    h+='<button onclick="settingsCoachGo()" style="flex:1;padding:12px;border-radius:11px;border:none;background:var(--accent);color:#111;font-size:12.5px;font-weight:800;cursor:pointer">'+(create?"Anlegen":"Wechseln")+'</button>';
+    h+='</div></div>';
+  }
   if(me)h+='<div onclick="authLogout()" style="text-align:center;font-size:13px;font-weight:800;color:#ff5050;padding:10px 0;cursor:pointer">Abmelden</div>';
   m.innerHTML=h;
 }
