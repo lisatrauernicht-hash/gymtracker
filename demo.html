@@ -9834,10 +9834,10 @@ function renderSettingsPage(){
   var frq=frReqCount();
   h+=tile("friends","Freunde",frq?(frq===1?"1 neue Anfrage":frq+" neue Anfragen"):live?live+" gerade aktiv":"Aktivit\u00e4t deiner Freunde","window.__friendDetail=null;renderFriends();showScreen(\'friends\');setNav(\'settings\')",false,false,frq||"");
   if(showCoaching){
-    if(hasCoachProfile)h+=tile("sw","Coaching-Bereich","Kunden & Termine","settingsCoachAsk(\'switch\')",true);
+    if(hasCoachProfile)h+=tile("sw","Coaching-Bereich","Kunden & Termine","settingsCoachAsk(\'switch\')");
     else h+=tile("sw","Coaching-Profil","Eigenen Bereich anlegen","settingsCoachAsk(\'create\')",false);
   }
-  if(c)h+=tile("chat","Mein Coach",u?(u===1?"1 neue Nachricht":u+" neue Nachrichten"):"Chat, Pläne & InBody","renderMyCoach();showScreen(\'mycoach\')",!showCoaching,!showCoaching,u||"","#89CFF0");
+  if(c)h+=tile("chat","Mein Coach",u?(u===1?"1 neue Nachricht":u+" neue Nachrichten"):"Chat, Pläne & InBody","renderMyCoach();showScreen(\'mycoach\')",false,!showCoaching,u||"","#89CFF0");
   else h+=tile("link","Mein Coach","Mit Code verbinden","settingsConnectToggle()",!!window.__settingsConnect,!showCoaching);
   h+='</div>';
   // Bestätigung Coaching
