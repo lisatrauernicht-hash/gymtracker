@@ -230,3 +230,18 @@ begin
 end $$;
 revoke execute on function public.strive_group_answer(uuid, uuid, boolean) from public, anon;
 grant execute on function public.strive_group_answer(uuid, uuid, boolean) to authenticated;
+
+-- Einladung zuruecknehmen (nur Gastgeber, nur solange noch nicht angenommen)
+create or replace function public.strive_group_uninvite(p_session uuid, p_user uuid)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid();
+begin
+  if not exists (select 1 from public.group_sessions where id = p_session and host_id = me) then
+    return false; end if;
+  delete from public.group_members where session_id = p_session and user_id = p_user and state = 'invited';
+  if not found then return false; end if;
+  update public.group_sessions set updated_at = now() where id = p_session;
+  return true;
+end $$;
+revoke execute on function public.strive_group_uninvite(uuid, uuid) from public, anon;
+grant execute on function public.strive_group_uninvite(uuid, uuid) to authenticated;

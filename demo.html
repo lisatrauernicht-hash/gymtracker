@@ -804,7 +804,7 @@ try{Object.defineProperty(window,"localStorage",{value:fake,configurable:true});
         if(ex)return;
         var m={session_id:a.p_session,user_id:f,name:names[f]||"Freund",state:"invited",joined_at:null,done:[],last:null,last_at:null};
         DB.group_members.push(m);n++;
-        setTimeout(function(){if(m.state==="invited"){m.state="joined";m.joined_at=now();}},2500+Math.random()*1500);
+        setTimeout(function(){if(m.state==="invited"&&DB.group_members.indexOf(m)>=0){m.state="joined";m.joined_at=now();}},8000+Math.random()*3000);
       });
       data=n;
     } else if(name==="strive_group_join"){
@@ -821,6 +821,10 @@ try{Object.defineProperty(window,"localStorage",{value:fake,configurable:true});
           data={id:s.id,requested:true,host_name:s.host_name,title:s.title};
         } else data={id:s.id,title:s.title,plan:cp(s.plan),host_name:s.host_name,host_id:s.host_id};
       }
+    }
+    if(name==="strive_group_uninvite"){
+      var bi=DB.group_members.length;DB.group_members=DB.group_members.filter(function(m){return !(m.session_id===a.p_session&&String(m.user_id)===String(a.p_user)&&m.state==="invited");});
+      data=DB.group_members.length<bi;
     }
     if(name==="strive_group_answer"){
       var mm=DB.group_members.filter(function(m){return m.session_id===a.p_session&&String(m.user_id)===String(a.p_user)&&m.state==="requested";})[0];
@@ -8409,10 +8413,12 @@ function friendDetailHtml(f){
       h+='<button onclick="gtJoin(\''+gtEsc(live.sid)+'\')" style="width:100%;padding:14px;border-radius:13px;border:none;background:var(--accent);color:#111;font-size:14.5px;font-weight:800;cursor:pointer">Mitmachen anfragen</button>';
     }
   } else {
-    var invited=window.__gt.members.some(function(m){return String(m.user_id)===String(f.id)&&(m.state==="invited"||m.state==="joined");});
+    var invSt=(window.__gt.members.filter(function(m){return String(m.user_id)===String(f.id)&&(m.state==="invited"||m.state==="joined");})[0]||{}).state;
+    var invited=!!invSt;
     var active=curTag&&curData&&!isEditMode&&selDate===today();
     if(invited){
-      h+='<div style="font-size:12.5px;color:var(--accent);font-weight:700">Eingeladen. Sobald '+gtEsc(gtFirst(f.name))+' annimmt, trainiert ihr zusammen.</div>';
+      h+='<div style="font-size:12.5px;color:var(--accent);font-weight:700">'+(invSt==="joined"?gtEsc(gtFirst(f.name))+' trainiert mit dir.':'Eingeladen. Sobald '+gtEsc(gtFirst(f.name))+' annimmt, trainiert ihr zusammen.')+'</div>';
+      if(invSt==="invited")h+='<button onclick="gtUninvite(\''+gtEsc(String(f.id))+'\')" style="width:100%;margin-top:12px;padding:13px;border-radius:13px;border:0.5px solid var(--border);background:var(--card2);color:var(--muted);font-size:13.5px;font-weight:700;cursor:pointer">Einladung zur\u00fccknehmen</button>';
     } else if(active){
       h+='<div style="font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:12px">Lade '+gtEsc(gtFirst(f.name))+' zu deinem laufenden Training <span style="color:var(--text);font-weight:700">'+gtEsc((PLAN[curTag]||{}).title||curTag)+'</span> ein.</div>';
       h+='<button id="fr-inv-btn" onclick="friendInvite(\''+gtEsc(String(f.id))+'\')" style="width:100%;padding:14px;border-radius:13px;border:none;background:var(--accent);color:#111;font-size:14.5px;font-weight:800;cursor:pointer">Einladen</button>';
@@ -9182,7 +9188,8 @@ function gtOpenInvite(){
       h+='<label style="display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:0.5px solid var(--border);cursor:pointer">';
       h+='<div style="width:38px;height:38px;border-radius:50%;background:rgba(200,241,53,0.16);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0">'+gtEsc(gtIni(f.name))+'</div>';
       h+='<div style="flex:1;min-width:0;font-size:14.5px;font-weight:700">'+gtEsc(f.name)+'</div>';
-      if(lbl)h+='<div style="font-size:11px;font-weight:800;color:var(--accent);letter-spacing:0.3px">'+lbl+'</div>';
+      if(st==="invited")h+='<div style="text-align:right"><div style="font-size:11px;font-weight:800;color:var(--accent);letter-spacing:0.3px">'+lbl+'</div><div onclick="event.preventDefault();event.stopPropagation();gtUninvite(\''+gtEsc(f.id)+'\')" style="font-size:11px;font-weight:700;color:var(--muted);margin-top:3px;cursor:pointer;text-decoration:underline">Zur\u00fccknehmen</div></div>';
+      else if(lbl)h+='<div style="font-size:11px;font-weight:800;color:var(--accent);letter-spacing:0.3px">'+lbl+'</div>';
       else h+='<input type="checkbox" class="gt-inv-cb" value="'+gtEsc(f.id)+'" style="width:22px;height:22px;accent-color:#C8F135;cursor:pointer">';
       h+='</label>';
     });
@@ -9202,6 +9209,19 @@ function gtSendInvites(){
     var ov=document.getElementById("gt-invite-ov");if(ov)ov.remove();
     gtToast(ids.length>1?"Einladungen verschickt":"Einladung verschickt");
   });
+}
+function gtUninvite(id){
+  var g=window.__gt;if(!g.sid)return;
+  id=String(id);
+  g.members=g.members.filter(function(m){return !(String(m.user_id)===id&&m.state==="invited");});
+  gtSb().rpc("strive_group_uninvite",{p_session:g.sid,p_user:id}).then(function(res){
+    if(res&&res.error){gtToast("Gerade keine Verbindung.");}
+    gtSchedule(300);
+  },function(){gtToast("Gerade keine Verbindung.");});
+  gtToast("Einladung zur\u00fcckgenommen");
+  var ov=document.getElementById("gt-invite-ov");if(ov){ov.remove();gtOpenInvite();}
+  try{var fr=document.getElementById("screen-friends");if(fr&&fr.classList.contains("active"))renderFriends();}catch(e){}
+  try{gtRefresh();}catch(e){}
 }
 function gtInviteIds(ids,done){
   function send(){
