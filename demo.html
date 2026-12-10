@@ -11633,7 +11633,8 @@ function gbMapInit(){
   var box=document.getElementById("gb-map-box");
   var m=L.map(box,{zoomControl:false,attributionControl:true,minZoom:6,maxZoom:17,zoomSnap:1,worldCopyJump:false}).setView([loc.lat,loc.lng],10);
   m.attributionControl.setPrefix(false);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:19,attribution:'\u00a9 OpenStreetMap \u00a9 CARTO'}).addTo(m);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"\u00a9 OpenStreetMap"}).addTo(m);
+  try{m.getPane("tilePane").style.filter="invert(1) hue-rotate(180deg) brightness(0.78) contrast(0.9) saturate(0.35)";}catch(e){}
   g.m=m;
   var lay=document.createElement("div");lay.id="gb-map-lay";lay.style.cssText="position:absolute;inset:0;z-index:450;pointer-events:none";box.appendChild(lay);
   gbMapCircle();gbMapFit();
