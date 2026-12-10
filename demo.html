@@ -591,6 +591,11 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
   <div id="settings-content"></div>
 </div>
 
+<div class="screen" id="screen-account">
+  <div onclick="openSettingsPage()" style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:14px;cursor:pointer">‹ Mehr</div>
+  <div id="account-content"></div>
+</div>
+
 <div class="screen" id="screen-mycoach">
   <div onclick="showScreen('cal');setNav('cal')" style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:14px;cursor:pointer">‹ Zurück</div>
   <div id="mycoach-content"></div>
@@ -2919,17 +2924,35 @@ function editBreakFromDay(){
   showBreakEditDialog(hit);
 }
 function showBreakEditDialog(hit,opt){
-  function fmtD(s){var p=s.split("-");return p[2]+"."+p[1]+"."+p[0];}
   var isSick=hit.type==="sick";
+  var MON=["Jan","Feb","M\u00e4rz","Apr","Mai","Juni","Juli","Aug","Sep","Okt","Nov","Dez"];
+  var WD=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+  function dObj(s){var p=s.split("-").map(Number);return new Date(p[0],p[1]-1,p[2],12);}
+  var f=dObj(hit.from),t2=dObj(hit.to);
+  var days=Math.round((t2-f)/86400000)+1;
+  var big=hit.from===hit.to?f.getDate()+". "+MON[f.getMonth()]
+    :(f.getMonth()===t2.getMonth()&&f.getFullYear()===t2.getFullYear()?f.getDate()+". \u2013 "+t2.getDate()+". "+MON[t2.getMonth()]
+    :f.getDate()+". "+MON[f.getMonth()]+" \u2013 "+t2.getDate()+". "+MON[t2.getMonth()]);
+  var sub=days+" "+(days===1?"Tag":"Tage")+" \u00b7 "+(days===1?WD[f.getDay()]:WD[f.getDay()]+" bis "+WD[t2.getDay()]);
+  if(f.getFullYear()!==(new Date()).getFullYear()||t2.getFullYear()!==f.getFullYear())sub+=" \u00b7 "+(f.getFullYear()===t2.getFullYear()?f.getFullYear():f.getFullYear()+"/"+t2.getFullYear());
+  var col=isSick?"#E07B39":"#5B9BF0";
+  var head=isSick?"linear-gradient(160deg,#4a2e1a,#2a1c12)":"linear-gradient(160deg,#1f3352,#16202f)";
+  var subCol=isSick?"#d9b49a":"#9fb2cc";
   var overlay=document.createElement("div");
-  overlay.style.cssText="position:fixed;inset:0;z-index:600;background:rgba(0,0,0,0.66);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:28px";
+  overlay.id="break-edit-ov";
+  overlay.style.cssText="position:fixed;inset:0;z-index:600;background:rgba(0,0,0,0.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:28px";
   var box=document.createElement("div");
-  box.style.cssText="background:var(--card);border:0.5px solid var(--border);border-radius:24px;padding:26px 22px 20px;max-width:320px;width:100%;text-align:center;animation:confirmpop 0.28s cubic-bezier(0.21,1.02,0.73,1) both;box-shadow:0 20px 60px rgba(0,0,0,0.5)";
-  box.innerHTML='<div style="font-size:16px;font-weight:800;margin-bottom:6px">'+(isSick?"Krank/Verletzt":"Geplante Pause")+'</div>'
-    +'<div style="font-size:13px;color:var(--muted);margin-bottom:20px">'+fmtD(hit.from)+' — '+fmtD(hit.to)+'</div>';
+  box.style.cssText="width:100%;max-width:330px;background:var(--card);border-radius:26px;overflow:hidden;border:0.5px solid var(--border);box-shadow:0 24px 60px rgba(0,0,0,0.55);animation:confirmpop 0.28s cubic-bezier(0.21,1.02,0.73,1) both";
+  box.innerHTML='<div style="position:relative;padding:24px 22px 20px;background:'+head+'">'
+    +'<button id="break-edit-x" aria-label="Schlie\u00dfen" style="position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;border:none;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#e0e4ea" stroke-width="3" stroke-linecap="round"/></svg></button>'
+    +'<div style="display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:1.2px;color:'+col+';background:'+(isSick?"rgba(224,123,57,0.16)":"rgba(91,155,240,0.15)")+';padding:5px 10px;border-radius:20px;margin-bottom:12px">'+(isSick?"KRANK / VERLETZT":"URLAUB / PAUSE")+'</div>'
+    +'<div style="font-size:26px;font-weight:800;color:#fff;letter-spacing:-0.5px">'+big+'</div>'
+    +'<div style="font-size:13px;color:'+subCol+';margin-top:4px">'+sub+'</div>'
+    +'</div>';
+  var row=document.createElement("div");row.style.cssText="display:flex;gap:10px;padding:18px";
   var editBtn=document.createElement("button");
-  editBtn.textContent="Zeitraum ändern";
-  editBtn.style.cssText="width:100%;padding:14px;border-radius:14px;border:none;background:var(--accent);color:#111;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:8px";
+  editBtn.textContent="\u00c4ndern";
+  editBtn.style.cssText="flex:1;padding:14px;border-radius:14px;border:none;background:var(--card2);color:var(--text);font-size:14.5px;font-weight:700;cursor:pointer";
   editBtn.onclick=function(){
     overlay.remove();
     saveBreaks(getBreaks().filter(function(x){return !(x.from===hit.from&&x.to===hit.to);}));
@@ -2943,21 +2966,19 @@ function showBreakEditDialog(hit,opt){
     renderCalendar();
   };
   var delBtn=document.createElement("button");
-  delBtn.textContent="Löschen";
-  delBtn.style.cssText="width:100%;padding:14px;border-radius:14px;border:none;background:rgba(255,80,80,0.15);color:#ff5050;font-size:14px;font-weight:700;cursor:pointer";
+  delBtn.textContent="L\u00f6schen";
+  delBtn.style.cssText="flex:1;padding:14px;border-radius:14px;border:none;background:rgba(255,90,90,0.14);color:#ff5a5a;font-size:14.5px;font-weight:700;cursor:pointer";
   delBtn.onclick=function(){
     saveBreaks(getBreaks().filter(function(x){return !(x.from===hit.from&&x.to===hit.to);}));
     overlay.remove();
     renderCalendar();
   };
-  var cancelBtn=document.createElement("button");
-  cancelBtn.textContent="Abbrechen";
-  cancelBtn.style.cssText="width:100%;padding:12px;border:none;background:none;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;margin-top:4px";
-  cancelBtn.onclick=function(){overlay.remove();};
-  box.appendChild(editBtn);if(!(opt&&opt.noDelete))box.appendChild(delBtn);box.appendChild(cancelBtn);
+  row.appendChild(editBtn);if(!(opt&&opt.noDelete))row.appendChild(delBtn);
+  box.appendChild(row);
   overlay.appendChild(box);
   overlay.onclick=function(e){if(e.target===overlay)overlay.remove();};
   document.body.appendChild(overlay);
+  var xb=document.getElementById("break-edit-x");if(xb)xb.onclick=function(){overlay.remove();};
 }
 // Lang auf einen Tag druecken: Zeitraum ziehen, dann Urlaub oder Krank waehlen
 (function(){
@@ -10266,8 +10287,9 @@ function renderSettingsPage(){
   var ini=String(nm||"?").trim().split(/\s+/).map(function(x){return x.charAt(0);}).join("").toUpperCase().slice(0,2)||"?";
   h+='<div style="display:flex;align-items:center;justify-content:space-between;margin:2px 2px 18px">';
   h+='<div style="font-size:26px;font-weight:800">Mehr</div>';
-  if(nm)h+='<div style="display:flex;align-items:center;gap:8px;background:var(--card);border:0.5px solid var(--border);border-radius:22px;padding:4px 12px 4px 4px;max-width:55%"><div style="width:28px;height:28px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--accent);flex-shrink:0">'+coachEsc(ini)+'</div><span style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+coachEsc(first)+'</span></div>';
   h+='</div>';
+  // Profilkarte: einziger Weg zur Kontoverwaltung
+  if(me)h+='<div onclick="openAccountPage()" style="display:flex;align-items:center;gap:14px;background:var(--card);border:0.5px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:12px;cursor:pointer"><div style="width:48px;height:48px;border-radius:50%;background:var(--card2);border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:var(--accent);flex-shrink:0">'+coachEsc(ini)+'</div><div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+coachEsc(nm)+'</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(me.email?coachEsc(me.email)+' \u00b7 ':'')+'Konto verwalten</div></div>'+chev+'</div>';
   // Kacheln
   var live=0;try{live=Object.keys((window.__gt&&window.__gt.live)||{}).length;}catch(e){}
   h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:'+(window.__settingsConnect&&!c?'12':'24')+'px">';
@@ -10288,7 +10310,6 @@ function renderSettingsPage(){
   var on=gtShowLive();
   h+=lrow("eye","Zeigen, wenn ich trainiere","",'<div id="gt-live-switch" style="flex-shrink:0;width:44px;height:26px;border-radius:13px;background:'+(on?'var(--accent)':'var(--card2)')+';border:0.5px solid var(--border);position:relative;transition:background 0.2s"><div style="position:absolute;top:2px;left:'+(on?'20':'2')+'px;width:22px;height:22px;border-radius:50%;background:'+(on?'#111':'var(--muted)')+';transition:left 0.2s"></div></div>',"gtToggleLive()");
   h+=sep+lrow("idea","Verbesserungsvorschläge","",chev,"openIdeas()");
-  if(me)h+=sep+lrow("user","Konto",coachEsc(me.name+" · "+(me.role==="coach"?"Coach":"Kunde")),"","");
   h+='</div>';
   // Für Trainer (bewusst unauffällig unten)
   if(showCoaching){
@@ -10309,8 +10330,53 @@ function renderSettingsPage(){
     h+='<button onclick="settingsCoachGo()" style="flex:1;padding:12px;border-radius:11px;border:none;background:var(--accent);color:#111;font-size:12.5px;font-weight:800;cursor:pointer">'+(create?"Anlegen":"Wechseln")+'</button>';
     h+='</div></div>';
   }
-  if(me)h+='<div onclick="authLogout()" style="text-align:center;font-size:13px;font-weight:800;color:#ff5050;padding:10px 0;cursor:pointer">Abmelden</div>';
   m.innerHTML=h;
+}
+function openAccountPage(){window.__accEdit=false;renderAccountPage();showScreen("account");try{setNav("settings");}catch(e){}}
+function renderAccountPage(){
+  var el=document.getElementById("account-content");if(!el)return;
+  var me=authCurrent();
+  if(!me){el.innerHTML='<div style="font-size:13px;color:var(--muted)">Nicht angemeldet.</div>';return;}
+  var nm=me.name||"";
+  var ini=String(nm||"?").trim().split(/\s+/).map(function(x){return x.charAt(0);}).join("").toUpperCase().slice(0,2)||"?";
+  var coach=me.role==="coach";
+  var fc=(csRaw("cloudProfile",{})||{}).friend_code||"";
+  function row(t,v,right,act){return '<div'+(act?' onclick="'+act+'"':'')+' style="display:flex;align-items:center;gap:12px;padding:13px 16px;'+(act?'cursor:pointer;':'')+'"><div style="flex:1;min-width:0"><div style="font-size:11px;color:var(--muted)">'+t+'</div><div style="font-size:14.5px;font-weight:700;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+v+'</div></div>'+(right||'')+'</div>';}
+  var sep='<div style="height:0.5px;background:var(--border);margin-left:16px"></div>';
+  var h='';
+  h+='<div style="font-size:26px;font-weight:800;margin:2px 2px 18px">Konto</div>';
+  h+='<div style="display:flex;flex-direction:column;align-items:center;margin-bottom:22px">';
+  h+='<div style="width:72px;height:72px;border-radius:50%;background:var(--card2);border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:var(--accent)">'+coachEsc(ini)+'</div>';
+  h+='<div style="font-size:19px;font-weight:800;margin-top:10px">'+coachEsc(nm)+'</div>';
+  h+='<div style="margin-top:7px;font-size:10px;font-weight:800;letter-spacing:1.5px;padding:4px 11px;border-radius:10px;background:'+(coach?'rgba(200,241,53,0.12);color:var(--accent)':'rgba(137,207,240,0.14);color:#89CFF0')+'">'+(coach?'COACH':'KUNDE')+'</div>';
+  h+='</div>';
+  h+='<div style="background:var(--card);border:0.5px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:12px">';
+  if(window.__accEdit){
+    h+='<div style="padding:13px 16px"><div style="font-size:11px;color:var(--muted);margin-bottom:7px">Name</div><div style="display:flex;gap:8px"><input id="acc-name" type="text" value="'+coachEsc(nm)+'" maxlength="40" style="flex:1;min-width:0;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:14px;outline:none"><button onclick="accountSaveName()" style="padding:0 16px;border-radius:10px;border:none;background:var(--accent);color:#111;font-size:13px;font-weight:800;cursor:pointer">Speichern</button></div><div id="acc-err" style="font-size:11px;color:#ff5050;margin-top:6px"></div></div>';
+  } else {
+    h+=row("Name",coachEsc(nm),'<div style="font-size:12.5px;font-weight:700;color:var(--accent)">Ändern</div>',"window.__accEdit=true;renderAccountPage();setTimeout(function(){var i=document.getElementById(\'acc-name\');if(i)i.focus();},50)");
+  }
+  if(me.email)h+=sep+row("E-Mail",coachEsc(me.email));
+  h+=sep+row("Rolle",coach?"Coach":"Kunde");
+  if(fc)h+=sep+row("Dein Freundes-Code",coachEsc(fc));
+  h+=sep+row("Speicherort",cloudOn()&&me.cloud?"Online gesichert":"Nur auf diesem Gerät");
+  h+='</div>';
+  h+='<div onclick="authLogout()" style="background:var(--card);border:0.5px solid var(--border);border-radius:16px;padding:14px 16px;text-align:center;font-size:14px;font-weight:800;color:#ff5050;cursor:pointer;margin-top:12px">Abmelden</div>';
+  el.innerHTML=h;
+}
+function accountSaveName(){
+  var i=document.getElementById("acc-name");if(!i)return;
+  var v=String(i.value||"").trim().replace(/\s+/g," ");
+  var err=document.getElementById("acc-err");
+  if(!v){if(err)err.textContent="Bitte gib einen Namen ein.";return;}
+  var me=authCurrent();if(!me)return;
+  var accs=authAccounts();
+  accs.forEach(function(a){if(String(a.id)===String(me.id))a.name=v;});
+  authSaveAccounts(accs);
+  try{localStorage.setItem("userName",v);}catch(e){}
+  try{if(cloudOn()&&me.cloud){window.__sb.auth.updateUser({data:{name:v}}).then(function(){},function(){});window.__sb.from("profiles").update({name:v,updated_at:new Date().toISOString()}).eq("id",me.id).then(function(){},function(){});}}catch(e){}
+  window.__accEdit=false;
+  renderAccountPage();
 }
 function settingsConnectToggle(){window.__settingsConfirm=null;window.__settingsConnect=!window.__settingsConnect;renderSettingsPage();if(window.__settingsConnect){setTimeout(function(){var i=document.getElementById("mc-code");if(i)i.focus();},50);}}
 function settingsCreateCoach(){
