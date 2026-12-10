@@ -11078,11 +11078,11 @@ function gbSheetClose(){window.__gbDateAsk=null;window.__gbSheetK=null;gbSheet("
 function gbTabsHtml(cur,onMap){
   var tabs=[["friends","Meine Freunde"],["buddy","Gym Buddies"]];if(gbDateOn())tabs.push(["date","Gym Date"]);
   var d=gbData();
-  var h='<div style="display:flex;background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:3px;gap:3px;margin-bottom:14px">';
+  var h='<div style="display:flex;background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:3px;gap:3px;'+(onMap?'flex:1;min-width:0;margin-bottom:0':'margin-bottom:14px')+'">';
   tabs.forEach(function(t){
     var on=t[0]===cur;var col=t[0]==="date"?GB_PINK:"var(--accent)";
     var n=t[0]==="friends"?0:gbBadgeKind(t[0],d);
-    h+='<div onclick="gbTab(\''+t[0]+'\')" style="flex:1;text-align:center;font-size:13px;font-weight:700;padding:8px 0;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;'+(on?'background:var(--card2);color:'+(t[0]==="friends"?'var(--text)':col):'color:var(--muted)')+'">'+t[1]+(n?'<span style="min-width:16px;height:16px;border-radius:8px;background:'+col+';color:#111;font-size:9.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 4px">'+n+'</span>':'')+'</div>';
+    h+='<div onclick="gbTab(\''+t[0]+'\')" style="flex:1;text-align:center;font-size:13px;font-weight:700;padding:8px 0;border-radius:9px;cursor:pointer;white-space:nowrap;'+(onMap?'font-size:12px;padding:8px 2px;':'')+'display:flex;align-items:center;justify-content:center;gap:5px;'+(on?'background:var(--card2);color:'+(t[0]==="friends"?'var(--text)':col):'color:var(--muted)')+'">'+t[1]+(n?'<span style="min-width:16px;height:16px;border-radius:8px;background:'+col+';color:#111;font-size:9.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 4px">'+n+'</span>':'')+'</div>';
   });
   return h+'</div>';
 }
@@ -11451,7 +11451,7 @@ function gbMapChrome(){
   var top=document.getElementById("gb-map-top");if(!top)return;
   var rad=g.kind==="date"?(c.dRadius||c.radius||50):(c.radius||50);
   var pill='font-size:12px;font-weight:700;padding:7px 11px;border-radius:999px;background:rgba(26,26,31,0.92);border:0.5px solid var(--border);color:#ddd;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer';
-  var h=gbTabsHtml(g.kind,true);
+  var h='<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div class="nav-back" onclick="gbMapClose();try{renderFriends();}catch(e){}" aria-label="Zur\u00fcck" style="background:rgba(26,26,31,0.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:0.5px solid rgba(255,255,255,0.18)">'+GB_BACK_SVG+'</div>'+gbTabsHtml(g.kind,true)+'</div>';
   h+='<div style="display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px">';
   h+='<span onclick="gbRadiusOpen(\''+g.kind+'\')" style="'+pill+';border-color:'+col+';color:'+col+'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/></svg>'+rad+' km</span>';
   if(g.kind==="buddy")[["all","Alle"],["open","Offenes Training"],["now","Verf\u00fcgbar"]].forEach(function(f){var on=g.filter===f[0];h+='<span onclick="window.__gbMap.filter=\''+f[0]+'\';gbMapChrome();gbMapRender()" style="'+pill+(on?';background:var(--card2);color:#fff;border-color:rgba(255,255,255,0.3)':'')+'">'+f[1]+'</span>';});
