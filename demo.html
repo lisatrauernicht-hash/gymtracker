@@ -754,6 +754,8 @@ try{Object.defineProperty(window,"localStorage",{value:fake,configurable:true});
     uf.forEach(function(f){var x=P[String(f.id)];if(x){f.np=x.np;f.plan=x.plan;}});
     localStorage.setItem("userFriends",JSON.stringify(uf));
   }catch(e){}
+  // Demo: zwei offene Freundschaftsanfragen
+  try{if(!localStorage.getItem("friendReqs"))localStorage.setItem("friendReqs",JSON.stringify({incoming:[{id:"demo-req-1",name:"Mia Hoffmann"},{id:"demo-req-2",name:"Jonas Becker"}],outgoing:[]}));}catch(e){}
   var DB={group_sessions:[],group_members:[]};
   var idc=1;function now(o){return new Date(Date.now()+(o||0)).toISOString();}
   function cp(x){return JSON.parse(JSON.stringify(x));}
@@ -8282,9 +8284,13 @@ function friendAddCode(){
   var err=document.getElementById("fr-err");
   var v=(inp&&inp.value||"").trim().toUpperCase();
   if(!v){if(err)err.textContent="Bitte den Freundescode eingeben.";return;}
-  if(err){err.style.color="var(--muted)";err.textContent="Verbinde …";}
-  csFriendAddCode(v,function(r){
-    if(r==="ok"){window.__friendNew=false;renderFriends();return;}
+  if(err){err.style.color="var(--muted)";err.textContent="Sende Anfrage \u2026";}
+  csFriendAddCode(v,function(r,nm){
+    if(r==="requested"||r==="already"||r==="friends"){
+      window.__friendNew=false;
+      window.__frNote=r==="requested"?("Anfrage an "+(nm||"deinen Freund")+" gesendet. Ihr seid verbunden, sobald die Anfrage angenommen wird."):r==="already"?("Du bist mit "+(nm||"dieser Person")+" schon befreundet."):("Du bist jetzt mit "+(nm||"deinem Freund")+" befreundet.");
+      renderFriends();renderStartSettings();return;
+    }
     if(!err)return;
     err.style.color="#ff5050";
     err.textContent=r==="self"?"Das ist dein eigener Code.":r==="notfound"?"Kein Konto mit diesem Code gefunden.":"Gerade keine Verbindung. Bitte später nochmal versuchen.";
@@ -8303,9 +8309,9 @@ function renderFriends(){
     h+='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px">';
     h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:5px">Freundescode *</div>';
     h+='<input type="text" id="fr-code" placeholder="z. B. FR-7KQ2M" style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:13px;outline:none;text-transform:uppercase">';
-    h+='<div style="font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.5">Den Code findet dein Freund in seiner App unter Freunde. Ihr seht danach gegenseitig eure Einheiten, Regelmäßigkeit und Bestwerte.</div>';
+    h+='<div style="font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.5">Den Code findet dein Freund in seiner App unter Freunde. Dein Freund bekommt eine Anfrage. Sobald er sie annimmt, seht ihr gegenseitig eure Einheiten, Regelmäßigkeit und Bestwerte.</div>';
     h+='<div id="fr-err" style="font-size:11px;color:#ff5050;min-height:13px;margin-top:8px"></div>';
-    h+='<button onclick="friendAddCode()" style="width:100%;padding:13px;border-radius:12px;border:none;background:var(--accent);color:#111;font-size:13.5px;font-weight:800;cursor:pointer">Verbinden</button>';
+    h+='<button onclick="friendAddCode()" style="width:100%;padding:13px;border-radius:12px;border:none;background:var(--accent);color:#111;font-size:13.5px;font-weight:800;cursor:pointer">Anfrage senden</button>';
     h+='<button onclick="window.__friendNew=false;renderFriends()" style="width:100%;margin-top:8px;padding:11px;border-radius:12px;border:none;background:none;color:var(--muted);font-size:12px;cursor:pointer">Abbrechen</button>';
     h+='</div>';
     el.innerHTML=h;return;
@@ -8325,7 +8331,35 @@ function renderFriends(){
   } else if(!frOnline){
     h+='<div style="padding:11px 13px;background:var(--card2);border-radius:12px;font-size:11px;color:var(--muted);line-height:1.55;margin-bottom:12px">Mit einem Online-Konto verbindest du dich per Freundescode und siehst die echten Fortschritte deiner Freunde.</div>';
   }
+  if(window.__frNote){
+    h+='<div style="padding:11px 13px;background:var(--card2);border-radius:12px;font-size:11.5px;color:var(--text);line-height:1.55;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start"><div style="flex:1">'+coachEsc(window.__frNote)+'</div><div onclick="window.__frNote=null;renderFriends()" style="color:var(--muted);font-size:13px;cursor:pointer;padding:0 2px">\u2715</div></div>';
+  }
+  var frRq=frReqs();
+  if(frRq.incoming.length){
+    h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:0 4px 8px;display:flex;align-items:center;gap:7px">Anfragen<span style="min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:#111;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;letter-spacing:0">'+frRq.incoming.length+'</span></div>';
+    frRq.incoming.forEach(function(q){
+      var qi=gtEsc(String(q.id));
+      h+='<div style="background:var(--card);border-radius:16px;border:1.5px solid var(--accent);padding:12px 14px;margin-bottom:8px">';
+      h+='<div style="display:flex;align-items:center;gap:12px">'+friendAvatar({name:q.name||"?"},40,false);
+      h+='<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+coachEsc(q.name||"Unbekannt")+'</div><div style="font-size:11px;color:var(--muted);margin-top:2px">m\u00f6chte mit dir befreundet sein</div></div></div>';
+      h+='<div style="display:flex;gap:8px;margin-top:11px">';
+      h+='<button onclick="friendReqAnswer(\''+qi+'\',false)" style="flex:1;padding:10px;border-radius:11px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer">Ablehnen</button>';
+      h+='<button onclick="friendReqAnswer(\''+qi+'\',true)" style="flex:1;padding:10px;border-radius:11px;border:none;background:var(--accent);color:#111;font-size:12.5px;font-weight:800;cursor:pointer">Annehmen</button>';
+      h+='</div></div>';
+    });
+    h+='<div style="height:10px"></div>';
+  }
+  if(frRq.outgoing.length){
+    h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:0 4px 8px">Gesendete Anfragen</div>';
+    frRq.outgoing.forEach(function(q){
+      h+='<div style="background:var(--card);border-radius:16px;border:0.5px solid var(--border);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px">'+friendAvatar({name:q.name||"?"},40,false);
+      h+='<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+coachEsc(q.name||"Unbekannt")+'</div><div style="font-size:11px;color:var(--muted);margin-top:2px">Wartet auf Best\u00e4tigung</div></div>';
+      h+='<div onclick="friendReqCancel(\''+gtEsc(String(q.id))+'\')" style="font-size:11.5px;font-weight:700;color:var(--muted);cursor:pointer;padding:6px 2px">Zur\u00fcckziehen</div></div>';
+    });
+    h+='<div style="height:10px"></div>';
+  }
   var frAll=csCloudFriends().concat(userFriends);
+  if(frAll.length&&(frRq.incoming.length||frRq.outgoing.length))h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:0 4px 8px">Deine Freunde</div>';
   if(!frAll.length){
     h+='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:16px;font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:12px">Noch keine Freunde verbunden.</div>';
   }
@@ -8789,6 +8823,45 @@ function csFriendsPull(sb,uid){
     });
   });
 }
+// --- Freundschaftsanfragen ---
+function frReqs(){try{var a=JSON.parse(localStorage.getItem("friendReqs")||"{}");return {incoming:Array.isArray(a.incoming)?a.incoming:[],outgoing:Array.isArray(a.outgoing)?a.outgoing:[]};}catch(e){return {incoming:[],outgoing:[]};}}
+function frReqsSave(r){localStorage.setItem("friendReqs",JSON.stringify({incoming:r.incoming||[],outgoing:r.outgoing||[]}));}
+function frReqCount(){return frReqs().incoming.length;}
+function csFriendReqsPull(sb){
+  return sb.rpc("strive_friend_requests").then(function(res){
+    if(!res||res.error||!res.data)return false;
+    var d=res.data||{};
+    var r={incoming:(d.incoming||[]).map(function(x){return {id:x.id,name:x.name||"",at:x.at||""};}),outgoing:(d.outgoing||[]).map(function(x){return {id:x.id,name:x.name||"",at:x.at||""};})};
+    var before=localStorage.getItem("friendReqs")||"";
+    var js=JSON.stringify(r);localStorage.setItem("friendReqs",js);
+    return js!==before;
+  },function(){return false;});
+}
+function friendReqAnswer(id,accept){
+  var r=frReqs();
+  var req=r.incoming.filter(function(x){return String(x.id)===String(id);})[0];
+  r.incoming=r.incoming.filter(function(x){return String(x.id)!==String(id);});
+  frReqsSave(r);
+  var uid=csUid();
+  if(uid&&window.__sb){
+    window.__sb.rpc("strive_answer_friend",{p_from:id,p_accept:!!accept}).then(function(){
+      var sb=window.__sb;
+      csFriendsPull(sb,uid).then(function(){return csFriendReqsPull(sb);}).then(function(){renderFriends();renderStartSettings();},function(){renderFriends();renderStartSettings();});
+    },function(){});
+  } else if(accept&&req){
+    userFriends.push({id:String(req.id),name:req.name||"Freund",sw:0,reg:0,prs:[],last:"Neu dabei"});
+    saveFriends();
+  }
+  renderFriends();renderStartSettings();
+}
+function friendReqCancel(id){
+  var r=frReqs();
+  r.outgoing=r.outgoing.filter(function(x){return String(x.id)!==String(id);});
+  frReqsSave(r);
+  var uid=csUid();
+  if(uid&&window.__sb)try{window.__sb.rpc("strive_cancel_friend_request",{p_to:id}).then(function(){});}catch(e){}
+  renderFriends();
+}
 function csCloudFriends(){try{var a=JSON.parse(localStorage.getItem("cloudFriends")||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}}
 function csFriendAddCode(code,done){
   var uid=csUid();if(!uid){done("offline");return;}
@@ -8796,7 +8869,9 @@ function csFriendAddCode(code,done){
     if(res.error){done("error");return;}
     var d=res.data||{};
     if(d.error){done(d.error);return;}
-    csFriendsPull(window.__sb,uid).then(function(){done("ok");},function(){done("ok");});
+    var st=d.status||"friends",nm=d.name||"";
+    var sb=window.__sb;
+    csFriendsPull(sb,uid).then(function(){return csFriendReqsPull(sb);}).then(function(){done(st,nm);},function(){done(st,nm);});
   },function(){done("error");});
 }
 function csFriendRemove(fid){
@@ -8829,6 +8904,7 @@ function csSync(){
   p=p.then(function(){return csClientPull(sb,uid);}).then(mark)
    .then(function(){return csProfileSync(sb,uid);}).then(mark)
    .then(function(){return csFriendsPull(sb,uid);}).then(mark)
+   .then(function(){return csFriendReqsPull(sb);}).then(mark)
    .then(function(){return csProPull(sb);}).then(mark);
   p.then(function(){window.__cs.busy=false;if(changed||window.__cs.pendingRender)csRefreshViews();},
          function(){window.__cs.busy=false;});
@@ -9737,7 +9813,8 @@ function renderSettingsPage(){
   var live=0;try{live=Object.keys((window.__gt&&window.__gt.live)||{}).length;}catch(e){}
   h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:'+(window.__settingsConfirm||(window.__settingsConnect&&!c)?'12':'24')+'px">';
   h+=tile("plan","Trainingspläne","Bearbeiten & erstellen","showScreen(\'plan-edit\');renderPlanEdit();setPlanHeaderMode(\'plan\');setNav(\'settings\')");
-  h+=tile("friends","Freunde",live?live+" gerade aktiv":"Aktivität deiner Freunde","window.__friendDetail=null;renderFriends();showScreen(\'friends\');setNav(\'settings\')");
+  var frq=frReqCount();
+  h+=tile("friends","Freunde",frq?(frq===1?"1 neue Anfrage":frq+" neue Anfragen"):live?live+" gerade aktiv":"Aktivit\u00e4t deiner Freunde","window.__friendDetail=null;renderFriends();showScreen(\'friends\');setNav(\'settings\')",false,false,frq||"");
   if(showCoaching){
     if(hasCoachProfile)h+=tile("sw","Coaching-Bereich","Kunden & Termine","settingsCoachAsk(\'switch\')",true);
     else h+=tile("sw","Coaching-Profil","Eigenen Bereich anlegen","settingsCoachAsk(\'create\')",false);
@@ -9785,6 +9862,7 @@ function renderStartSettings(){
   var badge=document.getElementById("nav-settings-badge");
   var c=myCoachClient();
   var u=c?(c.chat||[]).filter(function(x){return x.from==="coach"&&!x.cseen;}).length:0;
+  try{u+=frReqCount();}catch(e){}
   if(badge){badge.style.display=u?"flex":"none";badge.textContent=u;}
   var scr=document.getElementById("screen-settings");
   if(scr&&scr.classList.contains("active"))renderSettingsPage();
