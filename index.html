@@ -11034,6 +11034,17 @@ function gbFormInit(kind){
   return {kind:kind,about:p.about||"",gym:p.gym||b.gym||"",tags:(p.tags||b.tags||[]).slice(),times:(b.times||[]).slice(),seek:p.seek||"all",amin:p.amin||18,amax:p.amax||45,birth:c.birth||"",gender:c.gender||((localStorage.getItem("userGender")||"female")==="male"?"male":"female")};
 }
 function gbChip(t,on,act,col){col=col||'var(--accent)';return '<span onclick="'+act+'" style="display:inline-block;font-size:12.5px;font-weight:650;padding:7px 11px;border-radius:999px;cursor:pointer;'+(on?'background:rgba(200,241,53,0.13);border:1px solid '+col+';color:'+col:'background:var(--card);border:0.5px solid var(--border);color:#ccc')+'">'+t+'</span>';}
+// Geburtsdatum per Tastatur: Punkte werden automatisch gesetzt, fertiges Datum wird uebernommen
+function gbBirthType(inp){
+  var f=window.__gbForm;if(!f)return;
+  var d=String(inp.value||"").replace(/[^0-9]/g,"").slice(0,8);
+  var t=d.length>4?d.slice(0,2)+"."+d.slice(2,4)+"."+d.slice(4):d.length>2?d.slice(0,2)+"."+d.slice(2):d;
+  if(inp.value!==t)inp.value=t;f.birthTxt=t;
+  if(d.length===8){var dd=+d.slice(0,2),mm=+d.slice(2,4),yy=+d.slice(4);var dt=new Date(yy,mm-1,dd);
+    if(dt.getFullYear()===yy&&dt.getMonth()===mm-1&&dt.getDate()===dd&&yy>1900&&dt<new Date()){f.birth=yy+"-"+String(mm).padStart(2,"0")+"-"+String(dd).padStart(2,"0");f.birthTxt=null;gbFormRerender();}
+    else f.birth="";
+  } else f.birth="";
+}
 function gbFormSet(k,v){var f=window.__gbForm;if(!f)return;f[k]=v;}
 function gbFormTog(k,v){var f=window.__gbForm;if(!f)return;var a=f[k];var i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);gbFormRerender();}
 function gbFormRerender(){if(window.__gbOb)gbObRender();else if(window.__gbEdit)gbEditRender();else if(window.__gbDateAsk)gbDateAskRender();}
@@ -11054,7 +11065,11 @@ function gbProfileForm(kind){
   } else {
     var g=[["female","Frau"],["male","Mann"],["other","Divers"]],sk=[["female","Frauen"],["male","M\u00e4nner"],["all","Alle"]];
     var ba=gbAge(f.birth);
-    h+=lbl("Geburtsdatum (f\u00fcr dein Alter im Profil)")+'<label style="display:flex;justify-content:space-between;align-items:center;background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:9px 13px;font-size:14px"><span style="color:var(--muted)">Geburtsdatum</span><input type="date" value="'+gtEsc(f.birth)+'" onchange="gbFormSet(\'birth\',this.value);gbFormRerender()" style="background:none;border:none;color:var(--text);font-size:14.5px;font-family:inherit;outline:none;text-align:right"></label>';
+    var btx=f.birthTxt!=null?f.birthTxt:(f.birth?f.birth.split("-").reverse().join("."):"");
+    h+=lbl("Geburtsdatum (f\u00fcr dein Alter im Profil)")+'<div style="display:flex;align-items:center;gap:8px;background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:4px 6px 4px 13px"><input id="gb-birth" type="text" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="TT.MM.JJJJ" value="'+gtEsc(btx)+'" oninput="gbBirthType(this)" onblur="gbFormRerender()" style="flex:1;min-width:0;background:none;border:none;color:var(--text);font-size:15px;font-family:inherit;outline:none;padding:8px 0;letter-spacing:0.5px">'
+      +'<label style="position:relative;width:38px;height:38px;border-radius:10px;background:var(--card2);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:var(--muted)" aria-label="Kalender"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><input type="date" value="'+gtEsc(f.birth)+'" onchange="gbFormSet(\'birth\',this.value);gbFormSet(\'birthTxt\',null);gbFormRerender()" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer"></label></div>';
+    h+='<div style="font-size:11px;color:var(--muted);margin:5px 2px 0">Eintippen oder rechts im Kalender ausw\u00e4hlen.</div>';
+    if(f.birthTxt&&f.birthTxt.length===10&&!f.birth)h+='<div style="font-size:12px;color:#ff7070;margin-top:6px">Dieses Datum gibt es nicht. Bitte pr\u00fcfen.</div>';
     if(f.birth&&ba<18)h+='<div style="font-size:12px;color:#ff7070;margin-top:7px">Gym Date ist erst ab 18 Jahren m\u00f6glich.</div>';
     h+=lbl("Ich bin")+'<div style="display:flex;gap:7px">'+g.map(function(x){return gbChip(x[1],f.gender===x[0],"gbFormSet(\'gender\',\'"+x[0]+"\');gbFormRerender()",col);}).join("")+'</div>';
     h+=lbl("Ich m\u00f6chte sehen")+'<div style="display:flex;gap:7px">'+sk.map(function(x){return gbChip(x[1],f.seek===x[0],"gbFormSet(\'seek\',\'"+x[0]+"\');gbFormRerender()",col);}).join("")+'</div>';
