@@ -431,8 +431,6 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
   <div class="label" id="add-label">Training wählen:</div>
   <div id="tag-buttons"></div>
   <button id="rest-btn" onclick="markRest()" style="width:100%;padding:14px;border-radius:14px;border:1px solid rgba(46,158,143,0.55);background:linear-gradient(150deg,rgba(46,158,143,0.28),rgba(46,158,143,0.1));color:#3FCDB9;font-size:14px;font-weight:800;cursor:pointer;margin-top:8px">Restday eintragen</button>
-  <div style="margin:22px 0 10px"><div style="font-size:12px;color:var(--muted);font-weight:500;letter-spacing:1px">AKTIVITÄT</div></div>
-  <div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px" id="day-activity"></div>
 </div>
 
 <div id="profile-choice" style="display:none;position:fixed;inset:0;z-index:300;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;padding:24px">
@@ -2980,6 +2978,7 @@ function setNav(id){
   if(btn){if(curTag&&curData&&id!=="session"){btn.style.display="block";btn.style.background=PLAN[curTag]?PLAN[curTag].strip:"#C8F135";}else btn.style.display="none";}
 }
 
+function scrollScreenTop(id){var el=document.getElementById("screen-"+id);if(!el)return;el.scrollTop=0;try{window.scrollTo(0,0);}catch(e){}requestAnimationFrame(function(){el.scrollTop=0;});}
 function returnToSession(){if(curTag&&curData){showScreen("session");setNav("");renderSessionExercises();updateProgress();var btn=document.getElementById("back-to-training");if(btn)btn.style.display="none";}}
 
 function celebrateCalendarDay(ds){
@@ -2989,6 +2988,20 @@ function celebrateCalendarDay(ds){
   var badge=document.createElement("div");
   badge.style.cssText="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:5;pointer-events:none";
   badge.innerHTML='<div style="width:34px;height:34px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;animation:checkpop 0.5s cubic-bezier(0.34,1.56,0.64,1) both;box-shadow:0 3px 14px rgba(200,241,53,0.5)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4.5 12.5L9.5 17.5L19.5 6.5" stroke="#111" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
+  cell.appendChild(badge);
+  setTimeout(function(){
+    badge.style.transition="opacity 0.4s ease";
+    badge.style.opacity="0";
+    setTimeout(function(){badge.remove();},450);
+  },1100);
+}
+function abortCalendarDay(ds){
+  var cell=document.querySelector('[data-ds="'+ds+'"]');
+  if(!cell)return;
+  cell.style.position="relative";
+  var badge=document.createElement("div");
+  badge.style.cssText="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:5;pointer-events:none";
+  badge.innerHTML='<div style="width:34px;height:34px;border-radius:50%;background:#E24B4A;display:flex;align-items:center;justify-content:center;animation:checkpop 0.5s cubic-bezier(0.34,1.56,0.64,1) both;box-shadow:0 3px 14px rgba(226,75,74,0.5)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></div>';
   cell.appendChild(badge);
   setTimeout(function(){
     badge.style.transition="opacity 0.4s ease";
@@ -3017,8 +3030,9 @@ function renderCalendar(){
     el.textContent=day;
     if(month!==curMonth)el.classList.add("other-month");
     var daySess=getDaySessions(ds);var isToday=ds===t;
-    if(daySess.some(function(s){return s.aborted;})){el.style.border="1.5px solid rgba(226,75,74,0.85)";el.style.borderRadius="12px";}
-    if(isToday){var ts2=daySess.filter(function(s){return s.tag&&PLAN[s.tag];});if(ts2.length>0){var tp=PLAN[ts2[0].tag];el.style.background=tp.gradient||tp.strip;}else if(daySess.some(function(s){return s.rest;})){el.style.background="linear-gradient(150deg,#2E9E8F,#3FCDB9)";}else{el.style.background="rgba(255,255,255,0.15)";}el.style.color="#fff";el.style.fontWeight="700";}
+    var abRing=null;
+    if(daySess.some(function(s){return s.aborted;})){abRing=document.createElement("div");abRing.style.cssText="position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;box-sizing:border-box;border:1.5px solid rgba(226,75,74,0.85);border-radius:10px;z-index:-1;pointer-events:none";el.style.isolation="isolate";el.appendChild(abRing);}
+    if(isToday){var ts2=daySess.filter(function(s){return s.tag&&PLAN[s.tag];});var todayBg;if(ts2.length>0){var tp=PLAN[ts2[0].tag];todayBg=tp.gradient||tp.strip;}else if(daySess.some(function(s){return s.rest;})){todayBg="linear-gradient(150deg,#2E9E8F,#3FCDB9)";}else{todayBg="rgba(255,255,255,0.15)";}if(abRing)abRing.style.background=todayBg;else el.style.background=todayBg;el.style.color="#fff";el.style.fontWeight="700";}
     if(daySess.length>0&&!isToday){
       var ts3=daySess.filter(function(s){return s.tag&&PLAN[s.tag];});
       if(ts3.length===0&&daySess.some(function(s){return s.rest;})){
@@ -3173,7 +3187,7 @@ function renderDayActivity(){
 function openDay(date){
   var t=today();selDate=date;
   if(date<t){openDayReview(date);}
-  else{document.getElementById("day-title").textContent=fmtLong(date);var p=date.split("-");document.getElementById("day-sub").textContent=p[2]+". "+MONTHS[p[1]-1]+" "+p[0];showScreen("day");renderDayScreen();}
+  else{document.getElementById("day-title").textContent=fmtLong(date);var p=date.split("-");document.getElementById("day-sub").textContent=p[2]+". "+MONTHS[p[1]-1]+" "+p[0];showScreen("day");renderDayScreen();scrollScreenTop("day");}
 }
 
 function renderDayScreen(){
@@ -3322,7 +3336,7 @@ function startSession(tag){
   document.getElementById("save-btn").style.background=plan.strip;document.getElementById("save-btn").style.color=mgTextOn(plan.strip);
   document.getElementById("sess-back").onclick=backFromSession;
   var btn=document.getElementById("back-to-training");if(btn)btn.style.display="none";
-  renderSessionExercises();showScreen("session");updateProgress();
+  renderSessionExercises();showScreen("session");updateProgress();scrollScreenTop("session");
   try{gtOnStartSession(tag);}catch(e){}
 }
 
@@ -3824,7 +3838,8 @@ function doAbortSession(reason){
   var ov=document.createElement("div");ov.className="saved-overlay";
   ov.innerHTML='<div style="margin-bottom:16px"></div><div style="font-size:20px;font-weight:700;color:#fff;margin-bottom:8px">Abgebrochen</div><div style="font-size:14px;color:#888;margin-bottom:24px">'+curTag+' &#183; '+fmtShort(selDate)+'</div>';
   var abortBtn2=document.createElement("button");abortBtn2.textContent="Okay";abortBtn2.style.cssText="width:200px;padding:14px;border-radius:14px;border:none;background:#E24B4A;color:#fff;font-size:15px;font-weight:600;cursor:pointer";
-  abortBtn2.onclick=function(){this.parentElement.remove();curTag=null;curData=null;showScreen("cal");setNav("cal");renderCalendar();};
+  var abortDs=selDate;
+  abortBtn2.onclick=function(){this.parentElement.remove();curTag=null;curData=null;showScreen("cal");setNav("cal");renderCalendar();abortCalendarDay(abortDs);};
   ov.appendChild(abortBtn2);document.body.appendChild(ov);curTag=null;curData=null;
   var btn=document.getElementById("back-to-training");if(btn)btn.style.display="none";
 }
@@ -3840,7 +3855,7 @@ function checkMilestones(){
 function openReview(sessionKey){currentReviewKey=sessionKey;var s=sessions[sessionKey];if(!s||!s.tag)return;openDayReview(s.date);}
 
 function backfillTraining(){
-  showScreen("day");renderDayScreen();
+  showScreen("day");renderDayScreen();scrollScreenTop("day");
 }
 function openDayReview(date){
   var p=date.split("-");
@@ -3848,7 +3863,6 @@ function openDayReview(date){
   document.getElementById("dr-sub").textContent=p[2]+". "+MONTHS[p[1]-1]+" "+p[0];
   var tracking=document.getElementById("dr-tracking");var items=[];
   if(weightLog[date])items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:11px;font-weight:700;color:var(--muted)">kg</span><div><div style="font-size:11px;color:var(--muted)">Gewicht</div><div style="font-size:14px;font-weight:700">'+parseFloat(weightLog[date]).toFixed(1)+' kg</div></div></div>');
-  if(stepsLog[date]!==undefined)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:11px;font-weight:700;color:var(--muted)">GEH</span><div><div style="font-size:11px;color:var(--muted)">Schritte</div><div style="font-size:14px;font-weight:700">'+stepsLog[date].toLocaleString("de-DE")+'</div></div></div>');
   var ds=getDaySessions(date).filter(function(s){return s.tag&&!s.rest;});
   if(ds.length>0){var s0=ds[0];if(s0.mood)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:20px">'+["","&#128564;","&#128533;","&#128528;","&#128522;","&#128293;"][s0.mood]+'</span><div><div style="font-size:11px;color:var(--muted)">Stimmung</div><div style="font-size:13px;font-weight:600">'+["","Müde","Schlecht","Okay","Gut","Energiegeladen"][s0.mood]+'</div></div></div>');if(s0.periode)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:rgba(155,74,106,0.1);border-radius:10px"><span style="font-size:12px;font-weight:700;color:#9b4a6a">P</span><div><div style="font-size:11px;color:var(--muted)">Periode</div><div style="font-size:13px;font-weight:600;color:#9b4a6a">Ja</div></div></div>');if(s0.dauer)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:12px;font-weight:700;color:var(--muted)">Zeit</span><div><div style="font-size:11px;color:var(--muted)">Dauer</div><div style="font-size:14px;font-weight:700">'+s0.dauer+' Min</div></div></div>');}
   tracking.innerHTML=items.length>0?items.join(""):'<div style="font-size:13px;color:var(--muted)">Keine Daten</div>';
@@ -3932,7 +3946,7 @@ function openDayReview(date){
     bf.onclick=backfillTraining;
     container.appendChild(bf);
   }
-  showScreen("day-review");
+  showScreen("day-review");scrollScreenTop("day-review");
 }
 
 function editSession(){
@@ -3954,7 +3968,7 @@ function editSession(){
   document.getElementById("save-btn").textContent="Änderungen speichern";
   document.getElementById("sess-back").onclick=function(){document.getElementById("save-btn").textContent="Training speichern";showScreen("day-review");};
   var wv=document.getElementById("water-val");if(wv)wv.textContent=waterLiter%1===0?waterLiter+" L":waterLiter.toFixed(1)+" L";
-  isEditMode=true;editKey=currentReviewKey;renderSessionExercises();showScreen("session");updateProgress();
+  isEditMode=true;editKey=currentReviewKey;renderSessionExercises();showScreen("session");updateProgress();scrollScreenTop("session");
   var btn=document.getElementById("back-to-training");if(btn)btn.style.display="none";
 }
 
