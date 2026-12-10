@@ -7277,7 +7277,7 @@ function renderCoachClient(el,c){
     if(c.info.phone)infoBits.push(coachEsc(c.info.phone));
     if(c.info.email)infoBits.push(coachEsc(c.info.email));
     if(infoBits.length)h+='<div style="font-size:11px;color:var(--muted);margin-bottom:8px">'+infoBits.join(" \u00b7 ")+'</div>';
-    h+='<div style="display:flex;align-items:center;gap:8px;padding:8px 11px;background:var(--card2);border-radius:10px"><div style="font-size:10px;font-weight:800;letter-spacing:1px;color:var(--muted)">CODE</div><div style="flex:1;font-size:13.5px;font-weight:800;letter-spacing:2px;color:var(--accent)">'+c.code+'</div><div onclick="qrShowClient('+c.id+')" style="display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:9px;background:var(--card);color:var(--accent);font-size:11px;font-weight:800;cursor:pointer">'+QR_ICON+'QR-Code</div></div>';
+    h+='<div style="display:flex;align-items:center;gap:8px;padding:8px 11px;background:var(--card2);border-radius:10px"><div style="font-size:10px;font-weight:800;letter-spacing:1px;color:var(--muted)">CODE</div><div style="flex:1;font-size:13.5px;font-weight:800;letter-spacing:2px;color:var(--accent)">'+c.code+'</div></div>'+codeActions("coach",c.code,c.id);
     h+='</div>';
     var exN=0;c.days.forEach(function(d){exN+=d.exercises.length;});
     var u=coachUnread(c);
@@ -8563,6 +8563,7 @@ function renderFriends(){
   try{var frPlus=document.querySelector("#fr-head button");if(frPlus)frPlus.style.display=gbT==="friends"?"":"none";}catch(e){}
   if(gbT!=="friends"){el.innerHTML=gbTabsHtml(gbT)+gbTabHtml(gbT);return;}
   var myFc=(csRaw("cloudProfile",{})||{}).friend_code||"";
+  if(!myFc&&window.__STRIVE_NO_CLOUD)myFc="FR-DEMO7";
   if(window.__friendNew){
     h+='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px">';
     h+='<div style="display:flex;gap:8px;margin-bottom:10px">';
@@ -8579,8 +8580,8 @@ function renderFriends(){
     el.innerHTML=h;return;
   }
   if(gbOn())h+=gbTabsHtml("friends");
-  if(frOnline&&myFc){
-    h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:var(--card);border:0.5px solid var(--border);border-radius:12px;margin-bottom:12px"><div><div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase">Dein Freundescode</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">Weitergeben oder als QR-Code zeigen</div></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0"><div style="font-size:16px;font-weight:800;letter-spacing:1px;white-space:nowrap;color:var(--accent);user-select:all;-webkit-user-select:all">'+coachEsc(myFc)+'</div><div onclick="qrShow(\'friend\',\''+cAttr(myFc)+'\')" style="width:34px;height:34px;border-radius:10px;background:var(--card2);color:var(--accent);display:flex;align-items:center;justify-content:center;cursor:pointer">'+QR_ICON+'</div></div></div>';
+  if((frOnline||window.__STRIVE_NO_CLOUD)&&myFc){
+    h+='<div style="padding:12px 14px;background:var(--card);border:0.5px solid var(--border);border-radius:12px;margin-bottom:12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase">Dein Freundescode</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">Kopieren, teilen oder als QR-Code zeigen</div></div><div style="font-size:16px;font-weight:800;letter-spacing:1px;white-space:nowrap;color:var(--accent);user-select:all;-webkit-user-select:all">'+coachEsc(myFc)+'</div></div>'+codeActions("friend",myFc)+'</div>';
   } else if(!frOnline){
     h+='<div style="padding:11px 13px;background:var(--card2);border-radius:12px;font-size:11px;color:var(--muted);line-height:1.55;margin-bottom:12px">Mit einem Online-Konto verbindest du dich per Freundescode und siehst die echten Fortschritte deiner Freunde.</div>';
   }
@@ -10849,6 +10850,37 @@ function qrShowMine(){
   if(!fc&&window.__STRIVE_NO_CLOUD)fc="FR-DEMO7";
   if(fc){qrShow("friend",fc);return;}
   var e=document.getElementById("fr-err");if(e){e.style.color="#ff5050";e.textContent="Deinen Freundescode gibt es mit einem Online-Konto. Bitte mit Internet anmelden.";}
+}
+var COPY_ICON='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
+var SHARE_ICON='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
+function codeActions(kind,code,cid){
+  var k=kind==="friend"?"friend":"coach",cd=String(code||"").replace(/[^A-Za-z0-9-]/g,"");
+  var bs='flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 6px;border-radius:10px;border:none;background:var(--card2);color:var(--text);font-size:12px;font-weight:700;cursor:pointer';
+  var qr=k==="friend"?"qrShow(\'friend\',\'"+cd+"\')":"qrShowClient("+cid+")";
+  return '<div style="display:flex;gap:7px;margin-top:10px">'+
+    '<button onclick="codeCopy(\''+cd+'\',this)" style="'+bs+'">'+COPY_ICON+'<span>Kopieren</span></button>'+
+    '<button onclick="codeShare(\''+k+'\',\''+cd+'\',this)" style="'+bs+'">'+SHARE_ICON+'<span>Teilen</span></button>'+
+    '<button onclick="'+qr+'" style="'+bs+';color:var(--accent)">'+QR_ICON+'<span>QR-Code</span></button></div>';
+}
+function codeCopyText(t){
+  return new Promise(function(res){
+    function fb(){try{var ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);var ok=document.execCommand("copy");ta.remove();res(ok);}catch(e){res(false);}}
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){res(true);},fb);return;}}catch(e){}
+    fb();
+  });
+}
+function codeFlash(btn,txt){
+  if(!btn)return;var sp=btn.querySelector("span");if(!sp)return;
+  if(!btn.dataset.lbl)btn.dataset.lbl=sp.textContent;
+  sp.textContent=txt;btn.style.color="var(--accent)";
+  clearTimeout(btn.__t);btn.__t=setTimeout(function(){sp.textContent=btn.dataset.lbl;btn.style.color="var(--text)";},1600);
+}
+function codeCopy(code,btn){codeCopyText(code).then(function(ok){codeFlash(btn,ok?"Kopiert":"Nicht m\u00f6glich");});}
+function codeShare(kind,code,btn){
+  var url=qrLink(kind,code);
+  var text=kind==="friend"?"Lass uns bei Strive Freunde werden! Mein Freundescode: "+code:"Dein Code f\u00fcr Strive, damit wir verbunden sind: "+code;
+  if(navigator.share){navigator.share({title:"Strive",text:text,url:url}).catch(function(){});return;}
+  codeCopyText(text+"\n"+url).then(function(ok){codeFlash(btn,ok?"Text kopiert":"Nicht m\u00f6glich");});
 }
 function qrClose(){var o=document.getElementById("qr-overlay");if(o)o.remove();}
 function qrShow(kind,code,name){
