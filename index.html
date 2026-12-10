@@ -2753,17 +2753,35 @@ function editBreakFromDay(){
   showBreakEditDialog(hit);
 }
 function showBreakEditDialog(hit,opt){
-  function fmtD(s){var p=s.split("-");return p[2]+"."+p[1]+"."+p[0];}
   var isSick=hit.type==="sick";
+  var MON=["Jan","Feb","M\u00e4rz","Apr","Mai","Juni","Juli","Aug","Sep","Okt","Nov","Dez"];
+  var WD=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+  function dObj(s){var p=s.split("-").map(Number);return new Date(p[0],p[1]-1,p[2],12);}
+  var f=dObj(hit.from),t2=dObj(hit.to);
+  var days=Math.round((t2-f)/86400000)+1;
+  var big=hit.from===hit.to?f.getDate()+". "+MON[f.getMonth()]
+    :(f.getMonth()===t2.getMonth()&&f.getFullYear()===t2.getFullYear()?f.getDate()+". \u2013 "+t2.getDate()+". "+MON[t2.getMonth()]
+    :f.getDate()+". "+MON[f.getMonth()]+" \u2013 "+t2.getDate()+". "+MON[t2.getMonth()]);
+  var sub=days+" "+(days===1?"Tag":"Tage")+" \u00b7 "+(days===1?WD[f.getDay()]:WD[f.getDay()]+" bis "+WD[t2.getDay()]);
+  if(f.getFullYear()!==(new Date()).getFullYear()||t2.getFullYear()!==f.getFullYear())sub+=" \u00b7 "+(f.getFullYear()===t2.getFullYear()?f.getFullYear():f.getFullYear()+"/"+t2.getFullYear());
+  var col=isSick?"#E07B39":"#5B9BF0";
+  var head=isSick?"linear-gradient(160deg,#4a2e1a,#2a1c12)":"linear-gradient(160deg,#1f3352,#16202f)";
+  var subCol=isSick?"#d9b49a":"#9fb2cc";
   var overlay=document.createElement("div");
-  overlay.style.cssText="position:fixed;inset:0;z-index:600;background:rgba(0,0,0,0.66);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:28px";
+  overlay.id="break-edit-ov";
+  overlay.style.cssText="position:fixed;inset:0;z-index:600;background:rgba(0,0,0,0.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:28px";
   var box=document.createElement("div");
-  box.style.cssText="background:var(--card);border:0.5px solid var(--border);border-radius:24px;padding:26px 22px 20px;max-width:320px;width:100%;text-align:center;animation:confirmpop 0.28s cubic-bezier(0.21,1.02,0.73,1) both;box-shadow:0 20px 60px rgba(0,0,0,0.5)";
-  box.innerHTML='<div style="font-size:16px;font-weight:800;margin-bottom:6px">'+(isSick?"Krank/Verletzt":"Geplante Pause")+'</div>'
-    +'<div style="font-size:13px;color:var(--muted);margin-bottom:20px">'+fmtD(hit.from)+' — '+fmtD(hit.to)+'</div>';
+  box.style.cssText="width:100%;max-width:330px;background:var(--card);border-radius:26px;overflow:hidden;border:0.5px solid var(--border);box-shadow:0 24px 60px rgba(0,0,0,0.55);animation:confirmpop 0.28s cubic-bezier(0.21,1.02,0.73,1) both";
+  box.innerHTML='<div style="position:relative;padding:24px 22px 20px;background:'+head+'">'
+    +'<button id="break-edit-x" aria-label="Schlie\u00dfen" style="position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;border:none;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#e0e4ea" stroke-width="3" stroke-linecap="round"/></svg></button>'
+    +'<div style="display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:1.2px;color:'+col+';background:'+(isSick?"rgba(224,123,57,0.16)":"rgba(91,155,240,0.15)")+';padding:5px 10px;border-radius:20px;margin-bottom:12px">'+(isSick?"KRANK / VERLETZT":"URLAUB / PAUSE")+'</div>'
+    +'<div style="font-size:26px;font-weight:800;color:#fff;letter-spacing:-0.5px">'+big+'</div>'
+    +'<div style="font-size:13px;color:'+subCol+';margin-top:4px">'+sub+'</div>'
+    +'</div>';
+  var row=document.createElement("div");row.style.cssText="display:flex;gap:10px;padding:18px";
   var editBtn=document.createElement("button");
-  editBtn.textContent="Zeitraum ändern";
-  editBtn.style.cssText="width:100%;padding:14px;border-radius:14px;border:none;background:var(--accent);color:#111;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:8px";
+  editBtn.textContent="\u00c4ndern";
+  editBtn.style.cssText="flex:1;padding:14px;border-radius:14px;border:none;background:var(--card2);color:var(--text);font-size:14.5px;font-weight:700;cursor:pointer";
   editBtn.onclick=function(){
     overlay.remove();
     saveBreaks(getBreaks().filter(function(x){return !(x.from===hit.from&&x.to===hit.to);}));
@@ -2777,21 +2795,19 @@ function showBreakEditDialog(hit,opt){
     renderCalendar();
   };
   var delBtn=document.createElement("button");
-  delBtn.textContent="Löschen";
-  delBtn.style.cssText="width:100%;padding:14px;border-radius:14px;border:none;background:rgba(255,80,80,0.15);color:#ff5050;font-size:14px;font-weight:700;cursor:pointer";
+  delBtn.textContent="L\u00f6schen";
+  delBtn.style.cssText="flex:1;padding:14px;border-radius:14px;border:none;background:rgba(255,90,90,0.14);color:#ff5a5a;font-size:14.5px;font-weight:700;cursor:pointer";
   delBtn.onclick=function(){
     saveBreaks(getBreaks().filter(function(x){return !(x.from===hit.from&&x.to===hit.to);}));
     overlay.remove();
     renderCalendar();
   };
-  var cancelBtn=document.createElement("button");
-  cancelBtn.textContent="Abbrechen";
-  cancelBtn.style.cssText="width:100%;padding:12px;border:none;background:none;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;margin-top:4px";
-  cancelBtn.onclick=function(){overlay.remove();};
-  box.appendChild(editBtn);if(!(opt&&opt.noDelete))box.appendChild(delBtn);box.appendChild(cancelBtn);
+  row.appendChild(editBtn);if(!(opt&&opt.noDelete))row.appendChild(delBtn);
+  box.appendChild(row);
   overlay.appendChild(box);
   overlay.onclick=function(e){if(e.target===overlay)overlay.remove();};
   document.body.appendChild(overlay);
+  var xb=document.getElementById("break-edit-x");if(xb)xb.onclick=function(){overlay.remove();};
 }
 // Lang auf einen Tag druecken: Zeitraum ziehen, dann Urlaub oder Krank waehlen
 (function(){
