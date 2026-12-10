@@ -1637,6 +1637,7 @@ function renderPlanEdit(){
       html+='<button onclick="openPlanEditDay(this.getAttribute(\'data-tag\'))" data-tag="'+tag+'" style="flex:1;padding:9px;border-radius:10px;border:none;background:var(--accent);color:#111;font-size:12px;font-weight:600;cursor:pointer">+ Übung</button>';
       html+='<button onclick="openAddMuscle(this.getAttribute(\'data-tag\'))" data-tag="'+tag+'" style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--accent);background:transparent;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer">+ Muskel</button>';
       html+='</div>';
+      if(!window.__coachPlanCtx&&plan.exercises.length)html+='<button onclick="planShareOpen({tag:this.getAttribute(\'data-tag\')})" data-tag="'+cAttr(tag)+'" style="width:100%;padding:9px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;margin-bottom:10px">An Freunde schicken</button>';
       plan.exercises.forEach(function(ex,ei){
         var exPauseP=ex.pause||90;
         html+='<div class="pe-ex-wrap" data-tag="'+tag+'" data-idx="'+ei+'" style="position:relative;border-radius:12px;overflow:hidden;margin-bottom:6px">';
@@ -8296,7 +8297,8 @@ function renderFriends(){
   var frDet=window.__friendDetail?csCloudFriends().concat(userFriends).filter(function(f){return String(f.id)===String(window.__friendDetail);})[0]:null;
   if(window.__friendDetail&&!frDet)window.__friendDetail=null;
   var frRq=frReqs();
-  if(window.__frReqView&&!frRq.incoming.length&&!frRq.outgoing.length)window.__frReqView=false;
+  var frPs=psList();
+  if(window.__frReqView&&!frRq.incoming.length&&!frRq.outgoing.length&&!frPs.length)window.__frReqView=false;
   var frSub=!!frDet||!!window.__frReqView;
   ["fr-back","fr-head"].forEach(function(id){var x=document.getElementById(id);if(x)x.style.display=frSub?"none":(id==="fr-head"?"flex":"block");});
   if(frDet){el.innerHTML=friendDetailHtml(frDet);try{window.scrollTo(0,0);}catch(e){}return;}
@@ -8325,8 +8327,8 @@ function renderFriends(){
   if(window.__frNote){
     h+='<div style="padding:11px 13px;background:var(--card2);border-radius:12px;font-size:11.5px;color:var(--text);line-height:1.55;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start"><div style="flex:1">'+coachEsc(window.__frNote)+'</div><div onclick="window.__frNote=null;renderFriends()" style="color:var(--muted);font-size:13px;cursor:pointer;padding:0 2px">\u2715</div></div>';
   }
-  if(frRq.incoming.length||frRq.outgoing.length){
-    var nIn=frRq.incoming.length,nOut=frRq.outgoing.length;
+  if(frRq.incoming.length||frRq.outgoing.length||frPs.length){
+    var nIn=frRq.incoming.length+frPs.length,nOut=frRq.outgoing.length;
     var sub=nIn?(nIn===1?"1 neue Anfrage":nIn+" neue Anfragen"):(nOut===1?"1 gesendete Anfrage wartet":nOut+" gesendete Anfragen warten");
     h+='<div onclick="friendReqsOpen()" style="background:var(--card);border-radius:16px;border:'+(nIn?'1.5px solid var(--accent)':'0.5px solid var(--border)')+';padding:12px 14px;margin-bottom:18px;display:flex;align-items:center;gap:12px;cursor:pointer">';
     h+='<div style="width:40px;height:40px;border-radius:50%;background:rgba(200,241,53,0.18);display:flex;align-items:center;justify-content:center;color:var(--accent);flex-shrink:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 19c0-3.5 2.9-5.8 6.5-5.8 1.3 0 2.5.3 3.5.8"/><path d="M18 14v6M15 17h6"/></svg></div>';
@@ -8415,6 +8417,10 @@ function friendDetailHtml(f){
     }
   }
   h+='</div>';
+  h+='<div onclick="planShareOpen({friend:\''+gtEsc(String(f.id))+'\'})" style="display:flex;align-items:center;gap:12px;background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:14px;cursor:pointer">';
+  h+='<div style="width:36px;height:36px;border-radius:11px;background:rgba(200,241,53,0.16);color:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/></svg></div>';
+  h+='<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">Trainingsplan schicken</div><div style="font-size:11.5px;color:var(--muted);margin-top:1px">Schick '+gtEsc(gtFirst(f.name))+' einen deiner Trainingstage</div></div>';
+  h+='<div style="font-size:20px;color:var(--muted2);line-height:1">\u203a</div></div>';
   // Trainingsplan mit Bestleistungen
   var plan=Array.isArray(f.plan)?f.plan:[];
   if(plan.length){
@@ -8803,7 +8809,106 @@ function csFriendsPull(sb,uid){
 // --- Freundschaftsanfragen ---
 function frReqs(){try{var a=JSON.parse(localStorage.getItem("friendReqs")||"{}");return {incoming:Array.isArray(a.incoming)?a.incoming:[],outgoing:Array.isArray(a.outgoing)?a.outgoing:[]};}catch(e){return {incoming:[],outgoing:[]};}}
 function frReqsSave(r){localStorage.setItem("friendReqs",JSON.stringify({incoming:r.incoming||[],outgoing:r.outgoing||[]}));}
-function frReqCount(){return frReqs().incoming.length;}
+function frReqCount(){return frReqs().incoming.length+psList().length;}
+// --- Trainingsplaene teilen ---
+function psList(){try{var a=JSON.parse(localStorage.getItem("planShares")||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}}
+function psSave(a){localStorage.setItem("planShares",JSON.stringify(a||[]));}
+function csPlanSharesPull(sb,uid){
+  return sb.from("plan_shares").select("id,from_name,title,plan,created_at").eq("to_id",uid).order("created_at",{ascending:false}).then(function(res){
+    if(!res||res.error)return false;
+    var list=(res.data||[]).map(function(r){return {id:r.id,from:r.from_name||"",title:r.title||"",plan:r.plan||{}};});
+    var before=localStorage.getItem("planShares")||"[]";
+    var js=JSON.stringify(list);localStorage.setItem("planShares",js);
+    return js!==before;
+  },function(){return false;});
+}
+function psClean(x,n){return String(x==null?"":x).replace(/[<>"'&\\`]/g,"").trim().slice(0,n);}
+function psHex(c){return /^#[0-9a-fA-F]{3,6}$/.test(String(c||""))?c:null;}
+function psPack(day){
+  var cols=(day.mgCols&&day.mgCols.length?day.mgCols:[day.strip,day.strip2]).filter(psHex).slice(0,6);
+  return {title:psClean(day.title,60),mgCols:cols,exercises:(day.exercises||[]).slice(0,40).map(function(e){return {name:psClean(e.name,80),sets:parseInt(e.sets)||3,reps:psClean(e.reps,12),pause:parseInt(e.pause)||90,type:psClean(e.type,12),muscle:psClean(e.muscle,30)};})};
+}
+function psToDay(pl){
+  pl=pl||{};
+  var title=psClean(pl.title,60)||"Trainingstag";
+  var cols=(Array.isArray(pl.mgCols)?pl.mgCols:[]).filter(psHex).slice(0,6);if(!cols.length)cols=["#C8F135"];
+  var ex=(Array.isArray(pl.exercises)?pl.exercises:[]).slice(0,40).map(function(e){e=e||{};var t=psClean(e.type,12);return {name:psClean(e.name,80),sets:Math.max(1,Math.min(12,parseInt(e.sets)||3)),reps:psClean(e.reps,12)||"10",pause:Math.max(15,Math.min(600,parseInt(e.pause)||90)),type:/^(compound|iso|finish)$/.test(t)?t:"iso",muscle:psClean(e.muscle,30)};}).filter(function(e){return e.name;});
+  var gradient=cols.length===1?"linear-gradient(135deg,"+cols[0]+","+cols[0]+")":"linear-gradient(135deg,"+cols.join(",")+")";
+  return {title:title,strip:cols[0],strip2:cols[1]||cols[0],mgCols:cols,gradient:gradient,badge:"rgba(255,255,255,0.1)",badgeText:"#fff",bg:"var(--card)",exercises:ex};
+}
+function planShareAnswer(id,accept){
+  var list=psList();
+  var it=list.filter(function(x){return String(x.id)===String(id);})[0];
+  psSave(list.filter(function(x){return String(x.id)!==String(id);}));
+  if(accept&&it){
+    var day=psToDay(it.plan);
+    var key=day.title,n=1;while(PLAN[key]){n++;key=day.title+" ("+n+")";}
+    PLAN[key]=day;
+    try{localStorage.setItem("userPlan",JSON.stringify(PLAN));}catch(e){}
+    gtToast("\u201e"+day.title+"\u201c ist jetzt in deinen Trainingspl\u00e4nen");
+  }
+  if(csUid()&&window.__sb)try{window.__sb.from("plan_shares").delete().eq("id",id).then(function(){},function(){});}catch(e){}
+  renderFriends();renderStartSettings();
+}
+function planShareOpen(opt){
+  opt=opt||{};
+  var ov=document.createElement("div");ov.id="ps-ov";
+  ov.style.cssText="position:fixed;inset:0;z-index:600;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center";
+  ov.onclick=function(e){if(e.target===ov)ov.remove();};
+  var box=document.createElement("div");
+  box.style.cssText="background:var(--card);border-top:0.5px solid var(--border);border-radius:24px 24px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));width:100%;max-width:480px;max-height:80vh;overflow-y:auto;animation:confirmpop 0.25s ease both";
+  var h='<div style="width:38px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 16px"></div>';
+  var online=!!csUid()||!!window.__STRIVE_NO_CLOUD;
+  var friends=gtFriends();
+  var fr=opt.friend?friends.filter(function(f){return String(f.id)===String(opt.friend);})[0]:null;
+  h+='<div style="font-size:19px;font-weight:800;letter-spacing:-0.3px">'+(fr?'Plan an '+gtEsc(gtFirst(fr.name))+' schicken':'Plan an Freunde schicken')+'</div>';
+  h+='<div style="font-size:12.5px;color:var(--muted);line-height:1.5;margin:4px 0 16px">'+(fr?'W\u00e4hle die Trainingstage aus. ':'')+'Sobald die Anfrage angenommen wird, erscheint eine Kopie in den Trainingspl\u00e4nen.</div>';
+  var rows=[];
+  if(!online){
+    h+='<div style="padding:13px;background:var(--card2);border-radius:12px;font-size:12.5px;color:var(--muted);line-height:1.5">Daf\u00fcr brauchst du ein Online-Konto.</div>';
+  } else if(fr){
+    Object.keys(PLAN).forEach(function(k){var d=PLAN[k];if(d&&d.exercises&&d.exercises.length)rows.push({v:k,t:d.title||k,s:d.exercises.length+" \u00dcbungen",c:psHex(d.strip)||"#C8F135"});});
+    if(!rows.length)h+='<div style="padding:13px;background:var(--card2);border-radius:12px;font-size:12.5px;color:var(--muted);line-height:1.5">Du hast noch keine Trainingstage mit \u00dcbungen.</div>';
+  } else {
+    friends.forEach(function(f){rows.push({v:String(f.id),t:f.name,ini:gtIni(f.name)});});
+    if(!rows.length)h+='<div style="padding:13px;background:var(--card2);border-radius:12px;font-size:12.5px;color:var(--muted);line-height:1.5">Noch keine Freunde verbunden.</div>';
+  }
+  rows.forEach(function(r){
+    h+='<label style="display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:0.5px solid var(--border);cursor:pointer">';
+    if(r.ini)h+='<div style="width:38px;height:38px;border-radius:50%;background:rgba(200,241,53,0.16);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0">'+gtEsc(r.ini)+'</div>';
+    else h+='<div style="width:4px;height:30px;border-radius:3px;background:'+r.c+';flex-shrink:0"></div>';
+    h+='<div style="flex:1;min-width:0"><div style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+gtEsc(r.t)+'</div>'+(r.s?'<div style="font-size:11px;color:var(--muted);margin-top:1px">'+r.s+'</div>':'')+'</div>';
+    h+='<input type="checkbox" class="ps-cb" value="'+gtEsc(r.v)+'" style="width:22px;height:22px;accent-color:#C8F135;cursor:pointer">';
+    h+='</label>';
+  });
+  if(rows.length){
+    h+='<div id="ps-err" style="font-size:11.5px;color:#ff5050;min-height:15px;margin:10px 0 4px"></div>';
+    h+='<button id="ps-btn" onclick="planShareSend()" style="width:100%;padding:15px;border-radius:14px;border:none;background:var(--accent);color:#111;font-size:15px;font-weight:800;cursor:pointer">Schicken</button>';
+  }
+  h+='<button onclick="var o=document.getElementById(\'ps-ov\');if(o)o.remove()" style="width:100%;margin-top:8px;padding:12px;border-radius:14px;border:none;background:none;color:var(--muted);font-size:13.5px;font-weight:600;cursor:pointer">Schlie\u00dfen</button>';
+  box.innerHTML=h;ov.appendChild(box);document.body.appendChild(ov);
+  window.__psCtx=fr?{friend:String(fr.id),name:fr.name}:{tag:opt.tag};
+}
+function planShareSend(){
+  var ctx=window.__psCtx||{};
+  var vals=[].slice.call(document.querySelectorAll(".ps-cb")).filter(function(c){return c.checked;}).map(function(c){return c.value;});
+  var err=document.getElementById("ps-err"),btn=document.getElementById("ps-btn");
+  if(!vals.length){if(err)err.textContent=ctx.friend?"Bitte w\u00e4hle mindestens einen Trainingstag.":"Bitte w\u00e4hle mindestens einen Freund.";return;}
+  var pairs=[];
+  if(ctx.friend)vals.forEach(function(k){if(PLAN[k])pairs.push({to:ctx.friend,day:PLAN[k]});});
+  else if(PLAN[ctx.tag])vals.forEach(function(fid){pairs.push({to:fid,day:PLAN[ctx.tag]});});
+  if(!pairs.length)return;
+  if(btn){btn.disabled=true;btn.textContent="Wird geschickt \u2026";}
+  function finish(ok){
+    if(!ok){if(btn){btn.disabled=false;btn.textContent="Schicken";}if(err)err.textContent="Gerade keine Verbindung. Bitte nochmal versuchen.";return;}
+    var o=document.getElementById("ps-ov");if(o)o.remove();
+    gtToast(pairs.length>1?"Pl\u00e4ne verschickt":"Plan verschickt");
+  }
+  if(!csUid()){finish(!!window.__STRIVE_NO_CLOUD);return;}
+  var me=gtMyName();
+  Promise.all(pairs.map(function(pr){var pk=psPack(pr.day);return window.__sb.rpc("strive_plan_send",{p_to:pr.to,p_name:me,p_title:pk.title,p_plan:pk}).then(function(r){return !!(r&&!r.error&&r.data&&!r.data.error);},function(){return false;});}))
+    .then(function(rs){finish(rs.every(function(x){return x;}));},function(){finish(false);});
+}
 function csFriendReqsPull(sb){
   return sb.rpc("strive_friend_requests").then(function(res){
     if(!res||res.error||!res.data)return false;
@@ -8819,8 +8924,24 @@ function friendReqsClose(){window.__frReqView=false;renderFriends();}
 function friendReqsHtml(r){
   var h='<div onclick="friendReqsClose()" style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:18px;cursor:pointer">\u2039 Freunde</div>';
   h+='<div class="heading" style="margin-bottom:16px">Anfragen</div>';
+  var ps=psList();
+  if(ps.length){
+    h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:0 4px 8px;display:flex;align-items:center;gap:7px">Trainingspl\u00e4ne<span style="min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:#111;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;letter-spacing:0">'+ps.length+'</span></div>';
+    ps.forEach(function(it){
+      var d=psToDay(it.plan),pi=gtEsc(String(it.id));
+      h+='<div style="background:var(--card);border-radius:16px;border:1.5px solid var(--accent);overflow:hidden;margin-bottom:8px">';
+      h+='<div style="padding:12px 14px;background:'+d.gradient+'"><div style="font-size:15px;font-weight:800;color:#fff">'+gtEsc(d.title)+'</div><div style="font-size:11.5px;color:rgba(255,255,255,0.8);margin-top:2px">von '+gtEsc(it.from||"einem Freund")+' \u00b7 '+d.exercises.length+' \u00dcbungen</div></div>';
+      h+='<div style="padding:10px 14px 12px">';
+      d.exercises.slice(0,8).forEach(function(e){h+='<div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:3px 0"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+gtEsc(e.name)+'</span><span style="color:var(--muted);flex-shrink:0">'+e.sets+' \u00d7 '+gtEsc(e.reps)+'</span></div>';});
+      if(d.exercises.length>8)h+='<div style="font-size:11px;color:var(--muted);padding-top:2px">+ '+(d.exercises.length-8)+' weitere</div>';
+      h+='<div style="display:flex;gap:8px;margin-top:11px">';
+      h+='<button onclick="planShareAnswer(\''+pi+'\',false)" style="flex:1;padding:10px;border-radius:11px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer">Ablehnen</button>';
+      h+='<button onclick="planShareAnswer(\''+pi+'\',true)" style="flex:1;padding:10px;border-radius:11px;border:none;background:var(--accent);color:#111;font-size:12.5px;font-weight:800;cursor:pointer">Annehmen</button>';
+      h+='</div></div></div>';
+    });
+  }
   if(r.incoming.length){
-    h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:0 4px 8px;display:flex;align-items:center;gap:7px">Erhalten<span style="min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:#111;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;letter-spacing:0">'+r.incoming.length+'</span></div>';
+    h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:0 4px 8px;display:flex;align-items:center;gap:7px;'+(ps.length?'margin-top:18px;':'')+'">Freundschaftsanfragen<span style="min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:#111;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;letter-spacing:0">'+r.incoming.length+'</span></div>';
     r.incoming.forEach(function(q){
       var qi=gtEsc(String(q.id));
       h+='<div style="background:var(--card);border-radius:16px;border:1.5px solid var(--accent);padding:12px 14px;margin-bottom:8px">';
@@ -8910,6 +9031,7 @@ function csSync(){
    .then(function(){return csProfileSync(sb,uid);}).then(mark)
    .then(function(){return csFriendsPull(sb,uid);}).then(mark)
    .then(function(){return csFriendReqsPull(sb);}).then(mark)
+   .then(function(){return csPlanSharesPull(sb,uid);}).then(mark)
    .then(function(){return csProPull(sb);}).then(mark);
   p.then(function(){window.__cs.busy=false;if(changed||window.__cs.pendingRender)csRefreshViews();},
          function(){window.__cs.busy=false;});
