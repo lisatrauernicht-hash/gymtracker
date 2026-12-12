@@ -3158,6 +3158,7 @@ function initApp(){
   var d=new Date();curYear=d.getFullYear();curMonth=d.getMonth()+1;
   showScreen("cal");setNav("cal");renderCalendar();
   try{mcCoachPlanNoteUpdate();}catch(e){}
+  setTimeout(function(){try{mqMaybeShow(false);}catch(e){}},900);
 }
 
 function showScreen(id){
@@ -9363,6 +9364,100 @@ function csSync(){
 window.__gt={sid:null,role:null,tag:null,date:null,title:"",hostName:"",members:[],ignore:{},sig:"",poll:null,tick:null,lastBeat:0,planSig:"",invites:[],live:{},seenInv:{},prevEx:-1,joinedNames:{}};
 var GT_MIN_PAUSE=60;
 // Privatsph\u00e4re: Freunde sehen einen gr\u00fcnen Punkt, wenn man trainiert (abschaltbar)
+// Morgen-Abfrage: optional (Einstellungen), fragt beim ersten Öffnen am Morgen erst nach Schlaf, dann nach Gewicht
+function mqEnabled(){try{return localStorage.getItem("morningAsk")==="1";}catch(e){return false;}}
+function mqToggle(){
+  var on=!mqEnabled();
+  try{localStorage.setItem("morningAsk",on?"1":"0");}catch(e){}
+  try{renderSettingsPage();}catch(e){}
+  if(on){try{localStorage.removeItem("morningAskDone");}catch(e){}setTimeout(function(){mqMaybeShow(true);},250);}
+}
+function mqNeedSleep(){var e=sleepLog[today()];return !(e&&e.h>0);}
+function mqNeedWeight(){return !(weightLog[today()]>0);}
+function mqMaybeShow(force){
+  if(!mqEnabled())return;
+  if(localStorage.getItem("onboardingDone")!=="1")return;
+  var cox=document.getElementById("coach-overlay");if(cox&&cox.style.display&&cox.style.display!=="none")return;
+  if(document.getElementById("mq-overlay"))return;
+  var ag=document.getElementById("auth-gate");if(ag&&ag.style.display&&ag.style.display!=="none")return;
+  var pcx=document.getElementById("profile-choice");if(pcx&&pcx.style.display&&pcx.style.display!=="none")return;
+  var t=today();
+  if(!force){
+    if(localStorage.getItem("morningAskDone")===t)return;
+    var hr=new Date().getHours();if(hr<4||hr>=14)return;
+  }
+  if(!mqNeedSleep()&&!mqNeedWeight()){try{localStorage.setItem("morningAskDone",t);}catch(e){}return;}
+  try{localStorage.setItem("morningAskDone",t);}catch(e){}
+  var ov=document.createElement("div");ov.id="mq-overlay";
+  ov.style.cssText="position:fixed;inset:0;z-index:460;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px";
+  document.body.appendChild(ov);
+  window.__mqW=null;
+  mqStep(mqNeedSleep()?"sleep":"weight");
+}
+function mqClose(){var o=document.getElementById("mq-overlay");if(o)o.remove();try{renderCalendar();}catch(e){}try{if(document.getElementById("gw-display"))renderGewichtDisplay();}catch(e){}}
+function mqNext(from){if(from==="sleep"&&mqNeedWeight())mqStep("weight");else mqClose();}
+function mqStep(step){
+  var ov=document.getElementById("mq-overlay");if(!ov)return;
+  if(step==="sleep")window.__mqTwo=mqNeedWeight();
+  var h='<div style="width:100%;max-width:360px;background:var(--card);border:0.5px solid var(--border);border-radius:22px;padding:22px 20px 18px;box-sizing:border-box">';
+  var dots=window.__mqTwo?'<div style="display:flex;gap:5px">'+['sleep','weight'].map(function(k){return '<div style="width:'+(k===step?'18':'6')+'px;height:6px;border-radius:3px;background:'+(k===step?'var(--accent)':'rgba(255,255,255,0.18)')+'"></div>';}).join("")+'</div>':'<div></div>';
+  h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><div style="font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--muted)">GUTEN MORGEN</div>'+dots+'</div>';
+  var inp='width:100%;box-sizing:border-box;padding:13px 10px;border-radius:12px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:22px;font-weight:800;text-align:center;outline:none';
+  if(step==="sleep"){
+    var lastBed="23:00",lastWake="07:00";
+    var ks=Object.keys(sleepLog).sort();
+    for(var i=ks.length-1;i>=0;i--){if(sleepLog[ks[i]].bed){lastBed=sleepLog[ks[i]].bed;lastWake=sleepLog[ks[i]].wake;break;}}
+    var now=new Date();var nowS=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+    h+='<div style="font-size:21px;font-weight:800;margin-bottom:4px">Wie hast du geschlafen?</div>';
+    h+='<div style="font-size:12.5px;color:var(--muted);margin-bottom:16px">Wann bist du eingeschlafen und wann aufgewacht?</div>';
+    h+='<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">';
+    h+='<div style="flex:1"><div style="font-size:10px;color:var(--muted);margin-bottom:5px;letter-spacing:1px;font-weight:600">EINGESCHLAFEN</div><input type="text" inputmode="numeric" maxlength="5" id="mq-bed" value="'+lastBed+'" oninput="slFmt(this)" style="'+inp+'"></div>';
+    h+='<div style="color:var(--muted);font-size:14px;padding-top:18px">→</div>';
+    h+='<div style="flex:1"><div style="font-size:10px;color:var(--muted);margin-bottom:5px;letter-spacing:1px;font-weight:600">AUFGEWACHT</div><input type="text" inputmode="numeric" maxlength="5" id="mq-wake" value="'+(now.getHours()<12?nowS:lastWake)+'" oninput="slFmt(this)" style="'+inp+'"></div>';
+    h+='</div>';
+    h+='<div id="mq-err" style="font-size:11px;color:#ff5050;min-height:15px;margin-bottom:8px"></div>';
+    h+='<button onclick="mqSaveSleep()" style="width:100%;padding:14px;border-radius:13px;border:none;background:var(--accent);color:#111;font-size:14px;font-weight:800;cursor:pointer">'+(window.__mqTwo?'Weiter':'Speichern')+'</button>';
+    h+='<button onclick="mqNext(\'sleep\')" style="width:100%;padding:12px;margin-top:6px;border-radius:13px;border:none;background:none;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer">Überspringen</button>';
+  } else {
+    if(window.__mqW==null){var wk=Object.keys(weightLog).sort();window.__mqW=wk.length?parseFloat(weightLog[wk[wk.length-1]]):70.0;}
+    var wk2=Object.keys(weightLog).filter(function(k){return k<today();}).sort();
+    var last=wk2.length?parseFloat(weightLog[wk2[wk2.length-1]]):null;
+    var rb='width:52px;height:52px;border-radius:50%;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:24px;font-weight:700;cursor:pointer;flex-shrink:0';
+    h+='<div style="font-size:21px;font-weight:800;margin-bottom:4px">Dein Gewicht heute</div>';
+    h+='<div style="font-size:12.5px;color:var(--muted);margin-bottom:18px">'+(last!=null?'Zuletzt: '+last.toFixed(1).replace(".",",")+' kg am '+fmtShort(wk2[wk2.length-1]):'Am besten morgens, vor dem Frühstück.')+'</div>';
+    h+='<div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">';
+    h+='<button onclick="mqW(-0.1)" style="'+rb+'">−</button>';
+    h+='<div style="flex:1;text-align:center"><input type="text" inputmode="decimal" id="mq-weight" value="'+window.__mqW.toFixed(1).replace(".",",")+'" oninput="mqWType(this)" style="width:100%;box-sizing:border-box;background:none;border:none;color:var(--text);font-size:40px;font-weight:800;letter-spacing:-1px;text-align:center;outline:none;padding:0"><div style="font-size:12px;color:var(--muted);font-weight:700;margin-top:-2px">kg</div></div>';
+    h+='<button onclick="mqW(0.1)" style="'+rb+'">+</button>';
+    h+='</div>';
+    h+='<button onclick="mqSaveWeight()" style="width:100%;padding:14px;border-radius:13px;border:none;background:var(--accent);color:#111;font-size:14px;font-weight:800;cursor:pointer">Speichern</button>';
+    h+='<button onclick="mqClose()" style="width:100%;padding:12px;margin-top:6px;border-radius:13px;border:none;background:none;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer">Überspringen</button>';
+  }
+  h+='</div>';
+  ov.innerHTML=h;
+}
+function mqW(d){var v=Math.round(((window.__mqW||0)+d)*10)/10;if(v<20)v=20;if(v>400)v=400;window.__mqW=v;var el=document.getElementById("mq-weight");if(el)el.value=v.toFixed(1).replace(".",",");}
+function mqWType(inp){var v=parseFloat(String(inp.value).replace(",","."));if(!isNaN(v))window.__mqW=v;}
+function mqSaveSleep(){
+  var bed=slParseTime((document.getElementById("mq-bed")||{}).value),wake=slParseTime((document.getElementById("mq-wake")||{}).value);
+  var er=document.getElementById("mq-err");
+  if(!bed||!wake){if(er)er.textContent="Bitte gültige Zeiten eingeben, z. B. 23:15 und 06:45.";return;}
+  var d=today();
+  sleepLog[d]={h:sleepHoursCalc(bed,wake),bed:bed,wake:wake};
+  if(window.__slEdit)delete window.__slEdit[d];
+  saveSleepLog();
+  try{renderSleepCard("gw-sleep-card",d);renderSleepHistory();}catch(e){}
+  mqNext("sleep");
+}
+function mqSaveWeight(){
+  var el=document.getElementById("mq-weight");if(el)mqWType(el);
+  var v=Math.round((window.__mqW||0)*10)/10;
+  if(!(v>=20&&v<=400)){if(el)el.style.color="#ff5050";return;}
+  weightLog[today()]=v;saveWL();
+  try{renderGewichtHistory();}catch(e){}
+  mqClose();
+}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(function(){try{if(document.getElementById("bottom-nav").style.display==="flex")mqMaybeShow(false);}catch(e){}},600);});
 function gtShowLive(){try{return localStorage.getItem("gtShowLive")!=="0";}catch(e){return true;}}
 function gtToggleLive(){
   var on=!gtShowLive();
@@ -10263,7 +10358,8 @@ function renderSettingsPage(){
     idea:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
     user:'<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
     chev:'<path d="M9 6l6 6-6 6"/>',
-    star:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'
+    star:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
   };
   function ic(n,s){return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+P[n]+'</svg>';}
   function tile(icon,t,s,act,hl,wide,badge,bcol){
@@ -10309,6 +10405,8 @@ function renderSettingsPage(){
   h+='<div style="background:var(--card);border:0.5px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:12px">';
   var on=gtShowLive();
   h+=lrow("eye","Zeigen, wenn ich trainiere","",'<div id="gt-live-switch" style="flex-shrink:0;width:44px;height:26px;border-radius:13px;background:'+(on?'var(--accent)':'var(--card2)')+';border:0.5px solid var(--border);position:relative;transition:background 0.2s"><div style="position:absolute;top:2px;left:'+(on?'20':'2')+'px;width:22px;height:22px;border-radius:50%;background:'+(on?'#111':'var(--muted)')+';transition:left 0.2s"></div></div>',"gtToggleLive()");
+  var mqOn=mqEnabled();
+  h+=sep+lrow("sun","Morgens nach Schlaf & Gewicht fragen","Beim ersten \u00d6ffnen am Morgen",'<div id="mq-switch" style="flex-shrink:0;width:44px;height:26px;border-radius:13px;background:'+(mqOn?'var(--accent)':'var(--card2)')+';border:0.5px solid var(--border);position:relative;transition:background 0.2s"><div style="position:absolute;top:2px;left:'+(mqOn?'20':'2')+'px;width:22px;height:22px;border-radius:50%;background:'+(mqOn?'#111':'var(--muted)')+';transition:left 0.2s"></div></div>',"mqToggle()");
   h+=sep+lrow("star","Extras",gbExtrasSub(),chev,"gbOpenExtras()");
   h+=sep+lrow("idea","Verbesserungsvorschläge","",chev,"openIdeas()");
   h+='</div>';
@@ -10620,6 +10718,7 @@ function chooseProfile(w){
   var pc=document.getElementById("profile-choice");
   if(pc)pc.style.display="none";
   if(w==="coach")openCoach();
+  else setTimeout(function(){try{mqMaybeShow(false);}catch(e){}},500);
 }
 (function(){
   try{
