@@ -592,8 +592,14 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
   <div id="settings-content"></div>
 </div>
 
-<div class="screen" id="screen-extras">
+<div class="screen" id="screen-prefs">
   <div class="nav-back" onclick="openSettingsPage()" style="margin-bottom:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+  <div style="font-size:26px;font-weight:800;margin:2px 2px 18px">Einstellungen</div>
+  <div id="prefs-content"></div>
+</div>
+
+<div class="screen" id="screen-extras">
+  <div class="nav-back" onclick="openPrefsPage()" style="margin-bottom:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
   <div id="extras-content"></div>
 </div>
 
@@ -10205,6 +10211,7 @@ function renderSettingsPage(){
   var ini=String(nm||"?").trim().split(/\s+/).map(function(x){return x.charAt(0);}).join("").toUpperCase().slice(0,2)||"?";
   h+='<div style="display:flex;align-items:center;justify-content:space-between;margin:2px 2px 18px">';
   h+='<div style="font-size:26px;font-weight:800">Mehr</div>';
+  h+='<div onclick="openPrefsPage()" aria-label="Einstellungen" style="width:40px;height:40px;box-sizing:border-box;border-radius:50%;background:var(--card);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text);cursor:pointer;flex-shrink:0"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div>';
   h+='</div>';
   // Profilkarte: einziger Weg zur Kontoverwaltung
   if(me)h+='<div onclick="openAccountPage()" style="display:flex;align-items:center;gap:14px;background:var(--card);border:0.5px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:12px;cursor:pointer">'+(myPhoto()?avatarImg(myPhoto(),48,'border:1.5px solid var(--accent);box-sizing:border-box'):'<div style="width:48px;height:48px;border-radius:50%;background:var(--card2);border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:var(--accent);flex-shrink:0">'+coachEsc(ini)+'</div>')+'<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+coachEsc(nm)+'</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(me.email?coachEsc(me.email)+' \u00b7 ':'')+'Konto verwalten</div></div>'+chev+'</div>';
@@ -10224,14 +10231,16 @@ function renderSettingsPage(){
   if(window.__settingsConnect&&!c){
     h+='<div style="background:var(--card);border:1.5px solid var(--accent);border-radius:14px;padding:14px 16px;margin-bottom:24px"><div style="font-size:13.5px;font-weight:700">Mit deinem Coach verbinden</div><div style="font-size:10.5px;color:var(--muted);margin:2px 0 9px">Dein Coach erstellt und pflegt deine Pläne.</div>'+qrScanBtn("qrScanCoach()")+'<div style="display:flex;gap:7px"><input type="text" id="mc-code" placeholder="Code vom Coach" style="flex:1;min-width:0;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12.5px;outline:none;text-transform:uppercase"><button onclick="myCoachConnect()" style="padding:11px 15px;border-radius:10px;border:none;background:var(--accent);color:#111;font-size:12.5px;font-weight:800;cursor:pointer">Verbinden</button></div><div id="mc-err" style="font-size:10.5px;color:#ff5050;min-height:13px;margin-top:5px"></div></div>';
   }
-  // Einstellungen
-  h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:0 4px 8px">Einstellungen</div>';
+  // Einstellungen: eigene Seite hinter dem Zahnrad oben rechts
+  var mainH=h;h='';
   h+='<div style="background:var(--card);border:0.5px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:12px">';
   var on=gtShowLive();
   h+=lrow("eye","Zeigen, wenn ich trainiere","",'<div id="gt-live-switch" style="flex-shrink:0;width:44px;height:26px;border-radius:13px;background:'+(on?'var(--accent)':'var(--card2)')+';border:0.5px solid var(--border);position:relative;transition:background 0.2s"><div style="position:absolute;top:2px;left:'+(on?'20':'2')+'px;width:22px;height:22px;border-radius:50%;background:'+(on?'#111':'var(--muted)')+';transition:left 0.2s"></div></div>',"gtToggleLive()");
   h+=sep+lrow("star","Extras",gbExtrasSub(),chev,"gbOpenExtras()");
   h+=sep+lrow("idea","Verbesserungsvorschläge","",chev,"openIdeas()");
   h+='</div>';
+  var pc=document.getElementById("prefs-content");if(pc)pc.innerHTML=h;
+  h=mainH;
   // Für Trainer (bewusst unauffällig unten)
   if(showCoaching){
     h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:12px 4px 8px">F\u00fcr Trainer</div>';
@@ -10319,6 +10328,7 @@ function accountSaveName(){
   window.__accEdit=false;
   renderAccountPage();
 }
+function openPrefsPage(){renderSettingsPage();showScreen("prefs");try{setNav("settings");}catch(e){}}
 function settingsConnectToggle(){window.__settingsConfirm=null;window.__settingsConnect=!window.__settingsConnect;renderSettingsPage();if(window.__settingsConnect){setTimeout(function(){var i=document.getElementById("mc-code");if(i)i.focus();},50);}}
 function settingsCreateCoach(){
   var me=authCurrent();
