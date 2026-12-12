@@ -542,6 +542,9 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
 </div>
 
 <div class="screen" id="screen-gewicht">
+  <div id="body-ov"></div>
+  <div id="body-detail" style="display:none">
+  <div class="nav-back" onclick="bodyShowOverview()" style="margin-bottom:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
   <div style="margin-bottom:14px"><div class="heading">Körper</div><div style="font-size:13px;color:var(--muted);margin-top:4px" id="body-sub">Gewicht · Schlaf · Zyklus</div></div>
   <div id="body-seg" style="display:flex;gap:6px;background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:5px;margin-bottom:14px">
     <button id="body-seg-weight" onclick="bodySetTab('weight')" style="flex:1;padding:10px 4px;border-radius:10px;border:none;background:var(--accent);color:#111;font-size:12.5px;font-weight:800;cursor:pointer">Gewicht</button>
@@ -581,6 +584,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
   </div>
   <div id="gw-cycle-wrap" style="display:none">
     <div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px;margin-bottom:12px"><div id="gw-cycle-card"></div></div>
+  </div>
   </div>
 </div>
 
@@ -3690,6 +3694,128 @@ function cycleTogglePeriod(date){
   savePeriodLog();
   renderCycleCard();
 }
+/* ===== Koerper-Uebersicht (Kacheln) ===== */
+var bodyRange="3M";
+function bodyShowOverview(){var ov=document.getElementById("body-ov"),dt=document.getElementById("body-detail");if(ov)ov.style.display="block";if(dt)dt.style.display="none";renderBodyOverview();try{scrollScreenTop("gewicht");}catch(e){}}
+function bodyOpenDetail(t){bodyTab=t;var ov=document.getElementById("body-ov"),dt=document.getElementById("body-detail");if(ov)ov.style.display="none";if(dt)dt.style.display="block";gwResetToday();try{scrollScreenTop("gewicht");}catch(e){}}
+function bodySetRange(r,ev){if(ev)ev.stopPropagation();bodyRange=r;renderBodyOverview();}
+function bodyNum(v){return v.toFixed(1).replace(".",",");}
+function bodyDayTxt(k){var p=k.split("-").map(Number);var y=new Date().getFullYear();return p[2]+". "+MONTHS[p[1]-1]+(p[0]!==y?" "+p[0]:"");}
+function bodyIcon(kind){
+  var p={weight:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9.5a4 4 0 016 0M12 9.5l1.5-1.5"/>',sleep:'<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>',cycle:'<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5a7.5 7.5 0 010 15z" fill="currentColor"/>'}[kind];
+  return '<span style="width:26px;height:26px;border-radius:8px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--text)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg></span>';
+}
+function bodyTileHead(kind,label){return '<div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700">'+bodyIcon(kind)+'<span style="flex:1">'+label+'</span><span style="color:var(--muted);font-size:18px;font-weight:400">›</span></div>';}
+var BODY_PEN='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:8px;opacity:.45;flex-shrink:0"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>';
+function bodyWeightTile(){
+  var t=today();
+  var keys=Object.keys(weightLog).filter(function(k){return weightLog[k]>0&&k<=t;}).sort();
+  var h='<div onclick="bodyOpenDetail(\'weight\')" style="background:var(--card);border:0.5px solid var(--border);border-radius:20px;padding:18px 18px 14px;margin-bottom:12px;cursor:pointer">'+bodyTileHead("weight","Gewicht");
+  if(!keys.length){
+    h+='<div onclick="event.stopPropagation();bodyOpenSheet(\'weight\')" style="margin-top:14px;cursor:pointer"><div style="display:flex;align-items:center;font-size:44px;font-weight:800;letter-spacing:-2px;line-height:1">–'+BODY_PEN+'</div><div style="font-size:12px;color:var(--muted);margin-top:8px">Tippe auf die Zahl, um dein Gewicht einzutragen</div></div></div>';
+    return h;
+  }
+  var last=keys[keys.length-1],cur=weightLog[last];
+  var days={"1M":30,"3M":91,"1J":365}[bodyRange];
+  var start=dateAdd(last,-days);
+  var inR=keys.filter(function(k){return k>=start;});
+  var before=keys.filter(function(k){return k<start;});
+  var base=before.length?before[before.length-1]:keys[0];
+  var pts=(before.length?[base]:[]).concat(inR);
+  var sub;
+  if(base===last){sub=(keys.length===1?"Erster Eintrag am ":"Eingetragen am ")+bodyDayTxt(last);}
+  else{var d=Math.round((cur-weightLog[base])*10)/10;sub=(d<0?"−":d>0?"+":"±")+bodyNum(Math.abs(d))+" kg seit "+bodyDayTxt(base);}
+  h+='<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:14px">';
+  h+='<div onclick="event.stopPropagation();bodyOpenSheet(\'weight\')" style="cursor:pointer;min-width:0"><div style="display:flex;align-items:center;font-size:48px;font-weight:800;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums">'+bodyNum(cur)+'<span style="font-size:20px;font-weight:600;letter-spacing:0;color:var(--muted);margin-left:5px;align-self:flex-end;margin-bottom:5px">kg</span>'+BODY_PEN+'</div><div style="font-size:12px;color:var(--muted);margin-top:8px">'+sub+'</div></div>';
+  h+='<div style="display:flex;gap:3px;background:var(--card2);border-radius:10px;padding:3px;flex-shrink:0;margin-bottom:2px">'+["1M","3M","1J"].map(function(r){var on=r===bodyRange;return '<span onclick="bodySetRange(\''+r+'\',event)" style="font-size:11px;font-weight:700;padding:6px 9px;border-radius:8px;cursor:pointer;'+(on?'background:#33333b;color:var(--text)':'color:var(--muted)')+'">'+r+'</span>';}).join("")+'</div></div>';
+  if(pts.length<2){
+    h+='<div style="margin-top:16px;padding:22px 10px;text-align:center;font-size:12px;color:var(--muted);background:var(--card2);border-radius:12px">Ab dem zweiten Eintrag siehst du hier deine Kurve.</div></div>';
+    return h;
+  }
+  var x0=pts[0],span=Math.max(1,dateDiff(x0,last));
+  var vals=pts.map(function(k){return weightLog[k];});
+  var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);var pad=Math.max(0.3,(mx-mn)*0.15);mn-=pad;mx+=pad*0.6;
+  var W=300,H=84;
+  var xy=pts.map(function(k){return [Math.min(W,dateDiff(x0,k)/span*W),H-(weightLog[k]-mn)/(mx-mn)*H];});
+  var dLine="M"+xy.map(function(p){return p[0].toFixed(1)+" "+p[1].toFixed(1);}).join(" L");
+  var lp=xy[xy.length-1];
+  var area=dLine+" L"+lp[0].toFixed(1)+" "+H+" L"+xy[0][0].toFixed(1)+" "+H+" Z";
+  h+='<div style="position:relative;margin-top:16px;height:88px">';
+  h+='<svg width="100%" height="88" viewBox="0 0 '+W+' '+(H+4)+'" preserveAspectRatio="none" style="display:block;overflow:visible"><defs><linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8F135" stop-opacity="0.18"/><stop offset="1" stop-color="#C8F135" stop-opacity="0"/></linearGradient></defs>';
+  [0.25,0.5,0.75].forEach(function(f){h+='<line x1="0" x2="'+W+'" y1="'+(H*f)+'" y2="'+(H*f)+'" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>';});
+  h+='<path d="'+area+'" fill="url(#bodyGrad)"/><path d="'+dLine+'" fill="none" stroke="#C8F135" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+  h+='<div style="position:absolute;left:'+(lp[0]/W*100)+'%;top:'+(lp[1]/(H+4)*88)+'px;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--bg);border:2.2px solid #C8F135;box-sizing:border-box"></div></div>';
+  var labs=[];for(var i=0;i<4;i++){var k=dateAdd(x0,Math.round(span*i/3));var p=k.split("-").map(Number);var lb=span<=130?(p[2]+"."+p[1]+"."):MONTHS[p[1]-1].slice(0,3);labs.push(labs.indexOf(lb)>=0?"":lb);}
+  h+='<div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted2);margin-top:6px">'+labs.map(function(l){return '<span>'+l+'</span>';}).join("")+'</div></div>';
+  return h;
+}
+function bodySleepTile(full){
+  var t=today();
+  var keys=Object.keys(sleepLog).filter(function(k){return sleepLog[k]&&sleepLog[k].h>0&&k<=t;}).sort();
+  var h='<div onclick="bodyOpenDetail(\'sleep\')" style="background:var(--card);border:0.5px solid var(--border);border-radius:20px;padding:16px;cursor:pointer;min-width:0">'+bodyTileHead("sleep","Schlaf");
+  var e=keys.length?sleepLog[keys[keys.length-1]]:null,k=keys.length?keys[keys.length-1]:null;
+  h+='<div onclick="event.stopPropagation();bodyOpenSheet(\'sleep\')" style="cursor:pointer;margin-top:14px"><div style="display:flex;align-items:center;font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1">'+(e?String(e.h).replace(".",","):"–")+(e?'<span style="font-size:14px;color:var(--muted);font-weight:600;margin-left:4px;letter-spacing:0;align-self:flex-end;margin-bottom:3px">Std</span>':'')+BODY_PEN+'</div>';
+  h+='<div style="font-size:11.5px;color:var(--muted);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(e?(k===t&&e.bed?e.bed+" – "+e.wake+" Uhr":bodyDayTxt(k)):"Tippe zum Eintragen")+'</div></div>';
+  h+='<div style="display:flex;align-items:flex-end;gap:4px;height:34px;margin-top:12px">';
+  var bEnd=k||t;for(var i=6;i>=0;i--){var dk=dateAdd(bEnd,-i),v=sleepLog[dk]&&sleepLog[dk].h>0?sleepLog[dk].h:0;var hh=v?Math.max(6,Math.min(34,(v-3)*5.5)):4;h+='<div style="flex:1;height:'+hh+'px;border-radius:3px;background:'+(v?(i===0?"var(--text)":"#3a3a44"):"#26262d")+'"></div>';}
+  h+='</div></div>';
+  return h;
+}
+function bodyCycleTile(){
+  var t=today(),info=cycleInfo(),on=!!periodLog[t];
+  var h='<div onclick="bodyOpenDetail(\'cycle\')" style="background:var(--card);border:0.5px solid var(--border);border-radius:20px;padding:16px;cursor:pointer;min-width:0">'+bodyTileHead("cycle","Zyklus");
+  var R=24,C=2*Math.PI*R,frac=info?Math.max(0.03,Math.min(1,info.day/info.avg)):0;
+  var ph=info?info.phase:"Noch keine Daten";
+  var sub=on?"Heute: Periode":info?(info.inDays>1?"Periode in ca. "+info.inDays+" Tagen":info.inDays===1?"Periode ca. morgen":info.inDays===0?"Periode ca. heute":"Periode überfällig"):"Tippe auf den Kreis";
+  h+='<div style="display:flex;align-items:center;gap:10px;margin-top:12px"><div onclick="event.stopPropagation();bodyOpenSheet(\'cycle\')" style="cursor:pointer;flex-shrink:0"><svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="'+R+'" fill="none" stroke="#2c2c34" stroke-width="6"/>'+(info?'<circle cx="30" cy="30" r="'+R+'" fill="none" stroke="#B85C8A" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(C*frac).toFixed(1)+' 999" transform="rotate(-90 30 30)"/>':'')+'<text x="30" y="'+(info?29:35)+'" text-anchor="middle" fill="#f0f0f0" font-size="'+(info&&info.day>99?13:16)+'" font-weight="800">'+(info?info.day:"+")+'</text>'+(info?'<text x="30" y="41" text-anchor="middle" fill="#888" font-size="7.5" font-weight="700">TAG</text>':'')+'</svg></div>';
+  h+='<div style="min-width:0"><div style="font-size:13px;font-weight:700">'+ph+'</div><div style="font-size:11.5px;color:var(--muted);margin-top:3px">'+sub+'</div></div></div></div>';
+  return h;
+}
+function renderBodyOverview(){
+  var el=document.getElementById("body-ov");if(!el)return;
+  var cyc=cycleEnabled();
+  var h='<div style="margin-bottom:16px"><div class="heading">Körper</div><div style="font-size:13px;color:var(--muted);margin-top:4px">Dein Überblick für heute</div></div>';
+  h+=bodyWeightTile();
+  h+='<div style="display:grid;grid-template-columns:'+(cyc?"1fr 1fr":"1fr")+';gap:12px;margin-bottom:12px">'+bodySleepTile(!cyc)+(cyc?bodyCycleTile():"")+'</div>';
+  h+='<div style="font-size:11.5px;color:var(--muted2);text-align:center;margin:6px 0 4px">Zahl antippen zum Eintragen · Kachel antippen für den Verlauf</div>';
+  el.innerHTML=h;
+}
+/* Eintragen-Fenster */
+function bodyCloseSheet(){var o=document.getElementById("body-sheet");if(!o)return;o.style.opacity="0";var c=o.firstChild;if(c)c.style.transform="translateY(100%)";setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o);},220);}
+function bodySheetShell(title,sub,inner){
+  bodyCloseSheet();var old=document.getElementById("body-sheet");if(old)old.parentNode.removeChild(old);
+  var o=document.createElement("div");o.id="body-sheet";
+  o.style.cssText="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,0.6);display:flex;align-items:flex-end;opacity:0;transition:opacity .2s";
+  o.onclick=function(e){if(e.target===o)bodyCloseSheet();};
+  o.innerHTML='<div style="width:100%;max-width:520px;margin:0 auto;background:var(--card);border-radius:24px 24px 0 0;border-top:0.5px solid var(--border);padding:10px 18px calc(var(--safe-bottom) + 18px);transform:translateY(100%);transition:transform .22s ease-out"><div style="width:38px;height:5px;border-radius:3px;background:#3a3a42;margin:0 auto 16px"></div><div style="font-size:19px;font-weight:800;letter-spacing:-0.3px">'+title+'</div><div style="font-size:12.5px;color:var(--muted);margin-top:3px;margin-bottom:18px">'+sub+'</div>'+inner+'</div>';
+  document.body.appendChild(o);
+  requestAnimationFrame(function(){o.style.opacity="1";o.firstChild.style.transform="translateY(0)";});
+  return o;
+}
+var BODY_BTN='width:100%;padding:15px;border-radius:14px;border:none;background:var(--accent);color:#111;font-size:15px;font-weight:800;cursor:pointer';
+var BODY_RB='width:52px;height:52px;border-radius:16px;background:var(--card2);border:0.5px solid var(--border);color:var(--text);font-size:24px;cursor:pointer;flex-shrink:0';
+function bodyOpenSheet(kind){
+  var t=today();
+  if(kind==="weight"){
+    var keys=Object.keys(weightLog).filter(function(k){return weightLog[k]>0;}).sort();
+    var v=weightLog[t]||(keys.length?weightLog[keys[keys.length-1]]:70);
+    bodySheetShell("Gewicht eintragen","Heute, "+bodyDayTxt(t),
+      '<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px"><button onclick="bodyWStep(-0.1)" style="'+BODY_RB+'">−</button><div style="display:flex;align-items:baseline"><input id="body-w-inp" type="text" inputmode="decimal" value="'+bodyNum(v)+'" style="width:116px;text-align:center;font-size:46px;font-weight:800;letter-spacing:-2px;background:transparent;border:none;border-bottom:1.5px solid var(--border);color:var(--text);outline:none;padding:2px 0;font-family:inherit"><span style="font-size:18px;color:var(--muted);font-weight:600;margin-left:6px">kg</span></div><button onclick="bodyWStep(0.1)" style="'+BODY_RB+'">+</button></div><button onclick="bodyWSave()" style="'+BODY_BTN+'">Speichern</button>');
+  } else if(kind==="sleep"){
+    var e=sleepLog[t];var ks=Object.keys(sleepLog).filter(function(k){return sleepLog[k]&&sleepLog[k].bed;}).sort();var l=e&&e.bed?e:(ks.length?sleepLog[ks[ks.length-1]]:{bed:"23:00",wake:"07:00"});
+    var box=function(id,lab,val){return '<div style="flex:1"><div style="font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:0.6px;margin-bottom:6px">'+lab+'</div><input id="'+id+'" type="text" inputmode="numeric" value="'+val+'" oninput="slFmt(this)" style="width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:22px;font-weight:800;text-align:center;outline:none;font-family:inherit"></div>';};
+    bodySheetShell("Schlaf eintragen","Letzte Nacht",
+      '<div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:8px">'+box("body-s-bed","EINGESCHLAFEN",l.bed)+'<div style="color:var(--muted);padding-bottom:16px">→</div>'+box("body-s-wake","AUFGEWACHT",l.wake)+'</div><div id="body-s-err" style="font-size:12px;color:#E24B4A;min-height:16px;margin-bottom:10px"></div><button onclick="bodySSave()" style="'+BODY_BTN+'">Speichern</button>');
+  } else if(kind==="cycle"){
+    var on=!!periodLog[t];
+    bodySheetShell("Periode","Heute, "+bodyDayTxt(t),
+      '<div style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:18px">'+(on?"Heute ist als Periodentag markiert.":"Markiere jeden Tag deiner Periode. Daraus berechnet die App Zyklustag, Phase und die nächste Periode.")+'</div><button onclick="bodyCToggle()" style="'+BODY_BTN+(on?';background:var(--card2);color:var(--text);border:0.5px solid var(--border)':'')+'">'+(on?"Markierung entfernen":"Heute als Periodentag markieren")+'</button>');
+  }
+}
+function bodyWStep(d){var i=document.getElementById("body-w-inp");if(!i)return;var v=parseFloat(i.value.replace(",","."));if(isNaN(v))v=70;v=Math.max(30,Math.min(250,Math.round((v+d)*10)/10));i.value=bodyNum(v);}
+function bodyWSave(){var i=document.getElementById("body-w-inp");if(!i)return;var v=parseFloat(i.value.replace(",","."));if(isNaN(v)||v<30||v>250){i.style.borderBottomColor="#E24B4A";return;}v=Math.round(v*10)/10;var t=today();weightLog[t]=v;saveWL();gwCurrent=v;try{renderGewichtHistory();}catch(e){}bodyCloseSheet();renderBodyOverview();}
+function bodySSave(){var b=slParseTime((document.getElementById("body-s-bed")||{}).value),w=slParseTime((document.getElementById("body-s-wake")||{}).value);var er=document.getElementById("body-s-err");if(!b||!w){if(er)er.textContent="Bitte gültige Zeiten eingeben, z. B. 23:15 und 06:45.";return;}var t=today();sleepLog[t]={h:sleepHoursCalc(b,w),bed:b,wake:w};if(window.__slEdit)delete window.__slEdit[t];saveSleepLog();try{renderSleepHistory();}catch(e){}bodyCloseSheet();renderBodyOverview();}
+function bodyCToggle(){var t=today();if(periodLog[t])delete periodLog[t];else periodLog[t]=1;savePeriodLog();try{renderCycleCard();}catch(e){}bodyCloseSheet();renderBodyOverview();}
 var bodyTab="weight";
 function bodySetTab(t){
   if(t==="cycle"&&!cycleEnabled())t="weight";
@@ -4263,7 +4389,8 @@ function skipTimer(){if(timerInt)clearInterval(timerInt);localStorage.removeItem
 
 document.addEventListener("visibilitychange",function(){if(!document.hidden){var ts=localStorage.getItem("timerStart");var td=localStorage.getItem("timerDuration");if(ts&&td){var elapsed=Math.floor((Date.now()-parseInt(ts))/1000);var rem=parseInt(td)-elapsed;if(rem>0){timerStartTime=parseInt(ts);timerDuration=parseInt(td);timerColor=localStorage.getItem("timerColor")||"#C8F135";timerNextText=localStorage.getItem("timerNext")||"";timerTotal=parseInt(td);var circ=2*Math.PI*24;var fill=document.getElementById("timer-fill");fill.style.stroke="rgba(255,255,255,0.9)";fill.style.strokeDasharray=circ;document.getElementById("timer-banner").style.background=timerColor;document.getElementById("timer-banner").style.display="block";if(timerInt)clearInterval(timerInt);timerQuoteShown=false;timerShortShown=false;timerInt=setInterval(function(){var el=Math.floor((Date.now()-timerStartTime)/1000);var r=Math.max(0,timerDuration-el);document.getElementById("timer-num").textContent=r;var c2=2*Math.PI*24;document.getElementById("timer-fill").style.strokeDashoffset=c2*(1-r/timerTotal);if(r<=20&&r>10&&!timerQuoteShown){timerQuoteShown=true;var nx=document.getElementById("timer-next");if(nx)nx.textContent=nextQuote();var bn=document.getElementById("timer-banner");if(bn)bn.style.background="#b03030";}if(r<=10&&!timerShortShown){timerShortShown=true;var nx2=document.getElementById("timer-next");if(nx2)nx2.textContent=nextShortQuote();var bn2=document.getElementById("timer-banner");if(bn2)bn2.style.background="#b03030";}if(r<=0){clearInterval(timerInt);localStorage.removeItem("timerStart");document.getElementById("timer-banner").style.display="none";document.querySelectorAll(".screen").forEach(function(s){s.style.paddingTop="";})}},500);}else{localStorage.removeItem("timerStart");}}}});
 
-function openGewicht(){gwSelectedDate=today();var t=today();var keys=Object.keys(weightLog).sort();if(weightLog[t])gwCurrent=weightLog[t];else if(keys.length>0)gwCurrent=weightLog[keys[keys.length-1]];else gwCurrent=70.0;renderGewichtDisplay();renderGewichtHistory();renderSleepCard("gw-sleep-card",gwSelectedDate||today());renderSleepHistory();bodySetTab(bodyTab);}
+function openGewicht(){gwResetToday();bodyShowOverview();}
+function gwResetToday(){gwSelectedDate=today();var t=today();var keys=Object.keys(weightLog).sort();if(weightLog[t])gwCurrent=weightLog[t];else if(keys.length>0)gwCurrent=weightLog[keys[keys.length-1]];else gwCurrent=70.0;renderGewichtDisplay();renderGewichtHistory();renderSleepCard("gw-sleep-card",gwSelectedDate||today());renderSleepHistory();bodySetTab(bodyTab);}
 function gwManual(){
   var display=document.getElementById("gw-display");
   if(!display||document.getElementById("gw-manual-input"))return;
