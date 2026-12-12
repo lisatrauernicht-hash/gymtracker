@@ -692,14 +692,20 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
   <button class="nav-item" id="nav-settings" onclick="openSettingsPage();setNav('settings')" style="position:relative"><span class="nav-icon" style="position:relative"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg><span style="position:absolute;top:-7px;left:14px;display:flex;flex-direction:column;align-items:flex-start;pointer-events:none"><span id="nav-settings-badge" style="display:none;position:relative;z-index:2;min-width:15px;height:15px;border-radius:8px;box-shadow:0 0 0 1.5px #0f0f12;background:#89CFF0;color:#111;font-size:9px;font-weight:800;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box">0</span><span id="nav-settings-badge-fr" style="display:none;position:relative;z-index:1;box-shadow:0 0 0 1.5px #0f0f12;min-width:15px;height:15px;border-radius:8px;background:var(--accent);color:#111;font-size:9px;font-weight:800;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box">0</span></span></span><span>Mehr</span></button>
 </div>
 <div id="screen-plan-edit" class="screen" style="display:none;flex-direction:column;height:100vh">
-  <div style="position:relative;padding:calc(var(--safe-top) + 20px) 16px 12px;border-bottom:0.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between">
-    <div id="ps-icon" style="display:none;position:absolute;top:calc(var(--safe-top) + 20px);right:16px"></div>
-    <div>
-      <div class="nav-back" onclick="openSettingsPage()" style="margin-bottom:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
-      <div id="plan-edit-title" style="font-size:24px;font-weight:800;letter-spacing:-0.5px">Plan bearbeiten</div>
-      <div id="plan-edit-sub" style="font-size:13px;color:var(--muted);margin-top:4px">Übungen hinzufügen oder entfernen</div>
+  <div style="position:relative;padding:calc(var(--safe-top) + 14px) 16px 12px;border-bottom:0.5px solid var(--border);flex-shrink:0">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="nav-back" onclick="openSettingsPage()" style="margin:0;flex-shrink:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <div style="flex:1;min-width:0">
+        <div id="plan-edit-title" style="font-size:19px;font-weight:800;letter-spacing:-0.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Plan bearbeiten</div>
+        <div id="plan-edit-sub" style="display:none;font-size:12px;color:var(--muted);margin-top:2px">Übungen hinzufügen oder entfernen</div>
+      </div>
+      <div id="ps-icon" style="display:none;flex-shrink:0"></div>
     </div>
-    <button onclick="renderPdfArchiveScreen();setPlanHeaderMode('pdfs')" style="padding:9px 14px;border-radius:12px;border:none;background:var(--accent);color:#111;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;box-shadow:0 2px 8px rgba(200,241,53,0.3);margin-right:8px">PDFs</button><button onclick="renderArchiveScreen();setPlanHeaderMode('archive')" style="padding:10px 18px;border-radius:12px;border:none;background:#F5A623;color:#111;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;box-shadow:0 2px 8px rgba(245,166,35,0.3)">Archiv</button>
+    <div id="plan-edit-tabs" style="display:flex;gap:4px;margin-top:12px;padding:4px;border-radius:12px;background:var(--card);border:0.5px solid var(--border)">
+      <button data-ptab="plan" onclick="planTab('plan')" style="flex:1;padding:8px 0;border-radius:9px;border:none;font-size:13px;font-weight:700;cursor:pointer;background:var(--accent);color:#111">Trainingstage</button>
+      <button data-ptab="pdfs" onclick="planTab('pdfs')" style="flex:1;padding:8px 0;border-radius:9px;border:none;font-size:13px;font-weight:700;cursor:pointer;background:transparent;color:var(--muted)">PDFs</button>
+      <button data-ptab="archive" onclick="planTab('archive')" style="flex:1;padding:8px 0;border-radius:9px;border:none;font-size:13px;font-weight:700;cursor:pointer;background:transparent;color:var(--muted)">Archiv</button>
+    </div>
   </div>
   <div style="flex:1;overflow-y:auto;padding:16px 16px calc(100px + var(--safe-bottom));-webkit-overflow-scrolling:touch" id="plan-edit-content"></div>
 </div>
@@ -1821,6 +1827,7 @@ function renderPlanEdit(){
   }
   var peDetail=!!planExpandedDay;
   try{var peHd=document.getElementById("screen-plan-edit").children[0];if(peHd)peHd.style.display=peDetail?"none":"";}catch(e){}
+  try{if(!peDetail)setPlanHeaderMode("plan");}catch(e){}
   if(peDetail){
     keys=[planExpandedDay];
     html+='<div class="nav-back" onclick="closePlanDay()" style="margin:calc(var(--safe-top) + 4px) 0 14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>';
@@ -1903,7 +1910,7 @@ function renderPlanEdit(){
   if(!peDetail){
   html+='<button onclick="openNewDay()" style="width:100%;padding:16px;border-radius:14px;border:1.5px dashed var(--accent);background:transparent;color:var(--accent);font-size:15px;font-weight:600;cursor:pointer;margin-top:8px">+ Neuen Trainingstag erstellen</button>';
   html+='<button onclick="openCycleEditor()" style="width:100%;padding:16px;border-radius:14px;border:0.5px solid var(--border);background:var(--card);color:var(--text);font-size:15px;font-weight:600;cursor:pointer;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px"><span style="color:var(--accent);font-weight:800">&#8635;</span> Trainingszyklus festlegen</button>';
-  html+='<button onclick="exportPlanPDF()" style="width:100%;padding:16px;border-radius:14px;border:none;background:var(--card);border:0.5px solid var(--border);color:var(--text);font-size:15px;font-weight:600;cursor:pointer;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px"><span style="color:var(--accent);font-weight:800">PDF</span> Trainingsplan exportieren</button>';
+  if(window.__coachPlanCtx)html+='<button onclick="exportPlanPDF()" style="width:100%;padding:16px;border-radius:14px;border:none;background:var(--card);border:0.5px solid var(--border);color:var(--text);font-size:15px;font-weight:600;cursor:pointer;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px"><span style="color:var(--accent);font-weight:800">PDF</span> Trainingsplan exportieren</button>';
   }
   el.innerHTML=html;
   if(window.__coachPlanCtx){
@@ -2062,6 +2069,7 @@ function exportPlanPDF(){
     if(pdfArch.length>10)pdfArch=pdfArch.slice(0,10);
     localStorage.setItem("pdfArchive",JSON.stringify(pdfArch));
   }catch(e){}
+  if(window.__planTabMode==="pdfs")renderPdfArchiveScreen();
   showPdfPreview(PLAN,dateStr,userName);
 }
 function printArchivedPDF(idx){
@@ -2108,17 +2116,18 @@ function deleteArchivedPDF(idx){
     var pdfArch=JSON.parse(localStorage.getItem("pdfArchive")||"[]");
     pdfArch.splice(idx,1);
     localStorage.setItem("pdfArchive",JSON.stringify(pdfArch));
-    renderArchiveScreen();
+    renderPdfArchiveScreen();
   }catch(e){}
 }
 function renderPdfArchiveScreen(){
   var el=document.getElementById("plan-edit-content");
   if(!el)return;
-  var html='<button onclick="renderPlanEdit();setPlanHeaderMode(\'plan\')" style="display:flex;align-items:center;gap:8px;background:none;border:none;color:var(--accent);font-size:14px;font-weight:600;cursor:pointer;margin-bottom:16px;padding:0">&#8592; Zurück zum Plan</button>';
+  var html='';
   var pdfArch=[];
   try{pdfArch=JSON.parse(localStorage.getItem("pdfArchive")||"[]");}catch(e){}
+  if(Object.keys(PLAN).length)html+='<button onclick="exportPlanPDF()" style="width:100%;padding:16px;border-radius:14px;border:0.5px solid var(--border);background:var(--card);color:var(--text);font-size:15px;font-weight:600;cursor:pointer;margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:8px"><span style="color:var(--accent);font-weight:800">PDF</span> Trainingsplan exportieren</button>';
   if(pdfArch.length===0){
-    html+='<div style="text-align:center;padding:40px;color:var(--muted)">Noch keine PDFs gespeichert.<br><span style="font-size:12px">Exportiere deinen Plan über "PDF Trainingsplan exportieren".</span></div>';
+    html+='<div style="text-align:center;padding:40px;color:var(--muted)">Noch keine PDFs gespeichert.<br><span style="font-size:12px">Tippe oben auf \u201eTrainingsplan exportieren\u201c.</span></div>';
   } else {
     pdfArch.forEach(function(snap,i){
       var dayCount=Object.keys(snap.plan||{}).length;
@@ -2226,7 +2235,7 @@ function renderArchiveScreen(){
   if(!el)return;
   var archive=getArchive();
   var archKeys=Object.keys(archive);
-  var html='<button onclick="renderPlanEdit();setPlanHeaderMode(\'plan\')" style="display:flex;align-items:center;gap:8px;background:none;border:none;color:var(--accent);font-size:14px;font-weight:600;cursor:pointer;margin-bottom:16px;padding:0">&#8592; Zurück zum Plan</button>';
+  var html='';
   if(archKeys.length===0){
     html+='<div style="text-align:center;padding:40px;color:var(--muted)">Archiv ist leer.<br><span style="font-size:12px">Wische einen Trainingstag nach rechts um ihn zu archivieren.</span></div>';
   } else {
@@ -2273,17 +2282,30 @@ function renderArchiveScreen(){
   });
 }
 
+function planTab(mode){
+  if(mode==="pdfs")renderPdfArchiveScreen();
+  else if(mode==="archive")renderArchiveScreen();
+  else {planExpandedDay=null;renderPlanEdit();}
+  setPlanHeaderMode(mode);
+  try{var c=document.getElementById("plan-edit-content");if(c)c.scrollTop=0;}catch(e){}
+}
 function setPlanHeaderMode(mode){
+  window.__planTabMode=mode;
   try{var psIc0=document.getElementById("ps-icon");if(psIc0&&mode!=="plan")psIc0.style.display="none";}catch(e){}
   var titleEl=document.getElementById("plan-edit-title");
   var subEl=document.getElementById("plan-edit-sub");
+  var tabs=document.getElementById("plan-edit-tabs");
+  if(tabs){
+    tabs.style.display=window.__coachPlanCtx?"none":"flex";
+    tabs.querySelectorAll("button").forEach(function(bt){var on=bt.getAttribute("data-ptab")===mode;bt.style.display="";bt.style.background=on?"var(--accent)":"transparent";bt.style.color=on?"#111":"var(--muted)";});
+  }
   if(window.__coachPlanCtx&&mode==="plan"){
     if(titleEl)titleEl.textContent=(window.__coachPlanCtxKind==="t"?"Vorlage: ":"Plan: ")+coachCtxName();
-    if(subEl)subEl.textContent="Coach-Modus \u00b7 \u00c4nderungen werden "+(window.__coachPlanCtxKind==="t"?"in der Vorlage":"beim Kunden")+" gespeichert";
+    if(subEl){subEl.textContent="Coach-Modus \u00b7 \u00c4nderungen werden "+(window.__coachPlanCtxKind==="t"?"in der Vorlage":"beim Kunden")+" gespeichert";subEl.style.display="";}
     return;
   }
-  if(titleEl)titleEl.textContent=mode==="archive"?"Archiv":(mode==="pdfs"?"Plan-PDFs":"Plan bearbeiten");
-  if(subEl)subEl.textContent=mode==="archive"?"Archivierte Trainingstage":(mode==="pdfs"?"Gespeicherte Trainingsplan-Exporte":"\u00dcbungen hinzuf\u00fcgen oder entfernen");
+  if(subEl)subEl.style.display="none";
+  if(titleEl)titleEl.textContent="Plan bearbeiten";
 }
 
 function getArchive(){
