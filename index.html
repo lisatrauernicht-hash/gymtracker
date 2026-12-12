@@ -611,7 +611,6 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
   <div id="fr-back" class="nav-back" onclick="openSettingsPage()" style="margin-bottom:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
   <div id="fr-head" style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px">
     <div><div class="heading">Freunde</div><div style="font-size:13px;color:var(--muted);margin-top:4px">Motivation durch eure gemeinsame Konstanz</div></div>
-    <button onclick="window.__friendNew=true;renderFriends()" style="width:34px;height:34px;border-radius:11px;border:none;background:var(--accent);color:#111;font-size:18px;font-weight:800;cursor:pointer;flex-shrink:0">+</button>
   </div>
   <div id="friends-content"></div>
 </div>
@@ -8389,31 +8388,11 @@ function renderFriends(){
   if(frDet){el.innerHTML=friendDetailHtml(frDet);try{window.scrollTo(0,0);}catch(e){}return;}
   if(window.__frReqView){el.innerHTML=friendReqsHtml(frRq);return;}
   var gbT=gbOn()?gbCurTab():"friends";
-  try{var frPlus=document.querySelector("#fr-head button");if(frPlus)frPlus.style.display=gbT==="friends"?"":"none";}catch(e){}
   if(gbT!=="friends"){el.innerHTML=gbTabsHtml(gbT)+gbTabHtml(gbT);return;}
   var myFc=(csRaw("cloudProfile",{})||{}).friend_code||"";
   if(!myFc&&window.__STRIVE_NO_CLOUD)myFc="FR-DEMO7";
-  if(window.__friendNew){
-    h+='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px">';
-    h+='<div style="display:flex;gap:8px;margin-bottom:10px">';
-    h+='<button onclick="qrScanFriend()" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 8px;border-radius:12px;border:1px solid var(--accent);background:none;color:var(--accent);font-size:12.5px;font-weight:800;cursor:pointer">'+QR_SCAN_ICON+'QR-Code scannen</button>';
-    h+='<button onclick="qrShowMine()" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 8px;border-radius:12px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12.5px;font-weight:800;cursor:pointer">'+QR_ICON+'Mein QR-Code</button>';
-    h+='</div><div style="text-align:center;font-size:10.5px;color:var(--muted);margin:0 0 10px">oder Code eintippen</div>';
-    h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:5px">Freundescode *</div>';
-    h+='<input type="text" id="fr-code" placeholder="z. B. FR-7KQ2M" style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:13px;outline:none;text-transform:uppercase">';
-    h+='<div style="font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.5">Den Code findet dein Freund in seiner App unter Freunde. Dein Freund bekommt eine Anfrage. Sobald er sie annimmt, seht ihr gegenseitig eure Einheiten, Regelmäßigkeit und Bestwerte.</div>';
-    h+='<div id="fr-err" style="font-size:11px;color:#ff5050;min-height:13px;margin-top:8px"></div>';
-    h+='<button onclick="friendAddCode()" style="width:100%;padding:13px;border-radius:12px;border:none;background:var(--accent);color:#111;font-size:13.5px;font-weight:800;cursor:pointer">Anfrage senden</button>';
-    h+='<button onclick="window.__friendNew=false;renderFriends()" style="width:100%;margin-top:8px;padding:11px;border-radius:12px;border:none;background:none;color:var(--muted);font-size:12px;cursor:pointer">Abbrechen</button>';
-    h+='</div>';
-    el.innerHTML=h;return;
-  }
   if(gbOn())h+=gbTabsHtml("friends");
-  if((frOnline||window.__STRIVE_NO_CLOUD)&&myFc){
-    h+='<div style="padding:12px 14px;background:var(--card);border:0.5px solid var(--border);border-radius:12px;margin-bottom:12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase">Dein Freundescode</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">Kopieren, teilen oder als QR-Code zeigen</div></div><div style="font-size:16px;font-weight:800;letter-spacing:1px;white-space:nowrap;color:var(--accent);user-select:all;-webkit-user-select:all">'+coachEsc(myFc)+'</div></div>'+codeActions("friend",myFc)+'</div>';
-  } else if(!frOnline){
-    h+='<div style="padding:11px 13px;background:var(--card2);border-radius:12px;font-size:11px;color:var(--muted);line-height:1.55;margin-bottom:12px">Mit einem Online-Konto verbindest du dich per Freundescode und siehst die echten Fortschritte deiner Freunde.</div>';
-  }
+  h+=friendCodeBanner(myFc,frOnline||!!window.__STRIVE_NO_CLOUD);
   if(window.__frNote){
     h+='<div style="padding:11px 13px;background:var(--card2);border-radius:12px;font-size:11.5px;color:var(--text);line-height:1.55;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start"><div style="flex:1">'+coachEsc(window.__frNote)+'</div><div onclick="window.__frNote=null;renderFriends()" style="color:var(--muted);font-size:13px;cursor:pointer;padding:0 2px">\u2715</div></div>';
   }
@@ -10711,6 +10690,25 @@ function codeShare(kind,code,btn){
   if(navigator.share){navigator.share({title:"Strive",text:text,url:url}).catch(function(){});return;}
   codeCopyText(text+"\n"+url).then(function(ok){codeFlash(btn,ok?"Text kopiert":"Nicht m\u00f6glich");});
 }
+function friendCodeBanner(myFc,online){
+  var lab='font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase';
+  var h='<div id="fr-banner" style="padding:14px;background:var(--card);border:0.5px solid var(--border);border-radius:14px;margin-bottom:12px">';
+  h+='<div style="'+lab+'">Dein Freundescode</div>';
+  if(myFc){
+    h+='<div onclick="codeCopy(\''+coachEsc(myFc)+'\',document.getElementById(\'fr-copy-btn\'))" style="font-size:24px;font-weight:800;letter-spacing:2px;color:var(--accent);margin:6px 0 2px;cursor:pointer;user-select:all;-webkit-user-select:all">'+coachEsc(myFc)+'</div>';
+    h+='<div style="font-size:10.5px;color:var(--muted)">Antippen zum Kopieren, oder teilen und als QR-Code zeigen</div>';
+    h+=codeActions("friend",myFc).replace('<button onclick="codeCopy','<button id="fr-copy-btn" onclick="codeCopy');
+  } else {
+    h+='<div style="font-size:11px;color:var(--muted);line-height:1.55;margin-top:6px">Deinen Freundescode bekommst du mit einem Online-Konto.</div>';
+  }
+  h+='<div style="height:0.5px;background:var(--border);margin:14px 0 12px"></div>';
+  h+='<div style="'+lab+';margin-bottom:8px">Freund hinzuf\u00fcgen</div>';
+  h+='<button onclick="qrScanFriend()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border-radius:11px;border:1px solid var(--accent);background:none;color:var(--accent);font-size:13px;font-weight:800;cursor:pointer;margin-bottom:8px">'+QR_SCAN_ICON+'QR-Code scannen</button>';
+  h+='<div style="display:flex;gap:7px"><input type="text" id="fr-code" placeholder="Code eingeben" onkeydown="if(event.key===\'Enter\')friendAddCode()" style="flex:1;min-width:0;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12.5px;outline:none;text-transform:uppercase"><button onclick="friendAddCode()" style="padding:11px 15px;border-radius:10px;border:none;background:var(--accent);color:#111;font-size:12.5px;font-weight:800;cursor:pointer">Senden</button></div>';
+  h+='<div id="fr-err" style="font-size:11px;color:#ff5050;min-height:13px;margin-top:6px"></div>';
+  h+='</div>';
+  return h;
+}
 function qrClose(){var o=document.getElementById("qr-overlay");if(o)o.remove();}
 function qrShow(kind,code,name){
   qrClose();
@@ -10804,7 +10802,7 @@ function qrScanBtn(fn,blue){return '<button onclick="'+fn+'" style="width:100%;d
       if(!csUid()){if(tries<40)return;}
       clearInterval(iv);try{sessionStorage.removeItem("qrPending");}catch(e){}
       if(!csUid())return;
-      window.__friendDetail=null;window.__friendNew=true;renderFriends();showScreen("friends");try{setNav("settings");}catch(e){}
+      window.__friendDetail=null;window.__frReqView=false;renderFriends();showScreen("friends");try{setNav("settings");}catch(e){}
       var i=document.getElementById("fr-code");if(i){i.value=p.code;friendAddCode();}
       return;
     }
