@@ -1960,6 +1960,7 @@ function renderPdfArchiveScreen(){
 
 // ===== iOS-style swipe: swipe reveals icon button, tap executes =====
 function attachSwipeActions(card,cfg){
+  var OW=(cfg&&cfg.openW)||76;
   var wrapEl=null;
   function resolveWrap(){wrapEl=card.parentElement||wrapEl;return wrapEl;}
   var startX=0,startY=0,dx=0,swiping=false,openDir=0;
@@ -1983,13 +1984,12 @@ function attachSwipeActions(card,cfg){
     if(!resolveWrap())return closeCard();
     openDir=dir;
     card.style.transition="transform 0.22s ease";
-    card.style.transform="translateX("+(dir*-1*76*-1*(dir<0?1:-1)===0?0:(dir<0?-76:76))+"px)";
-    card.style.transform="translateX("+(dir<0?-76:76)+"px)";
+    card.style.transform="translateX("+(dir<0?-OW:OW)+"px)";
     swipeBgSet(card,true);
     if(actionBtn)actionBtn.remove();
     actionBtn=document.createElement("button");
-    actionBtn.style.cssText="position:absolute;top:0;bottom:0;"+(dir<0?"right:0":"left:0")+";width:72px;border:none;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3;padding:0";
-    actionBtn.innerHTML='<span style="width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,0.18);display:flex;align-items:center;justify-content:center;pointer-events:none">'+iconSvg(action.icon,action.iconColor||"#fff")+'</span>';
+    actionBtn.style.cssText="position:absolute;top:0;bottom:0;"+(dir<0?"right:0":"left:0")+";width:"+(OW-4)+"px;border:none;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3;padding:0";
+    if(action.noIcon)actionBtn.setAttribute("aria-label","L\u00f6schen");else actionBtn.innerHTML='<span style="width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,0.18);display:flex;align-items:center;justify-content:center;pointer-events:none">'+iconSvg(action.icon,action.iconColor||"#fff")+'</span>';
     var tag=card.getAttribute("data-tag")||card.getAttribute("data-key");
     var fired=false;
     function runAction(ev){
@@ -2017,7 +2017,7 @@ function attachSwipeActions(card,cfg){
     var my=ev.touches[0].clientY-startY;
     if(!swiping&&Math.abs(mx)>14&&Math.abs(mx)>Math.abs(my)*1.4)swiping=true;
     if(swiping){
-      var base=openDir<0?-76:(openDir>0?76:0);
+      var base=openDir<0?-OW:(openDir>0?OW:0);
       dx=Math.max(-140,Math.min(140,mx));
       var target=base+dx;
       if(!cfg.left&&target<0)target=Math.max(target,-20);
@@ -2031,7 +2031,7 @@ function attachSwipeActions(card,cfg){
       if(openDir!==0){closeCard();}
       return;
     }
-    var base=openDir<0?-76:(openDir>0?76:0);
+    var base=openDir<0?-OW:(openDir>0?OW:0);
     var pos=base+dx;
     if(pos<-55&&cfg.left)openTo(-1);
     else if(pos>55&&cfg.right)openTo(1);
@@ -3435,7 +3435,8 @@ function renderDayScreen(){
       card.classList.add("day-sess-card");
       (function(k,cd){
         attachSwipeActions(cd,{
-          left:{color:"#ff5050",icon:"del",run:function(key){delSession(key);},slide:-1},
+          left:{color:"#ff5050",icon:"del",noIcon:true,run:function(key){delSession(key);},slide:-1},
+          openW:100,
           onTap:function(key){
             var ss=sessions[key];
             if(ss&&!ss.rest)openReview(key);
