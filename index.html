@@ -690,7 +690,8 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
   <button class="nav-item" id="nav-settings" onclick="openSettingsPage();setNav('settings')" style="position:relative"><span class="nav-icon" style="position:relative"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg><span style="position:absolute;top:-7px;left:14px;display:flex;flex-direction:column;align-items:flex-start;pointer-events:none"><span id="nav-settings-badge" style="display:none;position:relative;z-index:2;min-width:15px;height:15px;border-radius:8px;box-shadow:0 0 0 1.5px #0f0f12;background:#89CFF0;color:#111;font-size:9px;font-weight:800;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box">0</span><span id="nav-settings-badge-fr" style="display:none;position:relative;z-index:1;box-shadow:0 0 0 1.5px #0f0f12;min-width:15px;height:15px;border-radius:8px;background:var(--accent);color:#111;font-size:9px;font-weight:800;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box">0</span></span></span><span>Mehr</span></button>
 </div>
 <div id="screen-plan-edit" class="screen" style="display:none;flex-direction:column;height:100vh">
-  <div style="padding:calc(var(--safe-top) + 20px) 16px 12px;border-bottom:0.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between">
+  <div style="position:relative;padding:calc(var(--safe-top) + 20px) 16px 12px;border-bottom:0.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between">
+    <div id="ps-icon" style="display:none;position:absolute;top:calc(var(--safe-top) + 20px);right:16px"></div>
     <div>
       <div class="nav-back" onclick="openSettingsPage()" style="margin-bottom:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
       <div id="plan-edit-title" style="font-size:24px;font-weight:800;letter-spacing:-0.5px">Plan bearbeiten</div>
@@ -1652,17 +1653,18 @@ function renderPlanEdit(){
     keys=[planExpandedDay];
     html+='<div class="nav-back" onclick="closePlanDay()" style="margin:calc(var(--safe-top) + 4px) 0 14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>';
   }
-  if(!peDetail&&!window.__coachPlanCtx){
-    var psl=psList();
-    if(psl.length){
-      var psSub=psl.length===1?(psToDay(psl[0].plan).title+" von "+gtFirst(psl[0].from||"Freund")):psl.length+" Pl\u00e4ne von Freunden";
-      html+='<div onclick="psViewOpen(\''+gtEsc(String(psl[0].id))+'\')" style="display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--accent);border-radius:14px;padding:11px 14px;margin-bottom:14px;cursor:pointer">';
-      html+='<div style="width:34px;height:34px;border-radius:10px;background:rgba(200,241,53,0.16);color:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/></svg></div>';
-      html+='<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">Trainingsplan geschickt</div><div style="font-size:11.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+gtEsc(psSub)+'</div></div>';
-      html+='<div style="min-width:20px;height:20px;border-radius:10px;background:var(--accent);color:#111;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px">'+psl.length+'</div>';
-      html+='<div style="font-size:20px;color:var(--muted2);line-height:1">\u203a</div></div>';
+  // Geschickte Trainingsplaene: Zeichen mit Zahl oben rechts statt Banner
+  try{
+    var psIc=document.getElementById("ps-icon");
+    var psl=(!peDetail&&!window.__coachPlanCtx)?psList():[];
+    if(psIc){
+      if(psl.length){
+        psIc.style.display="block";
+        psIc.innerHTML='<div onclick="psViewOpen(\''+gtEsc(String(psl[0].id))+'\')" aria-label="Geschickte Trainingspläne" style="position:relative;width:36px;height:36px;box-sizing:border-box;border-radius:50%;background:var(--card);border:0.5px solid var(--border);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/></svg>'
+          +'<div style="position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;box-sizing:border-box;border-radius:9px;background:var(--accent);color:#111;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--bg)">'+psl.length+'</div></div>';
+      } else {psIc.style.display="none";psIc.innerHTML="";}
     }
-  }
+  }catch(e){}
   if(keys.length===0){
     el.innerHTML=html+'<div style="text-align:center;padding:40px;color:var(--muted)">Noch kein Plan konfiguriert.</div>'
       +'<button onclick="openNewDay()" style="width:100%;padding:16px;border-radius:14px;border:1.5px dashed var(--accent);background:transparent;color:var(--accent);font-size:15px;font-weight:600;cursor:pointer">+ Neuen Trainingstag erstellen</button>';
@@ -2100,6 +2102,7 @@ function renderArchiveScreen(){
 }
 
 function setPlanHeaderMode(mode){
+  try{var psIc0=document.getElementById("ps-icon");if(psIc0&&mode!=="plan")psIc0.style.display="none";}catch(e){}
   var titleEl=document.getElementById("plan-edit-title");
   var subEl=document.getElementById("plan-edit-sub");
   if(window.__coachPlanCtx&&mode==="plan"){
