@@ -923,6 +923,23 @@ try{Object.defineProperty(window,"localStorage",{value:fake,configurable:true});
   },1000);
 })();
 </script>
+<script>/* Nur Demo: Gym Buddies + Gym Date vorab eingeschaltet */
+(function(){var done={};function go(){try{
+  if(!window.__STRIVE_NO_CLOUD||window.__striveReady!==true||typeof gbCfg!=="function")return;
+  var acc=localStorage.getItem("session")||"x";if(done[acc])return;done[acc]=1;
+  var c=gbCfg();if(c.on&&c.date)return;
+  var nm=(typeof gbName==="function"&&gbName())||"";
+  c.on=true;c.visible=true;c.radius=c.radius||50;c.status=c.status||"available";
+  c.gender=c.gender||((localStorage.getItem("userGender")||"female")==="male"?"male":"female");
+  c.prof=c.prof||{about:"Trainiere meist abends und suche jemanden zum gegenseitig Motivieren.",gym:"FitX Mitte",tags:["Krafttraining","Beine"],times:["Abends"]};
+  c.birth=c.birth||"1998-05-10";c.date=true;c.dVisible=true;c.dRadius=c.dRadius||c.radius||50;
+  c.dprof=c.dprof||{about:"Gym ist mein Happy Place. Danach gern noch einen Kaffee.",seek:"all",amin:18,amax:45};
+  c.loc=c.loc||{lat:52.02,lng:8.53};
+  gbCfgSave(c,false);if(typeof gbDemoSeed==="function")gbDemoSeed();
+  try{renderStartSettings();}catch(e){}try{gbRefresh();}catch(e){}
+}catch(e){}}
+setInterval(go,800);})();
+</script>
 <script>(function(){
   try{
     var RAW=window.localStorage;
