@@ -542,6 +542,8 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
   <div id="body-ov"></div>
   <div id="body-detail" style="display:none">
   <div class="nav-back" onclick="bodyShowOverview()" style="margin-bottom:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+  <div id="body-dt"></div>
+  <div id="body-legacy" style="display:none">
   <div style="margin-bottom:14px"><div class="heading">Körper</div><div style="font-size:13px;color:var(--muted);margin-top:4px" id="body-sub">Gewicht · Schlaf · Zyklus</div></div>
   <div id="body-seg" style="display:flex;gap:6px;background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:5px;margin-bottom:14px">
     <button id="body-seg-weight" onclick="bodySetTab('weight')" style="flex:1;padding:10px 4px;border-radius:10px;border:none;background:var(--accent);color:#111;font-size:12.5px;font-weight:800;cursor:pointer">Gewicht</button>
@@ -581,6 +583,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
   </div>
   <div id="gw-cycle-wrap" style="display:none">
     <div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px;margin-bottom:12px"><div id="gw-cycle-card"></div></div>
+  </div>
   </div>
   </div>
 </div>
@@ -3918,7 +3921,7 @@ function cycleTogglePeriod(date){
 /* ===== Koerper-Uebersicht (Kacheln) ===== */
 var bodyRange="3M";
 function bodyShowOverview(){var ov=document.getElementById("body-ov"),dt=document.getElementById("body-detail");if(ov)ov.style.display="block";if(dt)dt.style.display="none";renderBodyOverview();try{scrollScreenTop("gewicht");}catch(e){}}
-function bodyOpenDetail(t){bodyTab=t;var ov=document.getElementById("body-ov"),dt=document.getElementById("body-detail");if(ov)ov.style.display="none";if(dt)dt.style.display="block";gwResetToday();try{scrollScreenTop("gewicht");}catch(e){}}
+function bodyOpenDetail(t){bodyTab=t;var ov=document.getElementById("body-ov"),dt=document.getElementById("body-detail");if(ov)ov.style.display="none";if(dt)dt.style.display="block";try{gwResetToday();}catch(e){}bodyTab=t;bodyRenderDetail();try{scrollScreenTop("gewicht");}catch(e){}}
 function bodySetRange(r,ev){if(ev)ev.stopPropagation();bodyRange=r;renderBodyOverview();}
 function bodyNum(v){return v.toFixed(1).replace(".",",");}
 function bodyDayTxt(k){var p=k.split("-").map(Number);var y=new Date().getFullYear();return p[2]+". "+MONTHS[p[1]-1]+(p[0]!==y?" "+p[0]:"");}
@@ -3986,7 +3989,7 @@ function bodyCycleTile(){
   var t=today(),info=cycleInfo(),on=!!periodLog[t];
   var h='<div onclick="bodyOpenDetail(\'cycle\')" style="background:var(--card);border:0.5px solid var(--border);border-radius:20px;padding:16px;cursor:pointer;min-width:0">'+bodyTileHead("cycle","Zyklus");
   var R=24,C=2*Math.PI*R,frac=info?Math.max(0.03,Math.min(1,info.day/info.avg)):0;
-  var ph=info?info.phase:"Noch keine Daten";
+  var ph=info?(info.day>Math.max(info.avg,16)&&!on?"Überfällig":bodyPhaseName(info.phase)):"Noch keine Daten";
   var sub=on?"Heute: Periode":info?(info.inDays>1?"Periode in ca. "+info.inDays+" Tagen":info.inDays===1?"Periode ca. morgen":info.inDays===0?"Periode ca. heute":"Periode überfällig"):"Tippe auf den Kreis";
   h+='<div style="display:flex;align-items:center;gap:10px;margin-top:12px"><div onclick="event.stopPropagation();bodyOpenSheet(\'cycle\')" style="cursor:pointer;flex-shrink:0"><svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="'+R+'" fill="none" stroke="#2c2c34" stroke-width="6"/>'+(info?'<circle cx="30" cy="30" r="'+R+'" fill="none" stroke="#B85C8A" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(C*frac).toFixed(1)+' 999" transform="rotate(-90 30 30)"/>':'')+'<text x="30" y="'+(info?29:35)+'" text-anchor="middle" fill="#f0f0f0" font-size="'+(info&&info.day>99?13:16)+'" font-weight="800">'+(info?info.day:"+")+'</text>'+(info?'<text x="30" y="41" text-anchor="middle" fill="#888" font-size="7.5" font-weight="700">TAG</text>':'')+'</svg></div>';
   h+='<div style="min-width:0"><div style="font-size:13px;font-weight:700">'+ph+'</div><div style="font-size:11.5px;color:var(--muted);margin-top:3px">'+sub+'</div></div></div></div>';
@@ -4015,28 +4018,183 @@ function bodySheetShell(title,sub,inner){
 }
 var BODY_BTN='width:100%;padding:15px;border-radius:14px;border:none;background:var(--accent);color:#111;font-size:15px;font-weight:800;cursor:pointer';
 var BODY_RB='width:52px;height:52px;border-radius:16px;background:var(--card2);border:0.5px solid var(--border);color:var(--text);font-size:24px;cursor:pointer;flex-shrink:0';
-function bodyOpenSheet(kind){
-  var t=today();
+var bodySheetDate=null;
+function bodySheetDateRow(kind,d){
+  var t=today(),canNext=d<t;
+  var lbl=d===t?(kind==="sleep"?"Letzte Nacht":"Heute"):(d===dateAdd(t,-1)?(kind==="sleep"?"Nacht zu gestern":"Gestern"):bodyDayTxt(d));
+  var ab='width:34px;height:34px;border-radius:10px;background:var(--card2);border:0.5px solid var(--border);color:var(--text);font-size:17px;cursor:pointer;flex-shrink:0';
+  return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:18px"><button onclick="bodyOpenSheet(\''+kind+'\',\''+dateAdd(d,-1)+'\')" style="'+ab+'">‹</button><div style="flex:1;text-align:center;font-size:14px;font-weight:700">'+lbl+(d!==t&&d!==dateAdd(t,-1)?'':'<span style="color:var(--muted);font-weight:500"> · '+bodyDayTxt(d)+'</span>')+'</div><button onclick="'+(canNext?'bodyOpenSheet(\''+kind+'\',\''+dateAdd(d,1)+'\')':'')+'" style="'+ab+(canNext?'':';opacity:.3;cursor:default')+'">›</button></div>';
+}
+var BODY_DEL='display:block;width:100%;margin-top:12px;padding:10px;background:none;border:none;color:#E24B4A;font-size:13.5px;font-weight:600;cursor:pointer';
+function bodyOpenSheet(kind,d){
+  var t=today();d=d||t;if(d>t)d=t;bodySheetDate=d;
+  var row=bodySheetDateRow(kind,d);
   if(kind==="weight"){
-    var keys=Object.keys(weightLog).filter(function(k){return weightLog[k]>0;}).sort();
-    var v=weightLog[t]||(keys.length?weightLog[keys[keys.length-1]]:70);
-    bodySheetShell("Gewicht eintragen","Heute, "+bodyDayTxt(t),
-      '<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px"><button onclick="bodyWStep(-0.1)" style="'+BODY_RB+'">−</button><div style="display:flex;align-items:baseline"><input id="body-w-inp" type="text" inputmode="decimal" value="'+bodyNum(v)+'" style="width:116px;text-align:center;font-size:46px;font-weight:800;letter-spacing:-2px;background:transparent;border:none;border-bottom:1.5px solid var(--border);color:var(--text);outline:none;padding:2px 0;font-family:inherit"><span style="font-size:18px;color:var(--muted);font-weight:600;margin-left:6px">kg</span></div><button onclick="bodyWStep(0.1)" style="'+BODY_RB+'">+</button></div><button onclick="bodyWSave()" style="'+BODY_BTN+'">Speichern</button>');
+    var keys=Object.keys(weightLog).filter(function(k){return weightLog[k]>0&&k<=d;}).sort();
+    var has=weightLog[d]>0;
+    var v=has?weightLog[d]:(keys.length?weightLog[keys[keys.length-1]]:70);
+    bodySheetShell(has?"Gewicht ändern":"Gewicht eintragen","Wähle den Tag und tippe auf die Zahl zum Eintippen",row+
+      '<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px"><button onclick="bodyWStep(-0.1)" style="'+BODY_RB+'">−</button><div style="display:flex;align-items:baseline"><input id="body-w-inp" type="text" inputmode="decimal" value="'+bodyNum(v)+'" style="width:116px;text-align:center;font-size:46px;font-weight:800;letter-spacing:-2px;background:transparent;border:none;border-bottom:1.5px solid var(--border);color:var(--text);outline:none;padding:2px 0;font-family:inherit"><span style="font-size:18px;color:var(--muted);font-weight:600;margin-left:6px">kg</span></div><button onclick="bodyWStep(0.1)" style="'+BODY_RB+'">+</button></div><button onclick="bodyWSave()" style="'+BODY_BTN+'">Speichern</button>'+(has?'<button onclick="bodyDelEntry(\'weight\')" style="'+BODY_DEL+'">Eintrag löschen</button>':''));
   } else if(kind==="sleep"){
-    var e=sleepLog[t];var ks=Object.keys(sleepLog).filter(function(k){return sleepLog[k]&&sleepLog[k].bed;}).sort();var l=e&&e.bed?e:(ks.length?sleepLog[ks[ks.length-1]]:{bed:"23:00",wake:"07:00"});
+    var e=sleepLog[d]&&sleepLog[d].h>0?sleepLog[d]:null;var ks=Object.keys(sleepLog).filter(function(k){return sleepLog[k]&&sleepLog[k].bed;}).sort();var l=e&&e.bed?e:(ks.length?sleepLog[ks[ks.length-1]]:{bed:"23:00",wake:"07:00"});
     var box=function(id,lab,val){return '<div style="flex:1"><div style="font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:0.6px;margin-bottom:6px">'+lab+'</div><input id="'+id+'" type="text" inputmode="numeric" value="'+val+'" oninput="slFmt(this)" style="width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:22px;font-weight:800;text-align:center;outline:none;font-family:inherit"></div>';};
-    bodySheetShell("Schlaf eintragen","Letzte Nacht",
-      '<div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:8px">'+box("body-s-bed","EINGESCHLAFEN",l.bed)+'<div style="color:var(--muted);padding-bottom:16px">→</div>'+box("body-s-wake","AUFGEWACHT",l.wake)+'</div><div id="body-s-err" style="font-size:12px;color:#E24B4A;min-height:16px;margin-bottom:10px"></div><button onclick="bodySSave()" style="'+BODY_BTN+'">Speichern</button>');
+    bodySheetShell(e?"Schlaf ändern":"Schlaf eintragen","Wann bist du eingeschlafen und aufgewacht?",row+
+      '<div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:8px">'+box("body-s-bed","EINGESCHLAFEN",l.bed||"23:00")+'<div style="color:var(--muted);padding-bottom:16px">→</div>'+box("body-s-wake","AUFGEWACHT",l.wake||"07:00")+'</div><div id="body-s-err" style="font-size:12px;color:#E24B4A;min-height:16px;margin-bottom:10px"></div><button onclick="bodySSave()" style="'+BODY_BTN+'">Speichern</button>'+(e?'<button onclick="bodyDelEntry(\'sleep\')" style="'+BODY_DEL+'">Eintrag löschen</button>':''));
   } else if(kind==="cycle"){
-    var on=!!periodLog[t];
-    bodySheetShell("Periode","Heute, "+bodyDayTxt(t),
-      '<div style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:18px">'+(on?"Heute ist als Periodentag markiert.":"Markiere jeden Tag deiner Periode. Daraus berechnet die App Zyklustag, Phase und die nächste Periode.")+'</div><button onclick="bodyCToggle()" style="'+BODY_BTN+(on?';background:var(--card2);color:var(--text);border:0.5px solid var(--border)':'')+'">'+(on?"Markierung entfernen":"Heute als Periodentag markieren")+'</button>');
+    var on=!!periodLog[d];
+    bodySheetShell("Periode","Markiere jeden Tag deiner Periode",row+
+      '<div style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:18px">'+(on?"Dieser Tag ist als Periodentag markiert.":"Daraus berechnet die App deinen Zyklustag, die Phase und wann die nächste Periode kommt.")+'</div><button onclick="bodyCToggle()" style="'+BODY_BTN+(on?';background:var(--card2);color:var(--text);border:0.5px solid var(--border)':';background:#C74B50;color:#fff')+'">'+(on?"Markierung entfernen":"Als Periodentag markieren")+'</button>');
   }
 }
 function bodyWStep(d){var i=document.getElementById("body-w-inp");if(!i)return;var v=parseFloat(i.value.replace(",","."));if(isNaN(v))v=70;v=Math.max(30,Math.min(250,Math.round((v+d)*10)/10));i.value=bodyNum(v);}
-function bodyWSave(){var i=document.getElementById("body-w-inp");if(!i)return;var v=parseFloat(i.value.replace(",","."));if(isNaN(v)||v<30||v>250){i.style.borderBottomColor="#E24B4A";return;}v=Math.round(v*10)/10;var t=today();weightLog[t]=v;saveWL();gwCurrent=v;try{renderGewichtHistory();}catch(e){}bodyCloseSheet();renderBodyOverview();}
-function bodySSave(){var b=slParseTime((document.getElementById("body-s-bed")||{}).value),w=slParseTime((document.getElementById("body-s-wake")||{}).value);var er=document.getElementById("body-s-err");if(!b||!w){if(er)er.textContent="Bitte gültige Zeiten eingeben, z. B. 23:15 und 06:45.";return;}var t=today();sleepLog[t]={h:sleepHoursCalc(b,w),bed:b,wake:w};if(window.__slEdit)delete window.__slEdit[t];saveSleepLog();try{renderSleepHistory();}catch(e){}bodyCloseSheet();renderBodyOverview();}
-function bodyCToggle(){var t=today();if(periodLog[t])delete periodLog[t];else periodLog[t]=1;savePeriodLog();try{renderCycleCard();}catch(e){}bodyCloseSheet();renderBodyOverview();}
+function bodyAfterSave(){bodyCloseSheet();renderBodyOverview();bodyRenderDetail();}
+function bodyWSave(){var i=document.getElementById("body-w-inp");if(!i)return;var v=parseFloat(i.value.replace(",","."));if(isNaN(v)||v<30||v>250){i.style.borderBottomColor="#E24B4A";return;}v=Math.round(v*10)/10;var t=bodySheetDate||today();weightLog[t]=v;saveWL();if(t===today())gwCurrent=v;try{renderGewichtHistory();}catch(e){}bodyAfterSave();}
+function bodySSave(){var b=slParseTime((document.getElementById("body-s-bed")||{}).value),w=slParseTime((document.getElementById("body-s-wake")||{}).value);var er=document.getElementById("body-s-err");if(!b||!w){if(er)er.textContent="Bitte gültige Zeiten eingeben, z. B. 23:15 und 06:45.";return;}var t=bodySheetDate||today();sleepLog[t]={h:sleepHoursCalc(b,w),bed:b,wake:w};if(window.__slEdit)delete window.__slEdit[t];saveSleepLog();try{renderSleepHistory();}catch(e){}bodyAfterSave();}
+function bodyCToggle(){var t=bodySheetDate||today();if(periodLog[t])delete periodLog[t];else periodLog[t]=1;savePeriodLog();try{renderCycleCard();}catch(e){}bodyAfterSave();}
+function bodyDelEntry(kind){var t=bodySheetDate;if(!t)return;if(kind==="weight"){delete weightLog[t];saveWL();try{renderGewichtHistory();}catch(e){}}else if(kind==="sleep"){delete sleepLog[t];saveSleepLog();try{renderSleepHistory();}catch(e){}}bodyAfterSave();}
+/* ===== Eigene Seiten: Gewicht, Schlaf, Zyklus ===== */
+var bodySlRange="2W",bodyShowAll={weight:false,sleep:false};
+function bodyRenderDetail(){
+  var el=document.getElementById("body-dt"),dt=document.getElementById("body-detail");if(!el||!dt||dt.style.display==="none")return;
+  var k=bodyTab;if(k==="cycle"&&!cycleEnabled())k="weight";
+  el.innerHTML=k==="sleep"?bodySleepPage():k==="cycle"?bodyCyclePage():bodyWeightPage();
+}
+function bodyPageHead(kind,title,plus){
+  return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">'+bodyIcon(kind).replace('width:26px;height:26px;border-radius:8px','width:34px;height:34px;border-radius:10px').replace('width="15" height="15"','width="17" height="17"')+'<div class="heading" style="flex:1;margin:0">'+title+'</div>'+(plus?'<div onclick="bodyOpenSheet(\''+kind+'\')" style="width:40px;height:40px;border-radius:50%;background:var(--accent);color:#111;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0">+</div>':'')+'</div>';
+}
+var BODY_CARD='background:var(--card);border:0.5px solid var(--border);border-radius:20px;padding:16px;margin-bottom:12px';
+var BODY_LAB='font-size:10.5px;font-weight:700;letter-spacing:1px;color:var(--muted)';
+function bodyStats(arr){return '<div style="display:flex;gap:8px;margin-bottom:12px">'+arr.map(function(s){return '<div style="flex:1;min-width:0;background:var(--card);border:0.5px solid var(--border);border-radius:16px;padding:11px 12px"><div style="'+BODY_LAB+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+s[0]+'</div><div style="font-size:18px;font-weight:800;margin-top:4px;white-space:nowrap'+(s[2]?';color:'+s[2]:'')+'">'+s[1]+'</div></div>';}).join("")+'</div>';}
+function bodySeg(opts,cur,fn){return '<div style="display:flex;gap:3px;background:var(--card2);border-radius:10px;padding:3px;flex-shrink:0">'+opts.map(function(r){var on=r===cur;return '<span onclick="'+fn+'(\''+r+'\',event)" style="font-size:11px;font-weight:700;padding:6px 9px;border-radius:8px;cursor:pointer;'+(on?'background:#33333b;color:var(--text)':'color:var(--muted)')+'">'+r+'</span>';}).join("")+'</div>';}
+var BODY_WD=["So","Mo","Di","Mi","Do","Fr","Sa"];
+function bodyWd(k){var p=k.split("-").map(Number);return BODY_WD[new Date(p[0],p[1]-1,p[2]).getDay()];}
+function bodyShort(k){var p=k.split("-").map(Number);return p[2]+". "+MONTHS[p[1]-1].slice(0,3)+(p[0]!==new Date().getFullYear()?" "+p[0]:"");}
+function bodyListToggle(k){bodyShowAll[k]=!bodyShowAll[k];bodyRenderDetail();}
+function bodyDetRange(r,ev){if(ev)ev.stopPropagation();bodyRange=r;bodyRenderDetail();}
+function bodyWeightPage(){
+  var t=today();
+  var keys=Object.keys(weightLog).filter(function(k){return weightLog[k]>0&&k<=t;}).sort();
+  var h=bodyPageHead("weight","Gewicht",true);
+  if(!keys.length){
+    return h+'<div style="'+BODY_CARD+';text-align:center;padding:28px 18px"><div style="font-size:15px;font-weight:700">Noch kein Gewicht eingetragen</div><div style="font-size:13px;color:var(--muted);margin:6px 0 18px">Trag dein Gewicht regelmäßig ein, dann siehst du hier deinen Verlauf.</div><button onclick="bodyOpenSheet(\'weight\')" style="'+BODY_BTN+'">Gewicht eintragen</button></div>';
+  }
+  var last=keys[keys.length-1],cur=weightLog[last];
+  var days={"1M":30,"3M":91,"1J":365}[bodyRange];
+  var start=dateAdd(last,-days);
+  var inR=keys.filter(function(k){return k>=start;});
+  var before=keys.filter(function(k){return k<start;});
+  var pts=(before.length?[before[before.length-1]]:[]).concat(inR);
+  var base=pts[0];
+  var pill="";
+  if(base!==last){var d=Math.round((cur-weightLog[base])*10)/10;var rl={"1M":"im letzten Monat","3M":"in 3 Monaten","1J":"im letzten Jahr"}[bodyRange];
+    pill='<div style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:20px;margin-top:8px;background:rgba(200,241,53,.12);color:var(--accent)">'+(d<0?"↘ ":d>0?"↗ ":"→ ")+bodyNum(Math.abs(d))+' kg '+rl+'</div>';}
+  h+='<div style="'+BODY_CARD+'"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div onclick="bodyOpenSheet(\'weight\',\''+last+'\')" style="cursor:pointer;min-width:0"><div style="'+BODY_LAB+'">'+(last===t?"HEUTE":"ZULETZT · "+bodyShort(last).toUpperCase())+'</div><div style="display:flex;align-items:center;margin-top:6px;font-size:52px;font-weight:800;letter-spacing:-2.5px;line-height:1;font-variant-numeric:tabular-nums">'+bodyNum(cur)+'<span style="font-size:20px;font-weight:600;letter-spacing:0;color:var(--muted);margin-left:6px;align-self:flex-end;margin-bottom:5px">kg</span>'+BODY_PEN+'</div>'+pill+'</div>'+bodySeg(["1M","3M","1J"],bodyRange,"bodyDetRange")+'</div>';
+  if(pts.length<2){
+    h+='<div style="margin-top:16px;padding:26px 10px;text-align:center;font-size:12px;color:var(--muted);background:var(--card2);border-radius:12px">Ab dem zweiten Eintrag siehst du hier deine Kurve.</div></div>';
+  } else {
+    var x0=pts[0],span=Math.max(1,dateDiff(x0,last));
+    var vals=pts.map(function(k){return weightLog[k];});
+    var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);var pad=Math.max(0.3,(mx-mn)*0.15);mn-=pad;mx+=pad*0.6;
+    var W=300,H=110;
+    var xy=pts.map(function(k){return [Math.min(W,dateDiff(x0,k)/span*W),H-(weightLog[k]-mn)/(mx-mn)*H];});
+    var dLine="M"+xy.map(function(p){return p[0].toFixed(1)+" "+p[1].toFixed(1);}).join(" L");
+    var lp=xy[xy.length-1];
+    var area=dLine+" L"+lp[0].toFixed(1)+" "+H+" L"+xy[0][0].toFixed(1)+" "+H+" Z";
+    h+='<div style="position:relative;margin-top:18px;height:114px"><svg width="100%" height="114" viewBox="0 0 '+W+' '+(H+4)+'" preserveAspectRatio="none" style="display:block;overflow:visible"><defs><linearGradient id="bodyGradD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8F135" stop-opacity="0.2"/><stop offset="1" stop-color="#C8F135" stop-opacity="0"/></linearGradient></defs>';
+    [0.25,0.5,0.75].forEach(function(f){h+='<line x1="0" x2="'+W+'" y1="'+(H*f)+'" y2="'+(H*f)+'" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>';});
+    h+='<path d="'+area+'" fill="url(#bodyGradD)"/><path d="'+dLine+'" fill="none" stroke="#C8F135" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+    h+='<div style="position:absolute;left:'+(lp[0]/W*100)+'%;top:'+(lp[1]/(H+4)*114)+'px;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--bg);border:2.2px solid #C8F135;box-sizing:border-box"></div></div>';
+    var labs=[];for(var i=0;i<4;i++){var k=dateAdd(x0,Math.round(span*i/3));var p=k.split("-").map(Number);var lb=span<=130?(p[2]+"."+p[1]+"."):MONTHS[p[1]-1].slice(0,3);labs.push(labs.indexOf(lb)>=0?"":lb);}
+    h+='<div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted2);margin-top:6px">'+labs.map(function(l){return '<span>'+l+'</span>';}).join("")+'</div></div>';
+  }
+  var wk=keys.filter(function(k){return k>dateAdd(last,-7);});var wv=wk.length?wk.map(function(k){return weightLog[k];}):[cur];
+  var avg=wv.reduce(function(a,b){return a+b;},0)/wv.length;
+  var rv=inR.length?inR.map(function(k){return weightLog[k];}):[cur];
+  h+=bodyStats([["Ø 7 TAGE",bodyNum(avg)],["TIEFSTWERT",bodyNum(Math.min.apply(null,rv))],["HÖCHSTWERT",bodyNum(Math.max.apply(null,rv))]]);
+  var rows=keys.slice().reverse();var all=bodyShowAll.weight;var show=all?rows:rows.slice(0,6);
+  h+='<div style="'+BODY_CARD+';padding:14px 16px 6px"><div style="display:flex;align-items:center;margin-bottom:4px"><div style="font-size:15px;font-weight:700;flex:1">Verlauf</div>'+(rows.length>6?'<span onclick="bodyListToggle(\'weight\')" style="color:var(--muted);font-size:12px;cursor:pointer">'+(all?"Weniger":"Alle ("+rows.length+")")+' ›</span>':'')+'</div>';
+  show.forEach(function(k,i){var v=weightLog[k];var pk=rows[rows.indexOf(k)+1];var df=pk?Math.round((v-weightLog[pk])*10)/10:null;
+    h+='<div onclick="bodyOpenSheet(\'weight\',\''+k+'\')" style="display:flex;align-items:center;padding:11px 0;cursor:pointer;'+(i?'border-top:0.5px solid var(--border)':'')+'"><div style="flex:1"><div style="font-size:14px;font-weight:600">'+bodyShort(k)+'</div><div style="font-size:11.5px;color:var(--muted)">'+(k===t?"Heute":bodyWd(k))+'</div></div>'+(df!==null?'<span style="font-size:12.5px;color:var(--muted);margin-right:14px">'+(df<0?"−"+bodyNum(-df):df>0?"+"+bodyNum(df):"±0")+'</span>':'')+'<b style="font-size:14.5px">'+bodyNum(v)+' kg</b></div>';});
+  h+='</div><div style="font-size:11.5px;color:var(--muted2);text-align:center;margin:4px 0 8px">Eintrag antippen zum Ändern oder Löschen</div>';
+  return h;
+}
+function bodySlRangeSet(r,ev){if(ev)ev.stopPropagation();bodySlRange=r;bodyRenderDetail();}
+function bodyHm(m){m=Math.round(m);m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");}
+function bodySleepPage(){
+  var t=today();
+  var keys=Object.keys(sleepLog).filter(function(k){return sleepLog[k]&&sleepLog[k].h>0&&k<=t;}).sort();
+  var h=bodyPageHead("sleep","Schlaf",true);
+  if(!keys.length){
+    return h+'<div style="'+BODY_CARD+';text-align:center;padding:28px 18px"><div style="font-size:15px;font-weight:700">Noch kein Schlaf eingetragen</div><div style="font-size:13px;color:var(--muted);margin:6px 0 18px">Trag ein, wann du eingeschlafen und aufgewacht bist. Dann siehst du hier, wie gut du schläfst.</div><button onclick="bodyOpenSheet(\'sleep\')" style="'+BODY_BTN+'">Schlaf eintragen</button></div>';
+  }
+  var last=keys[keys.length-1],e=sleepLog[last],ref=last;
+  var GOAL=7.5;
+  h+='<div style="'+BODY_CARD+'"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div onclick="bodyOpenSheet(\'sleep\',\''+last+'\')" style="cursor:pointer;min-width:0"><div style="'+BODY_LAB+'">'+(last===t?"LETZTE NACHT":"ZULETZT · "+bodyShort(last).toUpperCase())+'</div><div style="display:flex;align-items:center;margin-top:6px;font-size:52px;font-weight:800;letter-spacing:-2.5px;line-height:1">'+String(e.h).replace(".",",")+'<span style="font-size:20px;font-weight:600;letter-spacing:0;color:var(--muted);margin-left:6px;align-self:flex-end;margin-bottom:5px">Std</span>'+BODY_PEN+'</div><div style="font-size:13px;color:var(--muted);margin-top:6px">'+(e.bed?e.bed+" → "+e.wake+" Uhr":"&nbsp;")+'</div></div>'+bodySeg(["2W","1M","3M"],bodySlRange,"bodySlRangeSet")+'</div>';
+  // Balken
+  var n={"2W":14,"1M":30,"3M":13}[bodySlRange],weekly=bodySlRange==="3M";
+  var items=[];
+  if(weekly){for(var w=n-1;w>=0;w--){var s=0,c=0;for(var j=0;j<7;j++){var dk=dateAdd(ref,-(w*7+j));if(sleepLog[dk]&&sleepLog[dk].h>0){s+=sleepLog[dk].h;c++;}}var p=dateAdd(ref,-(w*7+6)).split("-").map(Number);items.push({v:c?s/c:0,l:p[2]+"."+p[1]+".",last:w===0});}}
+  else{for(var i=n-1;i>=0;i--){var dk=dateAdd(ref,-i);var v=sleepLog[dk]&&sleepLog[dk].h>0?sleepLog[dk].h:0;items.push({v:v,l:bodyWd(dk),last:i===0});}}
+  var BH=110,sc=function(v){return Math.max(5,Math.min(BH,(v-3)/7*BH));};
+  var gy=BH-sc(GOAL);
+  h+='<div style="position:relative;margin-top:22px;height:'+BH+'px;display:flex;align-items:flex-end;gap:'+(n>20?2:4)+'px">';
+  items.forEach(function(it){var col=!it.v?"#26262d":it.last?"var(--text)":it.v<6?"#5a4632":"#3a3a44";h+='<div style="flex:1;height:'+(it.v?sc(it.v):4)+'px;border-radius:'+(n>20?2:4)+'px;background:'+col+'"></div>';});
+  h+='<div style="position:absolute;left:0;right:0;top:'+gy+'px;border-top:1.5px dashed rgba(240,240,240,0.35)"></div><div style="position:absolute;left:0;top:'+(gy-16)+'px;font-size:10px;font-weight:700;color:var(--muted)">Ziel 7,5 Std</div></div>';
+  var step=n>20?5:1;h+='<div style="display:flex;gap:'+(n>20?2:4)+'px;margin-top:6px">'+items.map(function(it,i){return '<div style="flex:1;text-align:center;font-size:9.5px;color:var(--muted2);white-space:nowrap;overflow:visible">'+((n-1-i)%(weekly?3:step)===0?it.l:"")+'</div>';}).join("")+'</div></div>';
+  // Werte
+  var days=weekly?91:n;var rk=keys.filter(function(k){return k>dateAdd(ref,-days);});
+  var avg=rk.length?rk.reduce(function(a,k){return a+sleepLog[k].h;},0)/rk.length:0;
+  var beds=rk.filter(function(k){return sleepLog[k].bed;}).map(function(k){var p=sleepLog[k].bed.split(":").map(Number);var m=p[0]*60+p[1];if(m<12*60)m+=1440;return m;});
+  var bedAvg=beds.length?bodyHm(beds.reduce(function(a,b){return a+b;},0)/beds.length):"–";
+  var short=rk.filter(function(k){return sleepLog[k].h<6;}).length;
+  h+=bodyStats([["Ø "+(weekly?"3 MONATE":n+" NÄCHTE"),(rk.length?String(Math.round(avg*10)/10).replace(".",","):"–")+'<span style="font-size:12px;color:var(--muted);font-weight:600"> Std</span>'],["Ø INS BETT",bedAvg],["UNTER 6 STD",short+"×",short?"#F5A623":""]]);
+  // Hinweis: Woche vs. Wochenende
+  var wd=[],we=[];keys.filter(function(k){return k>dateAdd(ref,-28);}).forEach(function(k){var g=bodyWd(k);(g==="Sa"||g==="So"?we:wd).push(sleepLog[k].h);});
+  var tip=null;
+  if(wd.length>=3&&we.length>=2){var a1=wd.reduce(function(a,b){return a+b;},0)/wd.length,a2=we.reduce(function(a,b){return a+b;},0)/we.length;var f=function(x){return String(Math.round(x*10)/10).replace(".",",");};
+    if(a2-a1>=0.7)tip=["Am Wochenende schläfst du länger","Unter der Woche im Schnitt "+f(a1)+" Std, am Wochenende "+f(a2)+" Std. Gleichmäßiger Schlaf hilft deiner Erholung."];
+    else if(a1-a2>=0.7)tip=["Am Wochenende schläfst du weniger","Unter der Woche im Schnitt "+f(a1)+" Std, am Wochenende nur "+f(a2)+" Std."];}
+  if(!tip&&rk.length>=3){tip=avg>=GOAL?["Du schläfst genug","Im Schnitt "+String(Math.round(avg*10)/10).replace(".",",")+" Std – gute Voraussetzungen für Kraft und Erholung."]:["Etwas mehr Schlaf wäre gut","Im Schnitt "+String(Math.round(avg*10)/10).replace(".",",")+" Std. Mit 7–9 Std erholen sich deine Muskeln besser."];}
+  if(tip)h+='<div style="'+BODY_CARD+';display:flex;gap:12px;align-items:flex-start"><div style="font-size:21px;line-height:1">💡</div><div><div style="font-size:14px;font-weight:700">'+tip[0]+'</div><div style="font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:3px">'+tip[1]+'</div></div></div>';
+  // Liste
+  var rows=keys.slice().reverse();var all=bodyShowAll.sleep;var show=all?rows:rows.slice(0,5);
+  h+='<div style="'+BODY_CARD+';padding:14px 16px 6px"><div style="display:flex;align-items:center;margin-bottom:4px"><div style="font-size:15px;font-weight:700;flex:1">Verlauf</div>'+(rows.length>5?'<span onclick="bodyListToggle(\'sleep\')" style="color:var(--muted);font-size:12px;cursor:pointer">'+(all?"Weniger":"Alle ("+rows.length+")")+' ›</span>':'')+'</div>';
+  show.forEach(function(k,i){var s=sleepLog[k];h+='<div onclick="bodyOpenSheet(\'sleep\',\''+k+'\')" style="display:flex;align-items:center;padding:11px 0;cursor:pointer;'+(i?'border-top:0.5px solid var(--border)':'')+'"><div style="flex:1"><div style="font-size:14px;font-weight:600">'+bodyShort(k)+'</div><div style="font-size:11.5px;color:var(--muted)">'+(s.bed?s.bed+" – "+s.wake:bodyWd(k))+'</div></div><b style="font-size:14.5px'+(s.h<6?';color:#F5A623':'')+'">'+String(s.h).replace(".",",")+' Std</b></div>';});
+  h+='</div><div style="font-size:11.5px;color:var(--muted2);text-align:center;margin:4px 0 8px">Eintrag antippen zum Ändern oder Löschen</div>';
+  return h;
+}
+var BODY_PH=[["Periode","#C74B50"],["Aufbauphase","#8a7bd8"],["Eisprung","#5fb3a6"],["Vor der Periode","#B85C8A"]];
+function bodyPhaseIdx(phase){return {"Menstruation":0,"Follikelphase":1,"Eisprung-Phase":2,"Lutealphase":3}[phase];}
+function bodyPhaseName(phase){var i=bodyPhaseIdx(phase);return i===undefined?phase:BODY_PH[i][0];}
+function bodyPeriodRuns(){var ds=Object.keys(periodLog).sort(),runs=[];ds.forEach(function(d){if(runs.length&&dateAdd(runs[runs.length-1].end,1)===d)runs[runs.length-1].end=d;else runs.push({start:d,end:d});});return runs;}
+function bodyCyclePage(){
+  var t=today(),info=cycleInfo(),on=!!periodLog[t];
+  var h=bodyPageHead("cycle","Zyklus",false);
+  if(!info){
+    return h+'<div style="'+BODY_CARD+';text-align:center;padding:28px 18px"><div style="font-size:15px;font-weight:700">Noch keine Periode eingetragen</div><div style="font-size:13px;color:var(--muted);margin:6px 0 18px;line-height:1.5">Markiere den ersten Tag deiner Periode. Daraus berechnet die App deinen Zyklustag, die Phase und wann die nächste Periode kommt.</div><button onclick="bodyOpenSheet(\'cycle\')" style="'+BODY_BTN+';background:#C74B50;color:#fff">Periode eintragen</button></div>';
+  }
+  var len=Math.max(info.avg,16),day=info.day,late=day>len;
+  var pi=bodyPhaseIdx(info.phase);var pcol=late?"#F5A623":BODY_PH[pi][1];
+  var S=210,SW=14,R=S/2-SW,C=2*Math.PI*R;
+  var segs=[[0,5,0],[5,11,1],[11,16,2],[16,len,3]];
+  var svg='<svg width="'+S+'" height="'+S+'" viewBox="0 0 '+S+' '+S+'"><g transform="rotate(-90 '+S/2+' '+S/2+')">';
+  segs.forEach(function(g){svg+='<circle cx="'+S/2+'" cy="'+S/2+'" r="'+R+'" fill="none" stroke="'+BODY_PH[g[2]][1]+'" stroke-opacity=".28" stroke-width="'+SW+'" stroke-dasharray="'+Math.max(0,C*(g[1]-g[0])/len-3).toFixed(1)+' '+C.toFixed(1)+'" stroke-dashoffset="'+(-C*g[0]/len).toFixed(1)+'"/>';});
+  var fr=Math.min(1,day/len);
+  svg+='<circle cx="'+S/2+'" cy="'+S/2+'" r="'+R+'" fill="none" stroke="'+pcol+'" stroke-width="'+SW+'" stroke-linecap="round" stroke-dasharray="'+(C*fr).toFixed(1)+' '+C.toFixed(1)+'"/></g>';
+  var ang=fr*2*Math.PI-Math.PI/2;svg+='<circle cx="'+(S/2+R*Math.cos(ang)).toFixed(1)+'" cy="'+(S/2+R*Math.sin(ang)).toFixed(1)+'" r="'+(SW/2+3)+'" fill="#f0f0f0"/></svg>';
+  var title=on?"Periode":late?"Periode überfällig":bodyPhaseName(info.phase);
+  var sub=on?"Heute ist als Periodentag markiert":late?"Sie war vor ca. "+(-info.inDays)+" Tagen erwartet":info.inDays>1?"Nächste Periode in ca. "+info.inDays+" Tagen · "+bodyShort(info.next):info.inDays===1?"Nächste Periode ca. morgen":"Nächste Periode ca. heute";
+  h+='<div style="'+BODY_CARD+';text-align:center;padding:20px 16px"><div onclick="bodyOpenSheet(\'cycle\')" style="position:relative;width:'+S+'px;height:'+S+'px;margin:0 auto;cursor:pointer">'+svg+'<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="'+BODY_LAB+'">ZYKLUSTAG</div><div style="font-size:'+(day>99?46:56)+'px;font-weight:800;letter-spacing:-2px;line-height:1.05">'+day+'</div><div style="font-size:13px;color:var(--muted)">von ca. '+info.avg+'</div></div></div>';
+  h+='<div style="font-size:19px;font-weight:800;margin-top:14px;color:'+pcol+'">'+title+'</div><div style="font-size:13px;color:var(--muted);margin-top:3px">'+sub+'</div>';
+  h+='<div style="margin-top:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px">'+BODY_PH.map(function(p){return '<span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#aaa"><i style="width:8px;height:8px;border-radius:50%;background:'+p[1]+'"></i>'+p[0]+'</span>';}).join("")+'</div></div>';
+  h+='<button onclick="bodyOpenSheet(\'cycle\')" style="width:100%;padding:15px;border-radius:14px;background:var(--card);color:var(--text);border:1.5px solid #C74B50;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:#C74B50"></span>'+(on?"Periode heute ändern":"Heute Periode eintragen")+'</button>';
+  if(!late)h+='<div style="'+BODY_CARD+';display:flex;gap:12px;align-items:flex-start"><div style="width:36px;height:36px;border-radius:10px;background:rgba(184,92,138,.18);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0">🏋️</div><div><div style="font-size:14px;font-weight:700">Was das fürs Training heißt</div><div style="font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:3px">'+info.pTxt+'</div></div></div>';
+  var runs=bodyPeriodRuns();var pl=runs.length?Math.round(runs.reduce(function(a,r){return a+dateDiff(r.start,r.end)+1;},0)/runs.length):0;
+  h+=bodyStats([["Ø ZYKLUS",info.avg+'<span style="font-size:12px;color:var(--muted);font-weight:600"> Tage</span>'],["Ø PERIODE",(pl||"–")+'<span style="font-size:12px;color:var(--muted);font-weight:600"> Tage</span>'],["LETZTE",bodyShort(info.last)]]);
+  if(runs.length){var rr=runs.slice().reverse().slice(0,4);
+    h+='<div style="'+BODY_CARD+';padding:14px 16px 6px"><div style="font-size:15px;font-weight:700;margin-bottom:4px">Letzte Perioden</div>'+rr.map(function(r,i){var nx=runs[runs.indexOf(r)+1];var dl=dateDiff(r.start,r.end)+1;return '<div onclick="bodyOpenSheet(\'cycle\',\''+r.start+'\')" style="display:flex;align-items:center;padding:11px 0;cursor:pointer;'+(i?'border-top:0.5px solid var(--border)':'')+'"><span style="width:8px;height:8px;border-radius:50%;background:#C74B50;margin-right:12px"></span><div style="flex:1"><div style="font-size:14px;font-weight:600">'+bodyShort(r.start)+(dl>1?" – "+bodyShort(r.end):"")+'</div><div style="font-size:11.5px;color:var(--muted)">'+dl+(dl===1?" Tag":" Tage")+'</div></div><span style="font-size:12.5px;color:var(--muted)">'+(nx?"Zyklus "+dateDiff(r.start,nx.start)+" Tage":"aktuell")+'</span></div>';}).join("")+'</div><div style="font-size:11.5px;color:var(--muted2);text-align:center;margin:4px 0 8px">Tippe auf den Kreis, um einen anderen Tag zu markieren</div>';}
+  return h;
+}
 var bodyTab="weight";
 function bodySetTab(t){
   if(t==="cycle"&&!cycleEnabled())t="weight";
