@@ -3971,9 +3971,10 @@ function bodyWeightPage(){
   var avg=wv.reduce(function(a,b){return a+b;},0)/wv.length;
   var rv=inR.length?inR.map(function(k){return weightLog[k];}):[cur];
   h+=bodyStats([["Ø 7 TAGE",bodyNum(avg)],["TIEFSTWERT",bodyNum(Math.min.apply(null,rv))],["HÖCHSTWERT",bodyNum(Math.max.apply(null,rv))]]);
-  var rows=keys.slice().reverse();var all=bodyShowAll.weight;var show=all?rows:rows.slice(0,6);
-  h+='<div style="'+BODY_CARD+';padding:14px 16px 6px"><div style="display:flex;align-items:center;margin-bottom:4px"><div style="font-size:15px;font-weight:700;flex:1">Verlauf</div>'+(rows.length>6?'<span onclick="bodyListToggle(\'weight\')" style="color:var(--muted);font-size:12px;cursor:pointer">'+(all?"Weniger":"Alle ("+rows.length+")")+' ›</span>':'')+'</div>';
-  show.forEach(function(k,i){var v=weightLog[k];var pk=rows[rows.indexOf(k)+1];var df=pk?Math.round((v-weightLog[pk])*10)/10:null;
+  var rows=inR.slice().reverse();var all=bodyShowAll.weight;var show=all?rows:rows.slice(0,6);var rTxt={"1M":"letzter Monat","3M":"letzte 3 Monate","1J":"letztes Jahr"}[bodyRange];
+  h+='<div style="'+BODY_CARD+';padding:14px 16px 6px"><div style="display:flex;align-items:center;margin-bottom:4px"><div style="font-size:15px;font-weight:700;flex:1">Verlauf <span style="font-size:12px;font-weight:500;color:var(--muted)">· '+rTxt+'</span></div>'+(rows.length>6?'<span onclick="bodyListToggle(\'weight\')" style="color:var(--muted);font-size:12px;cursor:pointer">'+(all?"Weniger":"Alle ("+rows.length+")")+' ›</span>':'')+'</div>';
+  if(!rows.length)h+='<div style="padding:14px 0;font-size:13px;color:var(--muted)">Keine Einträge in diesem Zeitraum</div>';
+  show.forEach(function(k,i){var v=weightLog[k];var ki=keys.indexOf(k);var pk=ki>0?keys[ki-1]:null;var df=pk?Math.round((v-weightLog[pk])*10)/10:null;
     h+='<div onclick="bodyOpenSheet(\'weight\',\''+k+'\')" style="display:flex;align-items:center;padding:11px 0;cursor:pointer;'+(i?'border-top:0.5px solid var(--border)':'')+'"><div style="flex:1"><div style="font-size:14px;font-weight:600">'+bodyShort(k)+'</div><div style="font-size:11.5px;color:var(--muted)">'+(k===t?"Heute":bodyWd(k))+'</div></div>'+(df!==null?'<span style="font-size:12.5px;color:var(--muted);margin-right:14px">'+(df<0?"−"+bodyNum(-df):df>0?"+"+bodyNum(df):"±0")+'</span>':'')+'<b style="font-size:14.5px">'+bodyNum(v)+' kg</b></div>';});
   h+='</div><div style="font-size:11.5px;color:var(--muted2);text-align:center;margin:4px 0 8px">Eintrag antippen zum Ändern oder Löschen</div>';
   return h;
@@ -4017,8 +4018,9 @@ function bodySleepPage(){
   if(!tip&&rk.length>=3){tip=avg>=GOAL?["Du schläfst genug","Im Schnitt "+String(Math.round(avg*10)/10).replace(".",",")+" Std – gute Voraussetzungen für Kraft und Erholung."]:["Etwas mehr Schlaf wäre gut","Im Schnitt "+String(Math.round(avg*10)/10).replace(".",",")+" Std. Mit 7–9 Std erholen sich deine Muskeln besser."];}
   if(tip)h+='<div style="'+BODY_CARD+';display:flex;gap:12px;align-items:flex-start"><div style="font-size:21px;line-height:1">💡</div><div><div style="font-size:14px;font-weight:700">'+tip[0]+'</div><div style="font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:3px">'+tip[1]+'</div></div></div>';
   // Liste
-  var rows=keys.slice().reverse();var all=bodyShowAll.sleep;var show=all?rows:rows.slice(0,5);
-  h+='<div style="'+BODY_CARD+';padding:14px 16px 6px"><div style="display:flex;align-items:center;margin-bottom:4px"><div style="font-size:15px;font-weight:700;flex:1">Verlauf</div>'+(rows.length>5?'<span onclick="bodyListToggle(\'sleep\')" style="color:var(--muted);font-size:12px;cursor:pointer">'+(all?"Weniger":"Alle ("+rows.length+")")+' ›</span>':'')+'</div>';
+  var rows=rk.slice().reverse();var all=bodyShowAll.sleep;var show=all?rows:rows.slice(0,5);var rTxt={"2W":"letzte 2 Wochen","1M":"letzter Monat","3M":"letzte 3 Monate"}[bodySlRange];
+  h+='<div style="'+BODY_CARD+';padding:14px 16px 6px"><div style="display:flex;align-items:center;margin-bottom:4px"><div style="font-size:15px;font-weight:700;flex:1">Verlauf <span style="font-size:12px;font-weight:500;color:var(--muted)">· '+rTxt+'</span></div>'+(rows.length>5?'<span onclick="bodyListToggle(\'sleep\')" style="color:var(--muted);font-size:12px;cursor:pointer">'+(all?"Weniger":"Alle ("+rows.length+")")+' ›</span>':'')+'</div>';
+  if(!rows.length)h+='<div style="padding:14px 0;font-size:13px;color:var(--muted)">Keine Einträge in diesem Zeitraum</div>';
   show.forEach(function(k,i){var s=sleepLog[k];h+='<div onclick="bodyOpenSheet(\'sleep\',\''+k+'\')" style="display:flex;align-items:center;padding:11px 0;cursor:pointer;'+(i?'border-top:0.5px solid var(--border)':'')+'"><div style="flex:1"><div style="font-size:14px;font-weight:600">'+bodyShort(k)+'</div><div style="font-size:11.5px;color:var(--muted)">'+(s.bed?s.bed+" – "+s.wake:bodyWd(k))+'</div></div><b style="font-size:14.5px'+(s.h<6?';color:#F5A623':'')+'">'+String(s.h).replace(".",",")+' Std</b></div>';});
   h+='</div><div style="font-size:11.5px;color:var(--muted2);text-align:center;margin:4px 0 8px">Eintrag antippen zum Ändern oder Löschen</div>';
   return h;
