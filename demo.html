@@ -414,6 +414,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
       <button id="break-save-sick-btn" onclick="saveBreakSelect('sick')" style="flex:1;padding:11px;border-radius:10px;border:none;background:#E07B39;color:#111;font-size:13px;font-weight:700;cursor:pointer;opacity:0.4;pointer-events:none">Krank/Verletzt</button>
     </div>
   </div>
+  <div id="coach-cal-list"></div>
   <div id="break-mode-btn" onclick="startBreakSelect()" style="background:var(--card);border-radius:14px;border:0.5px solid var(--border);padding:13px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer">
     <div style="width:3px;height:30px;border-radius:3px;background:var(--accent);opacity:0.7;flex-shrink:0"></div>
     <div style="flex:1"><div style="font-size:14px;font-weight:600;color:var(--text)">Pause / Krankheit planen</div><div style="font-size:11px;color:var(--muted);margin-top:1px">Urlaub, Krankheit o.Ä. — oder lange auf einen Tag drücken</div></div>
@@ -437,6 +438,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
     <button class="sess-back" onclick="showScreen('cal');setNav('cal')">&#8249;</button>
     <div style="flex:1"><div style="font-size:17px;font-weight:700" id="day-title"></div><div style="font-size:12px;color:var(--muted)" id="day-sub"></div></div>
   </div>
+  <div id="day-coach"></div>
   <div id="day-existing"></div>
   <div class="label" id="add-label">Training wählen:</div>
   <div id="tag-buttons"></div>
@@ -763,7 +765,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
 try{var sd=JSON.parse(seed);Object.keys(sd).forEach(function(k){m[k]=sd[k];});}catch(e){}
 // Demo: Adrian hat selbst einen Coach mit zwei ungelesenen Nachrichten (blaues Abzeichen neben dem gruenen fuer Freundschaftsanfragen)
 function _ago(days,h,mi){var d=new Date();d.setDate(d.getDate()-days);d.setHours(h,mi,0,0);var t=d.getTime();if(t>Date.now())t=Date.now()-60000*(days?0:90);return t;}
-try{var _td=new Date(),_d0=_td.getFullYear()+"-"+String(_td.getMonth()+1).padStart(2,"0")+"-"+String(_td.getDate()).padStart(2,"0");m.coachRemote=JSON.stringify([{id:"demo-coach",_remote:true,accountId:1,name:"Adrian",code:"STRV-DEMO",coachName:"Laura Becker",coachInfo:{company:"Strive Coaching"},days:[{title:"Push",exercises:[{name:"Bankdrücken",sets:3,reps:"8-12"},{name:"Schrägbank Kurzhantel",sets:3,reps:"8-12"},{name:"Schulterdrücken",sets:3,reps:"8-12"},{name:"Seitheben",sets:3,reps:"8-12"},{name:"Trizepsdrücken",sets:3,reps:"8-12"},{name:"Dips",sets:3,reps:"8-12"}]},{title:"Pull",exercises:[{name:"Klimmzüge",sets:3,reps:"8-12"},{name:"Rudern",sets:3,reps:"8-12"},{name:"Latzug",sets:3,reps:"8-12"},{name:"Face Pulls",sets:3,reps:"8-12"},{name:"Bizepscurls",sets:3,reps:"8-12"},{name:"Hammercurls",sets:3,reps:"8-12"}]},{title:"Beine",exercises:[{name:"Kniebeuge",sets:3,reps:"8-12"},{name:"Rumänisches Kreuzheben",sets:3,reps:"8-12"},{name:"Beinpresse",sets:3,reps:"8-12"},{name:"Beinbeuger",sets:3,reps:"8-12"},{name:"Wadenheben",sets:3,reps:"8-12"}]}],mealPlan:{name:"Aufbau Dezember",art:"Aufbau",weighting:{p:30,c:45,f:25},meals:[{title:"Frühstück",items:[{n:"Haferflocken"},{n:"Magerquark"},{n:"Beeren"}]},{title:"Mittag",items:[{n:"Reis"},{n:"Hähnchen"},{n:"Gemüse"}]},{title:"Snack",items:[{n:"Skyr"},{n:"Banane"}]},{title:"Abendessen",items:[{n:"Kartoffeln"},{n:"Lachs"},{n:"Salat"}]},{title:"Spätsnack",items:[{n:"Hüttenkäse"},{n:"Nüsse"}]}]},nutrition:{kcal:"2600",p:""},appts:[{date:(function(n){var x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");})(5),time:"18:00",dur:60,type:"Check-in",note:"InBody-Messung"},{date:(function(n){var x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");})(12),time:"17:30",dur:45,type:"Bestandskunde",note:"Technik Kniebeuge"},{date:(function(n){var x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");})(-6),time:"18:00",dur:60,type:"Check-in",note:""}],inbody:[],chat:[{ts:_ago(1,18,5),t:"Hi Adrian, wie lief die erste Woche mit dem neuen Plan?",from:"coach",cseen:true},{ts:_ago(1,18,40),t:"Richtig gut, nur die Beine waren hart. Danke dir!",from:"client",seen:true,dl:true},{ts:_ago(0,8,10),t:"Hi Adrian, dein neuer Plan ist online. Schau mal rein!",from:"coach"},{ts:_ago(0,8,12),t:"Denk an den InBody-Check am Freitag.",from:"coach"}]}]);}catch(e){}
+try{var _td=new Date(),_d0=_td.getFullYear()+"-"+String(_td.getMonth()+1).padStart(2,"0")+"-"+String(_td.getDate()).padStart(2,"0");m.coachRemote=JSON.stringify([{id:"demo-coach",_remote:true,accountId:1,name:"Adrian",code:"STRV-DEMO",coachName:"Laura Becker",coachInfo:{company:"Strive Coaching"},days:[{title:"Push",exercises:[{name:"Bankdrücken",muscle:"Brust",sets:3,reps:"8-12"},{name:"Schrägbank Kurzhantel",muscle:"Brust",sets:3,reps:"8-12"},{name:"Schulterdrücken",muscle:"Schultern",sets:3,reps:"8-12"},{name:"Seitheben",muscle:"Schultern",sets:3,reps:"8-12"},{name:"Trizepsdrücken",muscle:"Trizeps",sets:3,reps:"8-12"},{name:"Dips",muscle:"Trizeps",sets:3,reps:"8-12"}]},{title:"Pull",exercises:[{name:"Klimmzüge",muscle:"Rücken",sets:3,reps:"8-12"},{name:"Rudern",muscle:"Rücken",sets:3,reps:"8-12"},{name:"Latzug",muscle:"Rücken",sets:3,reps:"8-12"},{name:"Face Pulls",muscle:"Schultern",sets:3,reps:"8-12"},{name:"Bizepscurls",muscle:"Bizeps",sets:3,reps:"8-12"},{name:"Hammercurls",muscle:"Bizeps",sets:3,reps:"8-12"}]},{title:"Beine",exercises:[{name:"Kniebeuge",muscle:"Beine",sets:3,reps:"8-12"},{name:"Rumänisches Kreuzheben",muscle:"Po",sets:3,reps:"8-12"},{name:"Beinpresse",muscle:"Beine",sets:3,reps:"8-12"},{name:"Beinbeuger",muscle:"Beine",sets:3,reps:"8-12"},{name:"Wadenheben",muscle:"Waden",sets:3,reps:"8-12"}]}],mealPlan:{name:"Aufbau Dezember",art:"Aufbau",weighting:{p:30,c:45,f:25},meals:[{title:"Frühstück",items:[{n:"Haferflocken"},{n:"Magerquark"},{n:"Beeren"}]},{title:"Mittag",items:[{n:"Reis"},{n:"Hähnchen"},{n:"Gemüse"}]},{title:"Snack",items:[{n:"Skyr"},{n:"Banane"}]},{title:"Abendessen",items:[{n:"Kartoffeln"},{n:"Lachs"},{n:"Salat"}]},{title:"Spätsnack",items:[{n:"Hüttenkäse"},{n:"Nüsse"}]}]},nutrition:{kcal:"2600",p:""},appts:[{date:(function(n){var x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");})(5),time:"18:00",dur:60,type:"Check-in",note:"InBody-Messung"},{date:(function(n){var x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");})(12),time:"17:30",dur:45,type:"Bestandskunde",note:"Technik Kniebeuge"},{date:(function(n){var x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");})(-6),time:"18:00",dur:60,type:"Check-in",note:""}],inbody:[],chat:[{ts:_ago(1,18,5),t:"Hi Adrian, wie lief die erste Woche mit dem neuen Plan?",from:"coach",cseen:true},{ts:_ago(1,18,40),t:"Richtig gut, nur die Beine waren hart. Danke dir!",from:"client",seen:true,dl:true},{ts:_ago(0,8,10),t:"Hi Adrian, dein neuer Plan ist online. Schau mal rein!",from:"coach"},{ts:_ago(0,8,12),t:"Denk an den InBody-Check am Freitag.",from:"coach"}]}]);}catch(e){}
 // Demo: Chats mit allen Haken-Stufen (gesendet / zugestellt / gelesen)
 try{
   window.__chatDemo=1;
@@ -3450,6 +3452,7 @@ function renderCalendar(){
   var daysInMonth=new Date(curYear,curMonth,0).getDate();
   var daysInPrev=new Date(curYear,curMonth-1,0).getDate();
   var t=today();
+  var mcCalDs={};try{mcCalAppts().forEach(function(a){mcCalDs[a.date]=1;});}catch(e){}
   for(var i=0;i<42;i++){
     var el=document.createElement("div");el.className="cal-day";
     var day,month,year;
@@ -3551,11 +3554,13 @@ function renderCalendar(){
         el.style.borderRadius="10px";
       }
     }
+    if(mcCalDs[ds]){var mcDot=document.createElement("div");mcDot.style.cssText="position:absolute;top:3px;right:4px;width:7px;height:7px;border-radius:50%;background:#FFB547;pointer-events:none";el.appendChild(mcDot);}
     el.dataset.ds=ds;
     if(month===curMonth){(function(d){el.onclick=function(){if(breakSelectMode)handleBreakTap(d);else openDay(d);};})(ds);}
     else {(function(d){el.onclick=function(){if(breakSelectMode)handleBreakTap(d);};})(ds);el.style.cursor=breakSelectMode?"pointer":"";}
     grid.appendChild(el);
   }
+  try{mcCalListRender();}catch(e){}
   // Kreatin reminder
   var kreatinBox=document.getElementById("kreatin-reminder");
   if(kreatinBox){
@@ -3634,7 +3639,7 @@ function renderDayActivity(){
 function openDay(date){
   var t=today();selDate=date;
   if(date<t){openDayReview(date);}
-  else{document.getElementById("day-title").textContent=fmtLong(date);var p=date.split("-");document.getElementById("day-sub").textContent=p[2]+". "+MONTHS[p[1]-1]+" "+p[0];showScreen("day");renderDayScreen();scrollScreenTop("day");}
+  else{document.getElementById("day-title").textContent=fmtLong(date);var p=date.split("-");document.getElementById("day-sub").textContent=p[2]+". "+MONTHS[p[1]-1]+" "+p[0];showScreen("day");renderDayScreen();try{mcDayCoachRender(date);}catch(e){}scrollScreenTop("day");}
 }
 
 function renderDayScreen(){
@@ -10892,7 +10897,37 @@ function mcAppts(c){
 }
 function mcNewCount(c){var n=mcDays(c).filter(function(d){return !mcDayInPlan(d);}).length;if(c&&c.mealPlan&&!mcMealTaken(c))n++;return n;}
 function mcDateLabel(ds){var p=String(ds||"").split("-");if(p.length<3)return ds||"";var dt=new Date(+p[0],+p[1]-1,+p[2]);return ["So","Mo","Di","Mi","Do","Fr","Sa"][dt.getDay()]+" "+p[2]+"."+p[1]+".";}
-function mcBack(){if(window.__mcView){window.__mcView=null;renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}}else openSettingsPage();}
+var MC_PLUS='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+var MC_CHECK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+function mcPlusBtn(act,on,label){return on?'<div onclick="event.stopPropagation();'+act+'" aria-label="'+label+'" style="width:34px;height:34px;box-sizing:border-box;border-radius:50%;border:1px solid var(--border);color:var(--muted);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer">'+MC_CHECK+'</div>':'<div onclick="event.stopPropagation();'+act+'" aria-label="'+label+'" style="width:34px;height:34px;border-radius:50%;background:'+MC_CO+';display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer">'+MC_PLUS+'</div>';}
+function mcMgList(d){var a=[];(d.exercises||[]).forEach(function(e){if(!e||!e.name)return;var m="";try{m=coachExMg(e);}catch(x){}if(!m||m==="Sonstiges")m=e.muscle||"";if(m&&a.indexOf(m)<0)a.push(m);});return a;}
+function mcPauseFmt(s){s=parseInt(s)||90;if(s<60)return s+" s";var m=Math.floor(s/60),r=s%60;return m+(r?":"+String(r).padStart(2,"0"):"")+" min";}
+function mcApptKey(a){return a.date+"|"+(a.time||"");}
+function mcCalKeys(){try{var x=JSON.parse(localStorage.getItem("coachCalAppts")||"[]");return Array.isArray(x)?x:[];}catch(e){return [];}}
+function mcCalAppts(){var c=myCoachClient();if(!c)return [];var k=mcCalKeys();return mcAppts(c).filter(function(a){return k.indexOf(mcApptKey(a))>=0;});}
+function mcCalToggle(i){
+  var c=myCoachClient();var a=mcAppts(c)[i];if(!a)return;
+  var k=mcCalKeys(),key=mcApptKey(a),at=k.indexOf(key);
+  if(at>=0){k.splice(at,1);try{gtToast("Aus dem Kalender entfernt");}catch(e){}}
+  else{k.push(key);try{gtToast("Termin steht jetzt in deinem Kalender");}catch(e){}}
+  try{localStorage.setItem("coachCalAppts",JSON.stringify(k));}catch(e){}
+  renderMyCoach();try{renderCalendar();}catch(e){}
+}
+function mcCalCard(a){
+  var c=myCoachClient();var cn=mcCoachName(c)||"Dein Coach";
+  return '<div onclick="window.__mcView=\'appts\';renderMyCoach();showScreen(\'mycoach\');setNav(\'settings\')" style="background:var(--card);border:0.5px solid var(--border);border-left:4px solid '+MC_CO+';border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer"><div style="flex:1;min-width:0"><div style="font-size:10px;font-weight:800;letter-spacing:1.4px;color:'+MC_CO+';text-transform:uppercase">Termin mit Coach</div><div style="font-size:15px;font-weight:800;margin-top:3px">'+mcDateLabel(a.date)+(a.time?' · '+coachEsc(a.time)+' Uhr':'')+'</div><div style="font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+coachEsc([cn,a.type,a.note].filter(function(x){return x;}).join(" · "))+'</div></div><div style="font-size:15px;color:var(--muted2)">›</div></div>';
+}
+function mcCalListRender(){
+  var el=document.getElementById("coach-cal-list");if(!el)return;
+  var t=today();var a=[];try{a=mcCalAppts().filter(function(x){return x.date>=t;}).slice(0,3);}catch(e){}
+  el.innerHTML=a.map(mcCalCard).join("");
+}
+function mcDayCoachRender(ds){
+  var el=document.getElementById("day-coach");if(!el)return;
+  var a=[];try{a=mcCalAppts().filter(function(x){return x.date===ds;});}catch(e){}
+  el.innerHTML=a.map(mcCalCard).join("");
+}
+function mcBack(){if(window.__mcView==="day"){window.__mcView="plans";renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}return;}if(window.__mcView){window.__mcView=null;renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}}else openSettingsPage();}
 function mcOpen(v){window.__mcView=v;renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}}
 function mcAddDay(i){
   var c=myCoachClient();var d=mcDays(c)[i];if(!d)return;
@@ -10948,15 +10983,23 @@ function renderMyCoach(){
   var h='';
   var v=window.__mcView;
   if(v==="plans"){
-    h+=head("Trainingspläne","Von "+coachEsc(first)+" · tippe auf Hinzufügen, dann landet der Plan in deinem Training.");
+    h+=head("Trainingspläne","Von "+coachEsc(first)+" · antippen für alle Übungen.");
     if(!days.length)h+=empty("Noch kein Trainingsplan von "+coachEsc(first)+".");
     days.forEach(function(d,i){
-      var inP=mcDayInPlan(d);var ex=d.exercises.filter(function(e){return e&&e.name;});
-      h+='<div style="background:var(--card);border:'+(inP?'0.5px solid var(--border)':'1px solid rgba('+T+',0.55)')+';border-radius:18px;padding:15px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="font-size:17px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+coachEsc(d.title||"Trainingstag")+'</div>'+(inP?'':pill("neu"))+'</div>';
-      h+='<div style="font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.5">'+ex.slice(0,5).map(function(e){return coachEsc(e.name);}).join(" · ")+' · '+ex.length+(ex.length===1?' Übung':' Übungen')+'</div>';
-      h+=inP?done("In deinem Plan"):btn("Zu meinem Plan hinzufügen","mcAddDay("+i+")");
-      h+='</div>';
+      var inP=mcDayInPlan(d);var ex=d.exercises.filter(function(e){return e&&e.name;});var mg=mcMgList(d);
+      h+='<div onclick="window.__mcDay='+i+';mcOpen(\'day\')" style="background:var(--card);border:0.5px solid var(--border);border-radius:16px;padding:13px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer"><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:7px"><div style="font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+coachEsc(d.title||"Trainingstag")+'</div>'+(inP?'':pill("neu"))+'</div><div style="font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4">'+(mg.length?coachEsc(mg.join(" · "))+' · ':'')+ex.length+(ex.length===1?' Übung':' Übungen')+'</div></div>'+(inP?mcPlusBtn("",true,"Im Plan").replace('cursor:pointer','cursor:default'):mcPlusBtn("mcAddDay("+i+")",false,"Hinzufügen"))+'</div>';
     });
+  } else if(v==="day"){
+    var di=window.__mcDay||0,dd=days[di];
+    if(!dd){window.__mcView="plans";renderMyCoach();return;}
+    var inP2=mcDayInPlan(dd);var ex2=dd.exercises.filter(function(e){return e&&e.name;});var mg2=mcMgList(dd);
+    h+='<div style="border-radius:16px;overflow:hidden;border:0.5px solid var(--border);background:var(--card);margin-bottom:12px"><div style="display:flex;align-items:center;gap:12px;padding:20px 16px;background:linear-gradient(135deg,#FFB547,#F39A2B)"><div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:800;color:#111;letter-spacing:-0.3px">'+coachEsc(dd.title||"Trainingstag")+'</div><div style="font-size:12px;color:rgba(17,17,17,0.7);margin-top:2px">'+ex2.length+(ex2.length===1?' Übung':' Übungen')+' · von '+coachEsc(first)+'</div></div>'+(inP2?'':'<span style="display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:rgba(17,17,17,0.16);color:#111;font-size:11px;font-weight:800">neu</span>')+'</div><div style="padding:12px">';
+    if(mg2.length)h+='<div style="font-size:12px;color:var(--muted);margin:0 2px 10px">'+coachEsc(mg2.join(" · "))+'</div>';
+    ex2.forEach(function(e,j){
+      var box='background:var(--card);border:0.5px solid var(--border);border-radius:9px;font-size:13px;font-weight:700;text-align:center;';
+      h+='<div style="padding:11px 14px;border-radius:12px;background:var(--card2);margin-bottom:6px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div style="width:26px;height:26px;border-radius:7px;background:rgba('+T+',0.16);color:'+MC_CO+';font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">'+(j+1)+'</div><div style="flex:1;font-size:14px;font-weight:600">'+coachEsc(e.name)+'</div></div><div style="display:flex;align-items:center;gap:8px"><div style="'+box+'padding:7px 10px;white-space:nowrap">'+(parseInt(e.sets)||3)+' <span style="font-size:10px;color:var(--muted);font-weight:600">Sätze</span></div><div style="'+box+'flex:1;padding:7px 8px">'+coachEsc(e.reps||"10-12")+'</div><div style="'+box+'padding:7px 9px;white-space:nowrap;font-size:12px">'+mcPauseFmt(e.pause)+'</div></div></div>';
+    });
+    h+=(inP2?done("In deinem Plan"):btn("Zu meinem Plan hinzufügen","mcAddDay("+di+")"))+'</div></div>';
   } else if(v==="meal"){
     h+=head("Ernährungsplan","Von "+coachEsc(first)+" · übernimm den Plan, dann siehst du ihn unter Ernährung.");
     if(!c.mealPlan)h+=empty("Noch kein Ernährungsplan von "+coachEsc(first)+".");
@@ -10972,7 +11015,8 @@ function renderMyCoach(){
     h+=head("Termine","Deine Termine mit "+coachEsc(first)+".");
     var up=appts.filter(function(a){return a.date>=td;}),past=appts.filter(function(a){return a.date<td;}).slice(-3).reverse();
     if(!up.length)h+=empty("Gerade keine Termine geplant.");
-    function arow(a,old){return '<div style="background:var(--card);border:0.5px solid var(--border);border-radius:18px;padding:14px 15px;margin-bottom:10px;display:flex;align-items:center;gap:14px;'+(old?'opacity:0.55':'')+'"><div style="width:52px;flex-shrink:0;text-align:center;background:var(--card2);border-radius:12px;padding:7px 0"><div style="font-size:11px;font-weight:800;color:'+(old?'var(--muted)':MC_CO)+'">'+mcDateLabel(a.date).split(" ")[0]+'</div><div style="font-size:15px;font-weight:800;margin-top:1px">'+mcDateLabel(a.date).split(" ")[1].slice(0,6)+'</div></div><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:800">'+(a.time?coachEsc(a.time)+' Uhr':'Ganztägig')+(a.dur?' <span style="font-size:12px;color:var(--muted);font-weight:600">· '+coachEsc(String(a.dur))+' Min.</span>':'')+'</div><div style="font-size:12.5px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+coachEsc([a.type,a.note].filter(function(x){return x;}).join(" · "))+'</div></div></div>';}
+    var calK=mcCalKeys();
+    function arow(a,old){var ai=appts.indexOf(a);return '<div style="background:var(--card);border:0.5px solid var(--border);border-radius:18px;padding:14px 15px;margin-bottom:10px;display:flex;align-items:center;gap:14px;'+(old?'opacity:0.55':'')+'"><div style="width:52px;flex-shrink:0;text-align:center;background:var(--card2);border-radius:12px;padding:7px 0"><div style="font-size:11px;font-weight:800;color:'+(old?'var(--muted)':MC_CO)+'">'+mcDateLabel(a.date).split(" ")[0]+'</div><div style="font-size:15px;font-weight:800;margin-top:1px">'+mcDateLabel(a.date).split(" ")[1].slice(0,6)+'</div></div><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:800">'+(a.time?coachEsc(a.time)+' Uhr':'Ganztägig')+(a.dur?' <span style="font-size:12px;color:var(--muted);font-weight:600">· '+coachEsc(String(a.dur))+' Min.</span>':'')+'</div><div style="font-size:12.5px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+coachEsc([a.type,a.note].filter(function(x){return x;}).join(" · "))+'</div></div>'+(old?'':mcPlusBtn('mcCalToggle('+ai+')',calK.indexOf(mcApptKey(a))>=0,'In den Kalender'))+'</div>';}
     up.forEach(function(a){h+=arow(a,false);});
     if(past.length){h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:16px 4px 8px">Vergangen</div>';past.forEach(function(a){h+=arow(a,true);});}
   } else {
