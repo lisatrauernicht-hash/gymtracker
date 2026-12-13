@@ -8765,7 +8765,7 @@ function renderFriends(){
   var frRq=frReqs();
   if(window.__frReqView&&!frRq.incoming.length&&!frRq.outgoing.length)window.__frReqView=false;
   var frSub=!!frDet||!!window.__frReqView;
-  ["fr-back","fr-head"].forEach(function(id){var x=document.getElementById(id);if(x)x.style.display=frSub?"none":(id==="fr-head"?"flex":"block");});
+  ["fr-back","fr-head"].forEach(function(id){var x=document.getElementById(id);if(x)x.style.display=frSub?"none":(id==="fr-head"?"flex":"");});
   if(frDet){el.innerHTML=friendDetailHtml(frDet);try{window.scrollTo(0,0);}catch(e){}return;}
   if(window.__frReqView){el.innerHTML=friendReqsHtml(frRq);return;}
   var gbT=gbOn()?gbCurTab():"friends";
