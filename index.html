@@ -10739,7 +10739,7 @@ function mcDayCoachRender(ds){
   var a=[];try{a=mcCalAppts().filter(function(x){return x.date===ds;});}catch(e){}
   el.innerHTML=a.map(mcCalCard).join("");
 }
-function mcBack(){if(window.__mcView==="day"){window.__mcView="plans";renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}return;}if(window.__mcView){window.__mcView=null;renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}}else openSettingsPage();}
+function mcBack(){if(window.__mcView==="day"||window.__mcView==="mealday"){window.__mcView=window.__mcView==="day"?"plans":"meal";renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}return;}if(window.__mcView){window.__mcView=null;renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}}else openSettingsPage();}
 function mcOpen(v){window.__mcView=v;renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}}
 function mcAddDay(i){
   var c=myCoachClient();var d=mcDays(c)[i];if(!d)return;
@@ -10813,16 +10813,19 @@ function renderMyCoach(){
     });
     h+=(inP2?done("In deinem Plan"):btn("Zu meinem Plan hinzufügen","mcAddDay("+di+")"))+'</div></div>';
   } else if(v==="meal"){
-    h+=head("Ernährungsplan","Von "+coachEsc(first)+" · übernimm den Plan, dann siehst du ihn unter Ernährung.");
+    h+=head("Ernährungspläne","Von "+coachEsc(first)+" · antippen für alle Mahlzeiten.");
     if(!c.mealPlan)h+=empty("Noch kein Ernährungsplan von "+coachEsc(first)+".");
     else{
-      var mp=c.mealPlan,tk=mcMealTaken(c),mm=mcMealMac(c);
-      h+='<div style="background:var(--card);border:'+(tk?'0.5px solid var(--border)':'1px solid rgba('+T+',0.55)')+';border-radius:18px;padding:15px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="font-size:17px;font-weight:800">'+coachEsc(mp.name||"Ernährungsplan")+'</div>'+(tk?'':pill("neu"))+'</div>';
-      if(mm){var mb=function(k,val){return '<div style="flex:1;background:var(--card2);border-radius:12px;padding:9px 4px;text-align:center"><div style="font-size:15px;font-weight:800">'+val+'</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">'+k+'</div></div>';};h+='<div style="display:flex;gap:7px;margin-top:12px">'+mb("kcal",mm.kcal.toLocaleString("de-DE"))+mb("Eiweiß",mm.p+" g")+mb("Kohlenh.",mm.c+" g")+mb("Fett",mm.f+" g")+'</div>';}
-      (mp.meals||[]).forEach(function(m){var it=(m.items||[]).map(function(x){return x.n;}).filter(function(x){return x;}).join(", ");h+='<div style="background:var(--card2);border-radius:12px;padding:9px 11px;margin-top:7px"><div style="font-size:13px;font-weight:800">'+coachEsc(m.title||"")+'</div>'+(it?'<div style="font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.45">'+coachEsc(it)+'</div>':'')+'</div>';});
-      h+=tk?done("Übernommen · steht unter Ernährung"):btn("Plan übernehmen","mcTakeMeal()");
-      h+='</div>';
+      var mp=c.mealPlan,tk=mcMealTaken(c),mm=mcMealMac(c),nm=(mp.meals||[]).length;
+      h+='<div onclick="mcOpen(\'mealday\')" style="background:var(--card);border:0.5px solid var(--border);border-radius:16px;padding:13px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer"><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:7px"><div style="font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+coachEsc(mp.name||"Ernährungsplan")+'</div>'+(tk?'':pill("neu"))+'</div><div style="font-size:12px;color:var(--muted);margin-top:3px">'+(mm?mm.kcal.toLocaleString("de-DE")+' kcal · ':'')+nm+(nm===1?' Mahlzeit':' Mahlzeiten')+'</div></div>'+(tk?mcPlusBtn("",true,"Übernommen").replace('cursor:pointer','cursor:default'):mcPlusBtn("mcTakeMeal()",false,"Übernehmen"))+'</div>';
     }
+  } else if(v==="mealday"){
+    if(!c.mealPlan){window.__mcView="meal";renderMyCoach();return;}
+    var mp2=c.mealPlan,tk2=mcMealTaken(c),mm3=mcMealMac(c),ml=mp2.meals||[];
+    h+='<div style="border-radius:16px;overflow:hidden;border:0.5px solid var(--border);background:var(--card);margin-bottom:12px"><div style="display:flex;align-items:center;gap:12px;padding:20px 16px;background:linear-gradient(135deg,#FFB547,#F39A2B)"><div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:800;color:#111;letter-spacing:-0.3px">'+coachEsc(mp2.name||"Ernährungsplan")+'</div><div style="font-size:12px;color:rgba(17,17,17,0.7);margin-top:2px">'+ml.length+(ml.length===1?' Mahlzeit':' Mahlzeiten')+' · von '+coachEsc(first)+'</div></div>'+(tk2?'':'<span style="display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:rgba(17,17,17,0.16);color:#111;font-size:11px;font-weight:800">neu</span>')+'</div><div style="padding:12px">';
+    if(mm3){var mb=function(k,val){return '<div style="flex:1;background:var(--card2);border-radius:12px;padding:9px 4px;text-align:center"><div style="font-size:15px;font-weight:800">'+val+'</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">'+k+'</div></div>';};h+='<div style="display:flex;gap:6px;margin-bottom:10px">'+mb("kcal",mm3.kcal.toLocaleString("de-DE"))+mb("Eiweiß",mm3.p+" g")+mb("Kohlenh.",mm3.c+" g")+mb("Fett",mm3.f+" g")+'</div>';}
+    ml.forEach(function(m,j){var it=(m.items||[]).map(function(x){return x.n;}).filter(function(x){return x;}).join(", ");h+='<div style="padding:11px 14px;border-radius:12px;background:var(--card2);margin-bottom:6px;display:flex;align-items:flex-start;gap:10px"><div style="width:26px;height:26px;border-radius:7px;background:rgba('+T+',0.16);color:'+MC_CO+';font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">'+(j+1)+'</div><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;margin-top:4px">'+coachEsc(m.title||"")+'</div>'+(it?'<div style="font-size:12px;color:var(--muted);margin-top:3px;line-height:1.45">'+coachEsc(it)+'</div>':'')+'</div></div>';});
+    h+=(tk2?done("Übernommen · steht unter Ernährung"):btn("Plan übernehmen","mcTakeMeal()"))+'</div></div>';
   } else if(v==="appts"){
     h+=head("Termine","Deine Termine mit "+coachEsc(first)+".");
     var up=appts.filter(function(a){return a.date>=td;}),past=appts.filter(function(a){return a.date<td;}).slice(-3).reverse();
