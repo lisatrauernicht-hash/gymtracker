@@ -11578,7 +11578,7 @@ function gbTabHtml(kind){
   var stH='';
   if(!pink){
     var open=c.status==="open"&&c.open&&c.open.at&&c.open.at>Date.now()-3*3600000;
-    stH=stChip("gbAvailTap()",stDot(vis)+(vis?'Verf\u00fcgbar':'Unsichtbar'),vis&&!open,false)
+    stH=stChip("gbAvailTap()",stDot(vis)+(vis?'Sichtbar':'Unsichtbar'),vis&&!open,false)
       +stChip("gbOpenTrainingAsk()",open?'<span style="overflow:hidden;text-overflow:ellipsis">'+gtEsc(gbWhen(c.open.at)+(c.open.place?' \u00b7 '+c.open.place:''))+'</span>':'+ Offenes Training',open,true);
   } else {
     var dp=c.dprof||{};var sk={female:"Frauen",male:"M\u00e4nner",all:"Alle"}[dp.seek||"all"];
