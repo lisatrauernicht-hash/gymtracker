@@ -6692,6 +6692,9 @@ function renderCoach(){
     h+=coachBack("Einstellungen","window.__coachEinstPage=null;renderCoach()");
   } else if(area==="komm"&&window.__coachKommChat){
     // Back wird im Komm-Chat-Zweig gesetzt
+  } else if(area==="einst"){
+    // Gegenstück zu "Mehr": große Überschrift + Wechsel-Zeichen an derselben Stelle
+    h+='<div style="display:flex;align-items:center;justify-content:space-between;margin:2px 2px 18px"><div style="font-size:26px;font-weight:800">Einstellungen</div><div id="sw-btn-e" onclick="profSwitchOpen(\'coach\',\'sw-btn-e\')" aria-label="Profil wechseln" style="width:40px;height:40px;box-sizing:border-box;border-radius:50%;background:var(--card);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text);cursor:pointer;flex-shrink:0">'+SW_ICON+'</div></div>';
   } else {
     h+=coachBack("\u00dcbersicht","coachHome()");
   }
@@ -6725,7 +6728,7 @@ function renderCoach(){
     } else if(area==="mahl"&&!window.__coachMealNew&&!window.__coachMealEdit&&!window.__coachMealAssign){
       h+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div style="flex:1;font-size:15px;font-weight:800">'+meta[1]+'</div><button onclick="window.__coachMealNew=true;renderCoach()" style="width:34px;height:34px;border-radius:11px;border:none;background:var(--accent);color:#111;font-size:18px;font-weight:800;cursor:pointer">+</button></div>';
     } else {
-      h+=coachSectionHead(meta[1],meta[2]);
+      if(!(area==="einst"&&!window.__coachEinstPage))h+=coachSectionHead(meta[1],meta[2]);
     }
   }
   if(area==="kunden"){
@@ -7242,7 +7245,6 @@ function renderCoach(){
       h+='<div style="flex:1"><div style="font-size:14px;font-weight:800">'+r[1]+'</div><div style="font-size:11px;color:var(--muted);margin-top:2px">'+r[3]+'</div></div>';
       h+='</div>';
     });
-    h+='<div onclick="closeCoach()" style="display:flex;align-items:center;gap:13px;background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:15px;margin-bottom:8px;cursor:pointer"><div style="flex:1"><div style="font-size:14px;font-weight:800">Zu meinem Training wechseln</div><div style="font-size:11px;color:var(--muted);margin-top:2px">Zur\u00fcck in deinen privaten Bereich</div></div></div>';
     h+='<button onclick="coachDeactivate()" style="width:100%;padding:11px;border-radius:12px;border:none;background:none;color:var(--muted2);font-size:11.5px;cursor:pointer">Coach-Modus deaktivieren</button>';
     h+=(function(){var pr=[];try{pr=JSON.parse(window.__rawStorage.getItem("coachProRequests")||"[]");}catch(e){}var n=pr.filter(function(x){return x.status==="offen";}).length;return '<div onclick="window.__coachEinstPage=\'proreq\';renderCoach()" style="display:flex;align-items:center;gap:13px;background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:15px;margin-bottom:8px;cursor:pointer"><div style="flex:1"><div style="font-size:14px;font-weight:800">PRO-Anfragen'+(n?' <span style="display:inline-flex;min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:#111;font-size:10px;font-weight:800;align-items:center;justify-content:center;padding:0 5px;vertical-align:2px">'+n+'</span>':'')+'</div><div style="font-size:11px;color:var(--muted);margin-top:2px">Individuelle Plan-Anfragen deiner Nutzer</div></div><div style="color:var(--muted2)">\u203a</div></div>';})();
     h+='<div style="display:flex;align-items:center;gap:13px;background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:15px;margin-bottom:8px;opacity:0.55"><div style="flex:1"><div style="font-size:14px;font-weight:800">Rechte & Rollen</div><div style="font-size:11px;color:var(--muted);margin-top:2px">Phase 2: Team-Mitglieder & Zugriffe verwalten</div></div></div>';
@@ -10471,7 +10473,7 @@ function profSwitchOpen(cur,anchor){frPopOpen(profSwitchHtml(cur),"sw",anchor);}
 function profSwitchGo(w){
   friendSheetClose();
   var co=document.getElementById("coach-overlay");var inCoach=!!(co&&co.style.display==="flex");
-  if(w==="coach"&&!inCoach)openCoach();
+  if(w==="coach"&&!inCoach){openCoach();try{coachSetArea("einst");}catch(e){}}
   else if(w==="privat"&&inCoach){closeCoach();try{openSettingsPage();}catch(e){}}
 }
 function settingsCoachAsk(mode){window.__settingsConnect=false;window.__settingsConfirm=mode;renderSettingsPage();}
