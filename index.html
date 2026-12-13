@@ -8582,7 +8582,7 @@ function renderFriends(){
   if(window.__frReqView){el.innerHTML=friendReqsHtml(frRq);return;}
   var gbT=gbOn()?gbCurTab():"friends";
   try{var frMe=document.getElementById("fr-me");if(frMe)frMe.innerHTML=stMeChip(gbT);}catch(e){}
-  try{var frIc=document.getElementById("fr-icons");if(frIc)frIc.innerHTML=gbT==="friends"?friendHeadIcons(frRq):"";}catch(e){}
+  try{var frIc=document.getElementById("fr-icons");if(frIc)frIc.innerHTML=gbT==="friends"?friendHeadIcons(frRq):gbHeadIcon(gbT);gbReqPopRefresh();}catch(e){}
   if(gbT!=="friends"){el.innerHTML=gbTabsHtml(gbT)+gbTabHtml(gbT);return;}
   var myFc=(csRaw("cloudProfile",{})||{}).friend_code||"";
   if(!myFc&&window.__STRIVE_NO_CLOUD)myFc="FR-DEMO7";
@@ -10997,22 +10997,55 @@ function friendHeadIcons(r){
   return h+'</div>';
 }
 function friendSheetClose(){var o=document.getElementById("fr-sheet");if(o)o.remove();}
-function friendSheetOpen(){
+function frPopOpen(html,kind){
   friendSheetClose();
-  var myFc=(csRaw("cloudProfile",{})||{}).friend_code||"";
-  if(!myFc&&window.__STRIVE_NO_CLOUD)myFc="FR-DEMO7";
   var key=document.getElementById("fr-key");var kr=key?key.getBoundingClientRect():{left:120,width:36,bottom:100};
   var top=Math.round(kr.bottom+12),ax=Math.round(kr.left+kr.width/2-12-7);
   var o=document.createElement("div");o.id="fr-sheet";
   o.style.cssText="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,0.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity 0.18s ease";
   o.onclick=function(e){if(e.target===o)friendSheetClose();};
   var bg="rgba(30,30,36,0.97)",bd="0.5px solid rgba(255,255,255,0.1)";
-  o.innerHTML='<div id="fr-pop" style="position:absolute;left:12px;right:12px;top:'+top+'px;max-width:480px;background:'+bg+';border:'+bd+';border-radius:20px;padding:14px 16px 16px;box-shadow:0 20px 50px rgba(0,0,0,0.55);transform-origin:'+(ax+7)+'px -8px;transform:scale(0.92) translateY(-6px);transition:transform 0.2s cubic-bezier(.2,.9,.3,1.2)"><div style="position:absolute;top:-7px;left:'+ax+'px;width:14px;height:14px;background:'+bg+';border-left:'+bd+';border-top:'+bd+';transform:rotate(45deg)"></div>'+friendCodeBanner(myFc,true)+'</div>';
+  o.innerHTML='<div id="fr-pop" data-kind="'+(kind||"friends")+'" style="position:absolute;left:12px;right:12px;top:'+top+'px;max-width:480px;max-height:calc(100vh - '+(top+30)+'px);overflow-y:auto;background:'+bg+';border:'+bd+';border-radius:20px;padding:14px 16px 16px;box-shadow:0 20px 50px rgba(0,0,0,0.55);transform-origin:'+(ax+7)+'px -8px;transform:scale(0.92) translateY(-6px);transition:transform 0.2s cubic-bezier(.2,.9,.3,1.2)"><div id="fr-pop-in">'+html+'</div></div><div id="fr-pop-tip" style="position:absolute;top:'+(top-7)+'px;left:'+(ax+12)+'px;width:14px;height:14px;background:'+bg+';border-left:'+bd+';border-top:'+bd+';transform:rotate(45deg)"></div>';
   document.body.appendChild(o);
   requestAnimationFrame(function(){o.style.opacity="1";var pp=document.getElementById("fr-pop");if(pp)pp.style.transform="none";});
 }
-function frIconBtn(svg,onclick,id,label){return '<div'+(id?' id="'+id+'"':'')+' onclick="'+onclick+'" aria-label="'+label+'" style="position:relative;width:40px;height:40px;border-radius:11px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--text);cursor:pointer;flex-shrink:0;transition:color 0.15s">'+svg.replace('width="15" height="15"','width="18" height="18"')+'</div>';}
+function friendSheetOpen(){
+  var myFc=(csRaw("cloudProfile",{})||{}).friend_code||"";
+  if(!myFc&&window.__STRIVE_NO_CLOUD)myFc="FR-DEMO7";
+  frPopOpen(friendCodeBanner(myFc,true),"friends");
+}
+function gbHeadIcon(kind){
+  var n=gbConn(kind).inc.length,col=gbAccent(kind);
+  var h='<div id="fr-key" onclick="gbReqPopOpen(\''+kind+'\')" aria-label="Anfragen" style="position:relative;width:36px;height:36px;border-radius:11px;background:var(--card);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text);cursor:pointer;flex-shrink:0">'+FR_ADD_ICON;
+  if(n)h+='<div style="position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:'+col+';color:#111;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg)">'+n+'</div>';
+  return h+'</div>';
+}
+function gbReqPopHtml(kind){
+  var lab='font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase';
+  var pink=kind==="date",col=gbAccent(kind),cn=gbConn(kind),h='';
+  h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><div style="'+lab+'">'+(pink?'Date-Anfragen':'Buddy-Anfragen')+'</div><div onclick="friendSheetClose()" style="width:30px;height:30px;border-radius:50%;background:var(--card2);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer">\u2715</div></div>';
+  if(!cn.inc.length&&!cn.out.length)h+='<div style="font-size:12.5px;color:var(--muted);line-height:1.55;padding:2px 2px 4px">Gerade keine offenen Anfragen.</div>';
+  if(cn.inc.length){
+        cn.inc.forEach(function(o){
+      var sub=o.r.note?gtEsc(o.r.note):(pink?'m\u00f6chte dich kennenlernen':'m\u00f6chte mit dir trainieren')+(o.p.gym?' \u00b7 '+gtEsc(o.p.gym):'');
+      h+='<div style="display:flex;align-items:center;gap:12px;background:var(--card2);border:none;border-radius:14px;padding:10px 11px;margin-bottom:8px"><div onclick="gbProfileOpen(\''+kind+'\',\''+gtEsc(o.id)+'\')" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;cursor:pointer">'+gbAv(o.p,40)+'<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:800">'+gtEsc(gbFirst(o.p.name))+(o.p.age?', '+o.p.age:'')+'</div><div style="font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+sub+'</div></div></div>';
+      h+='<div onclick="gbAnswer(\''+kind+'\',\''+gtEsc(o.id)+'\',false);gbReqPopSoon()" style="width:34px;height:34px;border-radius:50%;background:var(--card2);color:#aaa;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>';
+      h+='<div onclick="gbAnswer(\''+kind+'\',\''+gtEsc(o.id)+'\',true);gbReqPopSoon()" style="width:34px;height:34px;border-radius:50%;background:'+col+';display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div></div>';
+    });
+  }
+  if(cn.out.length){
+    h+='<div style="'+lab+';margin:'+(cn.inc.length?'14px':'0')+' 2px 8px">Gesendet</div>';
+    cn.out.forEach(function(o){
+      h+='<div style="display:flex;align-items:center;gap:12px;background:var(--card2);border:none;border-radius:14px;padding:9px 11px;margin-bottom:8px"><div onclick="gbProfileOpen(\''+kind+'\',\''+gtEsc(o.id)+'\')" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;cursor:pointer">'+gbAv(o.p,36)+'<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">'+gtEsc(gbFirst(o.p.name))+'</div><div style="font-size:11.5px;color:var(--muted);margin-top:1px">wartet auf Antwort</div></div></div><span onclick="gbCancelReq(\''+kind+'\',\''+gtEsc(o.id)+'\');gbReqPopSoon()" style="font-size:12px;color:var(--muted);font-weight:700;cursor:pointer;padding:6px">Zur\u00fcckziehen</span></div>';
+    });
+  }
+  return h;
+}
+function gbReqPopOpen(kind){frPopOpen(gbReqPopHtml(kind),kind);}
+function gbReqPopRefresh(){var pp=document.getElementById("fr-pop");if(!pp)return;var k=pp.getAttribute("data-kind");if(k!=="buddy"&&k!=="date")return;var i=document.getElementById("fr-pop-in");if(i)i.innerHTML=gbReqPopHtml(k);}
+function gbReqPopSoon(){setTimeout(gbReqPopRefresh,250);setTimeout(gbReqPopRefresh,1500);}
 var FR_ADD_ICON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1M19 8v6M16 11h6"/></svg>';
+function frIconBtn(svg,onclick,id,label){return '<div'+(id?' id="'+id+'"':'')+' onclick="'+onclick+'" aria-label="'+label+'" style="position:relative;width:40px;height:40px;border-radius:11px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--text);cursor:pointer;flex-shrink:0;transition:color 0.15s">'+svg.replace('width="15" height="15"','width="18" height="18"')+'</div>';}
 var FR_ARROW_ICON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 var FR_CHECK_ICON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function frCopyMine(code){codeCopyText(code).then(function(ok){var b=document.getElementById("fr-copy-btn");if(!b)return;var old=b.innerHTML;b.innerHTML=ok?FR_CHECK_ICON:old;b.style.color=ok?"var(--accent)":"#ff5050";clearTimeout(b.__t);b.__t=setTimeout(function(){b.innerHTML=old;b.style.color="var(--text)";},1400);});}
@@ -11531,15 +11564,6 @@ function gbTabHtml(kind){
     h+='</div>';
   }
   var cn=gbConn(kind);
-  if(cn.inc.length){
-    h+=gbSec(pink?'Date-Anfragen':'Buddy-Anfragen');
-    cn.inc.forEach(function(o){
-      var sub=o.r.note?gtEsc(o.r.note):(pink?'m\u00f6chte dich kennenlernen':'m\u00f6chte mit dir trainieren')+(o.p.gym?' \u00b7 '+gtEsc(o.p.gym):'');
-      h+='<div style="display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid '+col+';border-radius:16px;padding:11px 12px;margin-bottom:8px"><div onclick="gbProfileOpen(\''+kind+'\',\''+gtEsc(o.id)+'\')" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;cursor:pointer">'+stRing(kind,o.id,46,function(sz){return gbAv(o.p,sz);})+'<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:800">'+gtEsc(gbFirst(o.p.name))+(o.p.age?', '+o.p.age:'')+'</div><div style="font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+sub+'</div></div></div>';
-      h+='<div onclick="gbAnswer(\''+kind+'\',\''+gtEsc(o.id)+'\',false)" style="width:34px;height:34px;border-radius:50%;background:var(--card2);color:#aaa;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>';
-      h+='<div onclick="gbAnswer(\''+kind+'\',\''+gtEsc(o.id)+'\',true)" style="width:34px;height:34px;border-radius:50%;background:'+col+';display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div></div>';
-    });
-  }
   // Chats
   var chats=cn.acc.map(function(o){var l=d.chats[kind+":"+o.id]||[];return {o:o,l:l,last:l.length?l[l.length-1]:null};});
   chats.sort(function(a,b){return ((b.last&&b.last.ts)||Date.parse(b.o.r.answered_at||b.o.r.at)||0)-((a.last&&a.last.ts)||Date.parse(a.o.r.answered_at||a.o.r.at)||0);});
@@ -11559,12 +11583,6 @@ function gbTabHtml(kind){
       h+='<div style="font-size:11.5px;color:var(--muted);margin:-2px 4px 10px">Freundschaftsanfrage an '+gtEsc(gbFirst(o.p.name))+' gesendet. Sobald sie angenommen ist, findest du '+gtEsc(gbFirst(o.p.name))+' unter \u201eMeine Freunde\u201c.</div>';
     }
   });
-  if(cn.out.length){
-    h+=gbSec('Gesendete Anfragen');
-    cn.out.forEach(function(o){
-      h+='<div style="display:flex;align-items:center;gap:12px;background:var(--card);border:0.5px solid var(--border);border-radius:16px;padding:10px 12px;margin-bottom:8px"><div onclick="gbProfileOpen(\''+kind+'\',\''+gtEsc(o.id)+'\')" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;cursor:pointer">'+gbAv(o.p,36)+'<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">'+gtEsc(gbFirst(o.p.name))+'</div><div style="font-size:11.5px;color:var(--muted);margin-top:1px">wartet auf Antwort</div></div></div><span onclick="gbCancelReq(\''+kind+'\',\''+gtEsc(o.id)+'\')" style="font-size:12px;color:var(--muted);font-weight:700;cursor:pointer;padding:6px">Zur\u00fcckziehen</span></div>';
-    });
-  }
   h+='<div style="height:20px"></div>';
   return h;
 }
