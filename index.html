@@ -11547,31 +11547,31 @@ function gbTabHtml(kind){
   var c=gbCfg();var d=gbData();var col=gbAccent(kind);var pink=kind==="date";
   var h='';
   var vis=pink?c.dVisible!==false:c.visible!==false;
+  // Status-Knoepfe oben auf der Karte
+  var stT=pink?'255,143,177':'106,168,255';
+  function stChip(act,inner,on,grow){return '<div onclick="event.stopPropagation();'+act+'" style="display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:750;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'+(grow?'min-width:0;max-width:58%;':'flex-shrink:0;')+'background:'+(on?'rgba('+stT+',0.22)':'rgba(0,0,0,0.55)')+';color:'+(on?col:'#eee')+';-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:0.5px solid '+(on?'rgba('+stT+',0.5)':'rgba(255,255,255,0.15)')+'">'+inner+'</div>';}
+  var stDot=function(on){return '<span style="width:7px;height:7px;border-radius:50%;flex-shrink:0;background:'+(on?col:'#777')+'"></span>';};
+  var stH='';
+  if(!pink){
+    var open=c.status==="open"&&c.open&&c.open.at&&c.open.at>Date.now()-3*3600000;
+    stH=stChip("gbSetStatus(\'available\')",stDot(vis)+(vis?'Verf\u00fcgbar':'Unsichtbar'),vis&&!open,false)
+      +stChip("gbOpenTrainingAsk()",open?'<span style="overflow:hidden;text-overflow:ellipsis">'+gtEsc(gbWhen(c.open.at)+(c.open.place?' \u00b7 '+c.open.place:''))+'</span>':'+ Offenes Training',open,true);
+  } else {
+    var dp=c.dprof||{};var sk={female:"Frauen",male:"M\u00e4nner",all:"Alle"}[dp.seek||"all"];
+    stH=stChip("gbToggleVisible(\'date\');renderFriends()",stDot(vis)+(vis?'Sichtbar':'Unsichtbar'),vis,false)
+      +stChip("gbOpenProfileEdit(\'date\')",sk+' \u00b7 '+(dp.amin||18)+'\u2013'+(dp.amax||45),false,true);
+  }
+  stH='<div style="position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;z-index:5">'+stH+'</div>';
   // Karten-Vorschau
   var ppl=gbVisiblePeople(kind);var rad=pink?(c.dRadius||c.radius||50):(c.radius||50);
   var inR=gbLoc()?ppl.filter(function(p){return gbKm(gbLoc(),p)<=rad;}):ppl;
   h+='<div onclick="gbMapOpen(\''+kind+'\')" style="height:150px;border-radius:18px;position:relative;overflow:hidden;border:0.5px solid var(--border);margin-bottom:10px;cursor:pointer;background:#16161b">';
   h+='<svg viewBox="0 0 358 150" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="M-10 60 Q 180 20 370 80" stroke="#202027" stroke-width="5" fill="none"/><path d="M80 -10 Q 120 80 60 160" stroke="#202027" stroke-width="3" fill="none"/><path d="M230 -10 Q 210 80 280 160" stroke="#202027" stroke-width="3" fill="none"/><path d="M-10 120 C 90 100 200 150 370 115" stroke="#1a2430" stroke-width="14" fill="none"/><rect x="170" y="85" width="50" height="35" rx="8" fill="#18221b"/></svg>';
-  var spots=[[16,26],[42,48],[70,22],[86,58],[30,18]];
+  var spots=[[16,40],[42,56],[70,38],[86,60],[30,34]];
   inR.slice(0,5).forEach(function(p,i){h+='<div style="position:absolute;left:'+spots[i][0]+'%;top:'+spots[i][1]+'%;transform:translate(-50%,-50%)">'+gbAv(p,26)+'</div>';});
-  if(inR.length>5)h+='<div style="position:absolute;left:57%;top:36%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:1.5px solid '+col+';background:'+(pink?'rgba(255,143,177,0.15)':'rgba(106,168,255,0.15)')+';color:'+col+';font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center">'+(inR.length-5)+'</div>';
+  if(inR.length>5)h+='<div style="position:absolute;left:57%;top:46%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:1.5px solid '+col+';background:'+(pink?'rgba(255,143,177,0.15)':'rgba(106,168,255,0.15)')+';color:'+col+';font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center">'+(inR.length-5)+'</div>';
   h+='<div style="position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(15,15,18,0.94))"></div>';
-  h+='<div style="position:absolute;left:14px;right:12px;bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><div><div style="font-size:16px;font-weight:800">'+(pink?'Gym Date-Karte \u00f6ffnen':'Karte \u00f6ffnen')+'</div><div style="font-size:12px;color:#bbb;margin-top:2px">'+(inR.length?(inR.length===1?'1 Person':inR.length+(pink?' Leute':' Gym Buddies'))+(rad>=1000?' insgesamt':' im Umkreis von '+rad+' km'):'Leute in deiner N\u00e4he ansehen')+'</div></div></div></div>';
-  // Status
-  var card='flex:1;background:var(--card);border-radius:14px;padding:11px 12px;cursor:pointer;min-width:0;';
-  if(!pink){
-    var open=c.status==="open"&&c.open&&c.open.at&&c.open.at>Date.now()-3*3600000;
-    h+='<div style="display:flex;gap:8px;margin-bottom:4px">';
-    h+='<div onclick="gbSetStatus(\'available\')" style="'+card+(!open&&vis?'border:1.5px solid '+GB_BLUE+'':'border:0.5px solid var(--border)')+'"><div style="font-size:13.5px;font-weight:800;'+(!open&&vis?'color:'+GB_BLUE+'':'')+'">'+(vis?'Verf\u00fcgbar':'Unsichtbar')+'</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px">'+(vis?'Andere sehen dich':'Tippen zum Einblenden')+'</div></div>';
-    h+='<div onclick="gbOpenTrainingAsk()" style="'+card+(open?'border:1.5px solid '+GB_BLUE+'':'border:0.5px solid var(--border)')+'"><div style="font-size:13.5px;font-weight:800;'+(open?'color:'+GB_BLUE+'':'')+'">Offenes Training</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(open?gtEsc(gbWhen(c.open.at)+' \u00b7 '+(c.open.place||'')):'Zeit und Ort eintragen')+'</div></div>';
-    h+='</div>';
-  } else {
-    var dp=c.dprof||{};var sk={female:"Frauen",male:"M\u00e4nner",all:"Alle"}[dp.seek||"all"];
-    h+='<div style="display:flex;gap:8px;margin-bottom:4px">';
-    h+='<div onclick="gbToggleVisible(\'date\');renderFriends()" style="'+card+(vis?'border:1.5px solid '+GB_PINK:'border:0.5px solid var(--border)')+'"><div style="font-size:13.5px;font-weight:800;'+(vis?'color:'+GB_PINK:'')+'">'+(vis?'Sichtbar':'Unsichtbar')+'</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px">'+(vis?'Du bist auf der Karte':'Tippen zum Einblenden')+'</div></div>';
-    h+='<div onclick="gbOpenProfileEdit(\'date\')" style="'+card+'border:0.5px solid var(--border)"><div style="font-size:13.5px;font-weight:800">Wen ich sehe</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px">'+sk+' \u00b7 '+(dp.amin||18)+' bis '+(dp.amax||45)+'</div></div>';
-    h+='</div>';
-  }
+  h+='<div style="position:absolute;left:14px;right:12px;bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><div><div style="font-size:16px;font-weight:800">'+(pink?'Gym Date-Karte \u00f6ffnen':'Karte \u00f6ffnen')+'</div><div style="font-size:12px;color:#bbb;margin-top:2px">'+(inR.length?(inR.length===1?'1 Person':inR.length+(pink?' Leute':' Gym Buddies'))+(rad>=1000?' insgesamt':' im Umkreis von '+rad+' km'):'Leute in deiner N\u00e4he ansehen')+'</div></div></div>'+stH+'</div>';
   var cn=gbConn(kind);
   // Chats
   var chats=cn.acc.map(function(o){var l=d.chats[kind+":"+o.id]||[];return {o:o,l:l,last:l.length?l[l.length-1]:null};});
