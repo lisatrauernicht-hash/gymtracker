@@ -2838,58 +2838,19 @@ function editBreakFromDay(){
   showBreakEditDialog(hit);
 }
 function showBreakEditDialog(hit,opt){
-  var isSick=hit.type==="sick";
-  var MON=["Jan","Feb","M\u00e4rz","Apr","Mai","Juni","Juli","Aug","Sep","Okt","Nov","Dez"];
-  var WD=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
-  function dObj(s){var p=s.split("-").map(Number);return new Date(p[0],p[1]-1,p[2],12);}
-  var f=dObj(hit.from),t2=dObj(hit.to);
-  var days=Math.round((t2-f)/86400000)+1;
-  var big=hit.from===hit.to?f.getDate()+". "+MON[f.getMonth()]
-    :(f.getMonth()===t2.getMonth()&&f.getFullYear()===t2.getFullYear()?f.getDate()+". \u2013 "+t2.getDate()+". "+MON[t2.getMonth()]
-    :f.getDate()+". "+MON[f.getMonth()]+" \u2013 "+t2.getDate()+". "+MON[t2.getMonth()]);
-  var sub=days+" "+(days===1?"Tag":"Tage")+" \u00b7 "+(days===1?WD[f.getDay()]:WD[f.getDay()]+" bis "+WD[t2.getDay()]);
-  if(f.getFullYear()!==(new Date()).getFullYear()||t2.getFullYear()!==f.getFullYear())sub+=" \u00b7 "+(f.getFullYear()===t2.getFullYear()?f.getFullYear():f.getFullYear()+"/"+t2.getFullYear());
-  var col=isSick?"#E07B39":"#5B9BF0";
-  var head=isSick?"linear-gradient(160deg,#4a2e1a,#2a1c12)":"linear-gradient(160deg,#1f3352,#16202f)";
-  var subCol=isSick?"#d9b49a":"#9fb2cc";
-  var overlay=document.createElement("div");
-  overlay.id="break-edit-ov";
-  overlay.style.cssText="position:fixed;inset:0;z-index:600;background:rgba(0,0,0,0.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:28px";
+  var isSick=hit.type==="sick";var col=isSick?"#E07B39":"#5B9BF0";
+  function f(x){var p=x.split("-");return p[2]+"."+p[1]+".";}
+  var ov=document.createElement("div");ov.id="break-edit-ov";
+  ov.style.cssText="position:fixed;inset:0;z-index:600;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;padding:28px";
   var box=document.createElement("div");
-  box.style.cssText="width:100%;max-width:330px;background:var(--card);border-radius:26px;overflow:hidden;border:0.5px solid var(--border);box-shadow:0 24px 60px rgba(0,0,0,0.55);animation:confirmpop 0.28s cubic-bezier(0.21,1.02,0.73,1) both";
-  box.innerHTML='<div style="position:relative;padding:24px 22px 20px;background:'+head+'">'
-    +'<button id="break-edit-x" aria-label="Schlie\u00dfen" style="position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;border:none;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#e0e4ea" stroke-width="3" stroke-linecap="round"/></svg></button>'
-    +'<div style="display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:1.2px;color:'+col+';background:'+(isSick?"rgba(224,123,57,0.16)":"rgba(91,155,240,0.15)")+';padding:5px 10px;border-radius:20px;margin-bottom:12px">'+(isSick?"KRANK / VERLETZT":"URLAUB / PAUSE")+'</div>'
-    +'<div style="font-size:26px;font-weight:800;color:#fff;letter-spacing:-0.5px">'+big+'</div>'
-    +'<div style="font-size:13px;color:'+subCol+';margin-top:4px">'+sub+'</div>'
-    +'</div>';
-  var row=document.createElement("div");row.style.cssText="display:flex;gap:10px;padding:18px";
-  var editBtn=document.createElement("button");
-  editBtn.textContent=isSick?"Zu Urlaub / Pause":"Zu Krank / Verletzt";
-  editBtn.style.cssText="flex:1;padding:14px;border-radius:14px;border:none;background:var(--card2);color:var(--text);font-size:14px;font-weight:700;cursor:pointer";
-  editBtn.onclick=function(){
-    saveBreaks(getBreaks().map(function(x){if(x.from===hit.from&&x.to===hit.to)x.type=isSick?"pause":"sick";return x;}));
-    overlay.remove();
-    renderCalendar();
-  };
-  var delBtn=document.createElement("button");
-  delBtn.textContent="L\u00f6schen";
-  delBtn.style.cssText="flex:1;padding:14px;border-radius:14px;border:none;background:rgba(255,90,90,0.14);color:#ff5a5a;font-size:14.5px;font-weight:700;cursor:pointer";
-  delBtn.onclick=function(){
-    saveBreaks(getBreaks().filter(function(x){return !(x.from===hit.from&&x.to===hit.to);}));
-    overlay.remove();
-    renderCalendar();
-  };
-  row.appendChild(editBtn);if(!(opt&&opt.noDelete))row.appendChild(delBtn);
-  box.appendChild(row);
-  var hint=document.createElement("div");
-  hint.style.cssText="font-size:11.5px;color:var(--muted2);text-align:center;padding:0 18px 16px;margin-top:-6px;line-height:1.45";
-  hint.textContent="Zeitraum ändern: lange auf den ersten oder letzten Tag drücken und mit dem Finger ziehen";
-  box.appendChild(hint);
-  overlay.appendChild(box);
-  overlay.onclick=function(e){if(e.target===overlay)overlay.remove();};
-  document.body.appendChild(overlay);
-  var xb=document.getElementById("break-edit-x");if(xb)xb.onclick=function(){overlay.remove();};
+  box.style.cssText="background:var(--card);border:0.5px solid var(--border);border-radius:18px;padding:14px 14px 12px;min-width:210px;text-align:center;box-shadow:0 18px 44px rgba(0,0,0,0.5);animation:confirmpop 0.22s cubic-bezier(0.34,1.56,0.64,1) both";
+  box.innerHTML='<div style="font-size:12px;font-weight:700;color:'+col+';margin-bottom:10px">'+(hit.from===hit.to?f(hit.from):f(hit.from)+' – '+f(hit.to))+' · '+(isSick?'Krank':'Urlaub')+'</div>';
+  var del=document.createElement("button");del.textContent="L\u00f6schen";
+  del.style.cssText="width:100%;padding:11px 18px;border-radius:12px;border:none;background:rgba(255,90,90,0.16);color:#ff5a5a;font-size:14px;font-weight:700;cursor:pointer";
+  del.onclick=function(){saveBreaks(getBreaks().filter(function(x){return !(x.from===hit.from&&x.to===hit.to);}));ov.remove();renderCalendar();try{gtToast("Auszeit gelöscht");}catch(e){}};
+  box.appendChild(del);ov.appendChild(box);
+  ov.onclick=function(e){if(e.target===ov)ov.remove();};
+  document.body.appendChild(ov);
 }
 // Lang auf einen Tag druecken: Zeitraum ziehen, dann Urlaub oder Krank waehlen
 (function(){
@@ -10907,12 +10868,12 @@ function mcCalToggle(i){
 }
 function mcCalCard(a,isToday){
   var c=myCoachClient();var cn=mcCoachName(c)||"Dein Coach";
-  return '<div onclick="window.__mcView=\'appts\';renderMyCoach();showScreen(\'mycoach\');setNav(\'settings\')" style="background:var(--card);border:0.5px solid var(--border);border-left:4px solid '+MC_CO+';border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer"><div style="flex:1;min-width:0"><div style="font-size:10px;font-weight:800;letter-spacing:1.4px;color:'+MC_CO+';text-transform:uppercase">'+(isToday?'Heute \u00b7 ':'')+'Termin mit Coach</div><div style="font-size:15px;font-weight:800;margin-top:3px">'+(isToday?'':mcDateLabel(a.date))+(a.time?(isToday?'':' · ')+coachEsc(a.time)+' Uhr':'')+'</div><div style="font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+coachEsc([cn,a.type,a.note].filter(function(x){return x;}).join(" · "))+'</div></div><div style="font-size:15px;color:var(--muted2)">›</div></div>';
+  return '<div data-akey="'+coachEsc(mcApptKey(a))+'" onclick="window.__mcView=\'appts\';renderMyCoach();showScreen(\'mycoach\');setNav(\'settings\')" style="background:var(--card);border:0.5px solid var(--border);border-left:4px solid '+MC_CO+';border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer"><div style="flex:1;min-width:0"><div style="font-size:10px;font-weight:800;letter-spacing:1.4px;color:'+MC_CO+';text-transform:uppercase">'+(isToday?'Heute \u00b7 ':'')+'Termin mit Coach</div><div style="font-size:15px;font-weight:800;margin-top:3px">'+(isToday?'':mcDateLabel(a.date))+(a.time?(isToday?'':' · ')+coachEsc(a.time)+' Uhr':'')+'</div><div style="font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+coachEsc([cn,a.type,a.note].filter(function(x){return x;}).join(" · "))+'</div></div><div style="font-size:15px;color:var(--muted2)">›</div></div>';
 }
 function mcDaysUntil(ds){var p=String(ds).split("-"),q=today().split("-");return Math.round((new Date(+p[0],+p[1]-1,+p[2])-new Date(+q[0],+q[1]-1,+q[2]))/86400000);}
 function mcCalReminder(a){
   var c=myCoachClient();var fn=mcFirst(c);var n=mcDaysUntil(a.date);
-  return '<div onclick="window.__mcView=\'appts\';renderMyCoach();showScreen(\'mycoach\');setNav(\'settings\')" style="background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:10px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;cursor:pointer"><div style="width:8px;height:8px;border-radius:50%;background:'+MC_CO+';flex-shrink:0"></div><div style="flex:1;min-width:0;font-size:13px;line-height:1.4"><span style="font-weight:800;color:'+MC_CO+'">'+(n===1?"Morgen":"Übermorgen")+'</span> · Termin mit '+coachEsc(fn)+' · '+mcDateLabel(a.date)+(a.time?', '+coachEsc(a.time)+' Uhr':'')+'</div><div style="font-size:15px;color:var(--muted2)">›</div></div>';
+  return '<div data-akey="'+coachEsc(mcApptKey(a))+'" onclick="window.__mcView=\'appts\';renderMyCoach();showScreen(\'mycoach\');setNav(\'settings\')" style="background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:10px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;cursor:pointer"><div style="width:8px;height:8px;border-radius:50%;background:'+MC_CO+';flex-shrink:0"></div><div style="flex:1;min-width:0;font-size:13px;line-height:1.4"><span style="font-weight:800;color:'+MC_CO+'">'+(n===1?"Morgen":"Übermorgen")+'</span> · Termin mit '+coachEsc(fn)+' · '+mcDateLabel(a.date)+(a.time?', '+coachEsc(a.time)+' Uhr':'')+'</div><div style="font-size:15px;color:var(--muted2)">›</div></div>';
 }
 function mcCalListRender(){
   var el=document.getElementById("coach-cal-list");if(!el)return;
@@ -10920,12 +10881,31 @@ function mcCalListRender(){
   var h="";
   a.forEach(function(x){var n=mcDaysUntil(x.date);if(n===0)h+=mcCalCard(x,true);});
   a.forEach(function(x){var n=mcDaysUntil(x.date);if(n===1||n===2)h+=mcCalReminder(x);});
-  el.innerHTML=h;
+  el.innerHTML=h;mcCalSwipe(el);
+}
+/* Coach-Termin im Kalender: nach links wischen = aus dem Kalender löschen */
+function mcCalRemove(key){
+  var k=mcCalKeys(),at=k.indexOf(key);if(at<0)return;
+  k.splice(at,1);try{localStorage.setItem("coachCalAppts",JSON.stringify(k));}catch(e){}
+  try{gtToast("Termin aus dem Kalender gelöscht");}catch(e){}
+  try{renderCalendar();}catch(e){}try{renderMyCoach();}catch(e){}
+  if(document.getElementById("screen-day").classList.contains("active")){try{mcDayCoachRender(selDate);renderDayScreen();}catch(e){}}
+}
+function mcCalSwipe(el){
+  Array.prototype.slice.call(el.querySelectorAll("[data-akey]")).forEach(function(card){
+    var mb=card.style.marginBottom||"8px";card.style.marginBottom="0";card.style.position="relative";card.style.zIndex="1";
+    card.setAttribute("data-key",card.getAttribute("data-akey"));
+    var go=card.getAttribute("onclick");card.removeAttribute("onclick");
+    var wrap=document.createElement("div");wrap.style.cssText="position:relative;border-radius:14px;overflow:hidden;margin-bottom:"+mb;
+    var bg=document.createElement("div");bg.style.cssText="position:absolute;inset:0;border-radius:14px;opacity:0;transition:opacity 0.12s;background:#ff5050;display:flex;align-items:center;justify-content:flex-end;padding-right:18px;font-size:13px;font-weight:800;color:#fff;letter-spacing:0.5px";bg.textContent="LÖSCHEN";
+    card.parentNode.insertBefore(wrap,card);wrap.appendChild(bg);wrap.appendChild(card);
+    attachSwipeActions(card,{left:{color:"#ff5050",icon:"del",noIcon:true,slide:-1,run:function(key){mcCalRemove(key);}},openW:100,onTap:function(){try{(new Function(go))();}catch(e){}}});
+  });
 }
 function mcDayCoachRender(ds){
   var el=document.getElementById("day-coach");if(!el)return;
   var a=[];try{a=mcCalAppts().filter(function(x){return x.date===ds;});}catch(e){}
-  el.innerHTML=a.map(function(x){return mcCalCard(x,x.date===today());}).join("");
+  el.innerHTML=a.map(function(x){return mcCalCard(x,x.date===today());}).join("");mcCalSwipe(el);
 }
 function mcBack(){if(window.__mcView==="day"||window.__mcView==="mealday"){window.__mcView=window.__mcView==="day"?"plans":"meal";renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}return;}if(window.__mcView){window.__mcView=null;renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}}else openSettingsPage();}
 function mcOpen(v){window.__mcView=v;renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}}
