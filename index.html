@@ -11994,7 +11994,7 @@ function gbSync(sb,uid){
     } else {
       var age=gbAge(c.birth);var loc=c.loc||{};var pr=c.prof||{};var av=gbPhotoFor("buddy")||null;var dav=gbPhotoFor("date")||null;var nm=gbFirst(gbName())||"";
       var open=c.status==="open"&&c.open&&c.open.at;
-      var row={user_id:uid,name:nm,avatar:av,photos:gbPhotos("buddy"),age:null,gender:c.gender||null,about:pr.about||"",gym:pr.gym||"",tags:pr.tags||[],times:(pr.times||[]).join(","),visible:c.visible!==false,status:open?"open":"available",open_at:open?new Date(c.open.at).toISOString():null,open_place:open?c.open.place:null,open_note:open?(c.open.note||null):null,lat:loc.lat!=null?gbRound(loc.lat):null,lng:loc.lng!=null?gbRound(loc.lng):null,updated_at:new Date().toISOString()};
+      var row={user_id:uid,name:nm,avatar:av,photos:gbPhotos("buddy"),age:age>=16?age:null,gender:c.gender||null,about:pr.about||"",gym:pr.gym||"",tags:pr.tags||[],times:(pr.times||[]).join(","),visible:c.visible!==false,status:open?"open":"available",open_at:open?new Date(c.open.at).toISOString():null,open_place:open?c.open.place:null,open_note:open?(c.open.note||null):null,lat:loc.lat!=null?gbRound(loc.lat):null,lng:loc.lng!=null?gbRound(loc.lng):null,updated_at:new Date().toISOString()};
       p=p.then(function(){return sb.from("buddy_profiles").upsert(row);});
       if(c.date){var dp=c.dprof||{};
         var drow={user_id:uid,name:nm,avatar:dav,photos:gbPhotos("date"),age:Math.max(18,age||18),gender:c.gender||"female",seek:dp.seek||"all",age_min:dp.amin||18,age_max:dp.amax||99,about:dp.about||"",gym:pr.gym||"",tags:pr.tags||[],visible:c.dVisible!==false,lat:row.lat,lng:row.lng,updated_at:row.updated_at};
@@ -12090,11 +12090,10 @@ function gbDemoSeed(){
     if(i===3||i===11||i===20){var t=new Date();t.setHours(i===20?19:18,i===11?30:0,0,0);if(t.getTime()<Date.now())t.setDate(t.getDate()+1);p.open_at=t.toISOString();p.open_place=p.gym;p.open_note=i===3?"Beine, gern auch Anf\u00e4nger":i===11?"Oberk\u00f6rper":"Ganzk\u00f6rper";}
     people.push(p);
   }
-  people[1].name="Jonas";people[2].name="Kim";
+  people[1].name="Jonas";people[2].name="Kim";people[2].age=21;
   people[0].name="Lena";people[0].age=26;people[0].gym="FitX Mitte";people[0].tags=["Beine","Krafttraining","Po"];people[0].times="Abends";people[0].about=AB[0];
   d.people.buddy=people;
   var dates=people.filter(function(p,i){return i%3!==2;}).map(function(p){var q=JSON.parse(JSON.stringify(p));q.id=p.id.replace("demo-b","demo-d");q.about=q.gender==="female"?"Gym ist mein Happy Place. Danach gern noch einen Kaffee.":"Suche jemanden, mit dem Training und danach Pizza Spa\u00df machen.";delete q.open_at;return q;});
-  people.forEach(function(p){delete p.age;});
   var c=gbCfg();var dp=c.dprof||{};
   d.people.date=dates.filter(function(p){return (dp.seek||"all")==="all"||dp.seek===p.gender;});
   // Anfragen und Chats nur beim ersten Mal
@@ -12311,7 +12310,7 @@ function stMeClose(){window.__stMe=null;window.__stNew=null;gbSheet("");try{rend
 function stMeRender(){
   var s=window.__stMe;if(!s)return;var a=s.area;var col=a==="date"?GB_PINK:"var(--accent)";
   var mine=stMine(a);var nm=gbName();
-  var h='<div style="display:flex;align-items:center;gap:14px;margin-bottom:16px"><div onclick="'+(mine.length?'stOpen(\''+a+'\',\'me\')':'')+'" style="cursor:'+(mine.length?'pointer':'default')+'">'+stRing(a,"me",72,function(sz){return stMyAv(a,sz);},'#1c1c22')+'</div><div style="min-width:0"><div style="font-size:19px;font-weight:800">'+gtEsc(nm||"Mein Profil")+'</div><div style="font-size:12.5px;color:var(--muted);margin-top:2px">Dein Profil bei '+stAreaName(a)+'</div></div></div>';
+  var h='<div style="display:flex;align-items:center;gap:14px;margin-bottom:16px"><div onclick="'+(mine.length?'stOpen(\''+a+'\',\'me\')':'')+'" style="cursor:'+(mine.length?'pointer':'default')+'">'+stRing(a,"me",72,function(sz){return stMyAv(a,sz);},'#1c1c22')+'</div><div style="min-width:0"><div style="font-size:19px;font-weight:800">'+gtEsc(nm||"Mein Profil")+(a!=="friends"&&nm&&gbAge(gbCfg().birth)?', '+gbAge(gbCfg().birth):'')+'</div><div style="font-size:12.5px;color:var(--muted);margin-top:2px">Dein Profil bei '+stAreaName(a)+'</div></div></div>';
   var nw=window.__stNew;
   if(nw){
     h+='<div style="font-size:17px;font-weight:800;margin-bottom:10px">Neue Story</div><div style="border-radius:16px;overflow:hidden;background:#000;display:flex;justify-content:center;margin-bottom:12px"><img src="'+nw.img+'" style="max-width:100%;max-height:46vh;display:block"></div>';
