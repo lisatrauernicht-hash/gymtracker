@@ -415,16 +415,9 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
     </div>
   </div>
   <div id="coach-cal-list"></div>
-  <div id="break-mode-btn" onclick="startBreakSelect()" style="display:flex;justify-content:center;font-size:11.5px;color:var(--muted2);margin:4px 0 10px;cursor:pointer">Lange auf einen Tag drücken für Pause oder Krankheit</div>
+  <div id="break-mode-btn" style="display:flex;justify-content:center;font-size:11.5px;color:var(--muted2);margin:4px 0 10px">Lange auf einen Tag drücken für Pause oder Krankheit</div>
   <div id="break-list"></div>
   <div id="kreatin-reminder" style="display:none"></div>
-  <div style="margin-top:40px">
-    <div style="text-align:center">
-      <button onclick="resetOnboarding()" style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;text-decoration:underline;margin-top:16px">Profil neu konfigurieren</button>
-      <div style="margin-top:14px;font-size:10px;letter-spacing:1px;color:var(--muted2);text-transform:uppercase">&copy; 2026 Lisa Marie Trauernicht &#183; Strive &#183; Alle Rechte vorbehalten</div>
-  <div style="text-align:center;padding:14px 0 4px;font-size:10px;letter-spacing:2px;color:var(--muted2);font-weight:700">DEMO-VORSCHAU · © 2026 STRIVE</div>
-    </div>
-  </div>
 
 
 </div>
@@ -605,6 +598,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
   <div class="nav-back" onclick="openSettingsPage()" style="margin-bottom:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
   <div style="font-size:26px;font-weight:800;margin:2px 2px 18px">Einstellungen</div>
   <div id="prefs-content"></div>
+  <div onclick="resetOnboarding()" style="background:var(--card);border-radius:14px;border:0.5px solid var(--border);padding:14px 16px;margin-top:14px;display:flex;align-items:center;gap:12px;cursor:pointer"><div style="flex:1"><div style="font-size:14px;font-weight:600">Profil neu konfigurieren</div><div style="font-size:11px;color:var(--muted);margin-top:2px">Einrichtung noch einmal durchlaufen</div></div><div style="font-size:15px;color:var(--muted2)">&#8250;</div></div>
   <div style="text-align:center;font-size:10.5px;color:var(--muted2);margin:22px 0 8px;line-height:1.5">© 2026 Lisa Marie Trauernicht · Strive · Alle Rechte vorbehalten</div>
 </div>
 
@@ -3055,18 +3049,11 @@ function showBreakEditDialog(hit,opt){
     +'</div>';
   var row=document.createElement("div");row.style.cssText="display:flex;gap:10px;padding:18px";
   var editBtn=document.createElement("button");
-  editBtn.textContent="\u00c4ndern";
-  editBtn.style.cssText="flex:1;padding:14px;border-radius:14px;border:none;background:var(--card2);color:var(--text);font-size:14.5px;font-weight:700;cursor:pointer";
+  editBtn.textContent=isSick?"Zu Urlaub / Pause":"Zu Krank / Verletzt";
+  editBtn.style.cssText="flex:1;padding:14px;border-radius:14px;border:none;background:var(--card2);color:var(--text);font-size:14px;font-weight:700;cursor:pointer";
   editBtn.onclick=function(){
+    saveBreaks(getBreaks().map(function(x){if(x.from===hit.from&&x.to===hit.to)x.type=isSick?"pause":"sick";return x;}));
     overlay.remove();
-    saveBreaks(getBreaks().filter(function(x){return !(x.from===hit.from&&x.to===hit.to);}));
-    if(!breakSelectMode)startBreakSelect();
-    breakSelStart=hit.from;breakSelEnd=hit.to;
-    function fmtD2(s){var p=s.split("-");return p[2]+"."+p[1]+".";}
-    var days=Math.round((new Date(hit.to)-new Date(hit.from))/(1000*60*60*24))+1;
-    document.getElementById("break-select-text").textContent="Zeitraum: "+fmtD2(hit.from)+" — "+fmtD2(hit.to)+" ("+days+" Tage) — ziehe neu oder speichere:";
-    var sb=document.getElementById("break-save-btn");sb.style.opacity="1";sb.style.pointerEvents="auto";
-    var sb2=document.getElementById("break-save-sick-btn");if(sb2){sb2.style.opacity="1";sb2.style.pointerEvents="auto";}
     renderCalendar();
   };
   var delBtn=document.createElement("button");
@@ -3079,6 +3066,10 @@ function showBreakEditDialog(hit,opt){
   };
   row.appendChild(editBtn);if(!(opt&&opt.noDelete))row.appendChild(delBtn);
   box.appendChild(row);
+  var hint=document.createElement("div");
+  hint.style.cssText="font-size:11.5px;color:var(--muted2);text-align:center;padding:0 18px 16px;margin-top:-6px;line-height:1.45";
+  hint.textContent="Zeitraum ändern: lange auf den ersten oder letzten Tag drücken und mit dem Finger ziehen";
+  box.appendChild(hint);
   overlay.appendChild(box);
   overlay.onclick=function(e){if(e.target===overlay)overlay.remove();};
   document.body.appendChild(overlay);
@@ -3086,13 +3077,14 @@ function showBreakEditDialog(hit,opt){
 }
 // Lang auf einen Tag druecken: Zeitraum ziehen, dann Urlaub oder Krank waehlen
 (function(){
-  var lp={timer:null,active:false,start:null,end:null,x:0,y:0,suppress:false,hit:null,swallow:0};
+  var lp={timer:null,active:false,start:null,end:null,x:0,y:0,suppress:false,hit:null,swallow:0,anchor:null};
   function cellAt(x,y){
     var el=document.elementFromPoint(x,y);
     while(el&&el!==document.body){if(el.dataset&&el.dataset.ds)return el.dataset.ds;el=el.parentElement;}
     return null;
   }
-  function range(){var a=lp.start,b=lp.end||lp.start;return a<=b?[a,b]:[b,a];}
+  function range(){var a=lp.hit?lp.anchor:lp.start,b=lp.end||lp.start;return a<=b?[a,b]:[b,a];}
+  function dd(a,b){var p=a.split("-"),q=b.split("-");return Math.abs(Math.round((new Date(+p[0],+p[1]-1,+p[2])-new Date(+q[0],+q[1]-1,+q[2]))/86400000));}
   function paint(){
     var r=range();
     document.querySelectorAll("#cal-grid [data-ds]").forEach(function(c){
@@ -3107,12 +3099,20 @@ function showBreakEditDialog(hit,opt){
     var hit=getBreaks().find(function(b){return ds>=b.from&&ds<=b.to;});
     lp.suppress=true;
     try{if(navigator.vibrate)navigator.vibrate(15);}catch(e){}
-    if(hit){lp.hit=hit;return;}
-    lp.active=true;lp.start=ds;lp.end=ds;
+    if(hit){lp.hit=hit;lp.anchor=dd(ds,hit.from)<=dd(ds,hit.to)?hit.to:hit.from;lp.active=true;lp.start=ds;lp.end=ds;paint();return;}
+    lp.hit=null;lp.active=true;lp.start=ds;lp.end=ds;
     paint();
   }
   function finish(){
-    if(lp.hit){var h=lp.hit;lp.hit=null;lp.swallow=Date.now()+350;showBreakEditDialog(h);return;}
+    if(lp.hit){
+      var h=lp.hit;lp.hit=null;lp.active=false;lp.swallow=Date.now()+350;
+      if(lp.end===lp.start){clearPaint();showBreakEditDialog(h);return;}
+      var a=lp.anchor,e=lp.end,nf=a<=e?a:e,nt=a<=e?e:a;
+      clearPaint();
+      saveBreaks(getBreaks().map(function(x){if(x.from===h.from&&x.to===h.to){x.from=nf;x.to=nt;}return x;}));
+      renderCalendar();try{gtToast("Auszeit geändert");}catch(err){}
+      return;
+    }
     if(!lp.active)return;
     lp.active=false;lp.swallow=Date.now()+350;
     var r=range();clearPaint();
