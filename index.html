@@ -3447,7 +3447,7 @@ function renderDayActivity(){
 function openDay(date){
   var t=today();selDate=date;
   if(date<t){openDayReview(date);}
-  else{document.getElementById("day-title").textContent=fmtLong(date);var p=date.split("-");document.getElementById("day-sub").textContent=p[2]+". "+MONTHS[p[1]-1]+" "+p[0];showScreen("day");renderDayScreen();try{mcDayCoachRender(date);}catch(e){}scrollScreenTop("day");}
+  else{document.getElementById("day-title").textContent=fmtLong(date);var p=date.split("-");document.getElementById("day-sub").textContent=p[2]+". "+MONTHS[p[1]-1]+" "+p[0];showScreen("day");try{mcDayCoachRender(date);}catch(e){}renderDayScreen();scrollScreenTop("day");}
 }
 
 function renderDayScreen(){
@@ -3518,6 +3518,31 @@ function renderDayScreen(){
     });
   } else if(isPast){
     div.innerHTML="<div style='text-align:center;padding:2rem;color:var(--muted)'><div style='font-size:14px'>Kein Training an diesem Tag</div></div>";
+  }
+  var isFuture=selDate>t;
+  if(isFuture){
+    if(addLabel)addLabel.style.display="none";
+    if(restBtn)restBtn.style.display="none";
+    if(tagBtns){
+      tagBtns.style.display="block";tagBtns.innerHTML="";
+      var fOffRaw=projOffsetForDate(selDate);
+      var h="";
+      if(fOffRaw===null){
+        var fBrk=getBreaks().find(function(b){return selDate>=b.from&&selDate<=b.to;});
+        var fSick=fBrk&&fBrk.type==="sick";
+        h+="<div style='border-radius:16px;margin-bottom:12px;padding:14px 16px;background:var(--card);border:0.5px solid var(--border)'><div style='font-size:10px;font-weight:800;letter-spacing:2px;color:"+(fSick?"#E07B39":"var(--muted)")+"'>"+(fSick?"KRANK / VERLETZT":"GEPLANTE PAUSE")+"</div></div>";
+      } else if(getCycle().length>=1){
+        var fTag=nextCycleTag(Math.max(0,fOffRaw));
+        if(fTag&&PLAN[fTag]){
+          var fp=PLAN[fTag];
+          h+="<div style='border-radius:16px;margin-bottom:12px;padding:14px 16px;background:var(--card);border:0.5px solid var(--border);border-left:4px solid "+fp.strip+"'><div style='font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase'>Laut Plan an diesem Tag dran</div><div style='font-size:16px;font-weight:800;margin-top:4px'>"+fp.title+"</div><div style='font-size:12px;color:var(--muted);margin-top:2px'>"+fp.exercises.length+" Übungen</div></div>";
+        }
+      }
+      if(!h&&!existing.length&&!(document.getElementById("day-coach")||{}).innerHTML)h+="<div style='text-align:center;padding:1.6rem 0 0.6rem;color:var(--muted);font-size:14px'>Für diesen Tag ist noch nichts geplant</div>";
+      h+="<div style='text-align:center;font-size:11.5px;color:var(--muted2);margin:6px 0 10px'>Training eintragen geht erst am Tag selbst</div>";
+      tagBtns.innerHTML=h;
+    }
+    return;
   }
   {
     if(addLabel){addLabel.style.display="block";addLabel.textContent=isPast?"Training nachtragen:":"Training wählen:";}
@@ -10741,7 +10766,7 @@ function mcCalListRender(){
 function mcDayCoachRender(ds){
   var el=document.getElementById("day-coach");if(!el)return;
   var a=[];try{a=mcCalAppts().filter(function(x){return x.date===ds;});}catch(e){}
-  el.innerHTML=a.map(mcCalCard).join("");
+  el.innerHTML=a.map(function(x){return mcCalCard(x,x.date===today());}).join("");
 }
 function mcBack(){if(window.__mcView==="day"||window.__mcView==="mealday"){window.__mcView=window.__mcView==="day"?"plans":"meal";renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}return;}if(window.__mcView){window.__mcView=null;renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}}else openSettingsPage();}
 function mcOpen(v){window.__mcView=v;renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}}
