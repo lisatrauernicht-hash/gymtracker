@@ -3998,7 +3998,6 @@ function renderBodyOverview(){
   h+=bodyWeightTile();
   h+='<div style="display:grid;grid-template-columns:'+(cyc?"1fr 1fr":"1fr")+';gap:12px;margin-bottom:12px">'+bodySleepTile(!cyc)+(cyc?bodyCycleTile():"")+'</div>';
   h+='<div style="font-size:11.5px;color:var(--muted2);text-align:center;margin:6px 0 4px">Zahl antippen zum Eintragen · Kachel antippen für den Verlauf</div>';
-  try{h+=mcInbodyCard();}catch(e){}
   el.innerHTML=h;
 }
 /* Eintragen-Fenster */
