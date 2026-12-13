@@ -615,7 +615,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
 </div>
 
 <div class="screen" id="screen-mycoach">
-  <div class="nav-back" onclick="openSettingsPage()" style="margin-bottom:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+  <div class="nav-back" onclick="mcBack()" style="margin-bottom:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
   <div id="mycoach-content"></div>
 </div>
 
@@ -757,7 +757,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
 try{var sd=JSON.parse(seed);Object.keys(sd).forEach(function(k){m[k]=sd[k];});}catch(e){}
 // Demo: Adrian hat selbst einen Coach mit zwei ungelesenen Nachrichten (blaues Abzeichen neben dem gruenen fuer Freundschaftsanfragen)
 function _ago(days,h,mi){var d=new Date();d.setDate(d.getDate()-days);d.setHours(h,mi,0,0);var t=d.getTime();if(t>Date.now())t=Date.now()-60000*(days?0:90);return t;}
-try{var _td=new Date(),_d0=_td.getFullYear()+"-"+String(_td.getMonth()+1).padStart(2,"0")+"-"+String(_td.getDate()).padStart(2,"0");m.coachRemote=JSON.stringify([{id:"demo-coach",_remote:true,accountId:1,name:"Adrian",code:"STRV-DEMO",coachName:"Laura Becker",coachInfo:{company:"Strive Coaching"},days:[],mealPlan:null,inbody:[],chat:[{ts:_ago(1,18,5),t:"Hi Adrian, wie lief die erste Woche mit dem neuen Plan?",from:"coach",cseen:true},{ts:_ago(1,18,40),t:"Richtig gut, nur die Beine waren hart. Danke dir!",from:"client",seen:true,dl:true},{ts:_ago(0,8,10),t:"Hi Adrian, dein neuer Plan ist online. Schau mal rein!",from:"coach"},{ts:_ago(0,8,12),t:"Denk an den InBody-Check am Freitag.",from:"coach"}]}]);}catch(e){}
+try{var _td=new Date(),_d0=_td.getFullYear()+"-"+String(_td.getMonth()+1).padStart(2,"0")+"-"+String(_td.getDate()).padStart(2,"0");m.coachRemote=JSON.stringify([{id:"demo-coach",_remote:true,accountId:1,name:"Adrian",code:"STRV-DEMO",coachName:"Laura Becker",coachInfo:{company:"Strive Coaching"},days:[{title:"Push",exercises:[{name:"Bankdrücken",sets:3,reps:"8-12"},{name:"Schrägbank Kurzhantel",sets:3,reps:"8-12"},{name:"Schulterdrücken",sets:3,reps:"8-12"},{name:"Seitheben",sets:3,reps:"8-12"},{name:"Trizepsdrücken",sets:3,reps:"8-12"},{name:"Dips",sets:3,reps:"8-12"}]},{title:"Pull",exercises:[{name:"Klimmzüge",sets:3,reps:"8-12"},{name:"Rudern",sets:3,reps:"8-12"},{name:"Latzug",sets:3,reps:"8-12"},{name:"Face Pulls",sets:3,reps:"8-12"},{name:"Bizepscurls",sets:3,reps:"8-12"},{name:"Hammercurls",sets:3,reps:"8-12"}]},{title:"Beine",exercises:[{name:"Kniebeuge",sets:3,reps:"8-12"},{name:"Rumänisches Kreuzheben",sets:3,reps:"8-12"},{name:"Beinpresse",sets:3,reps:"8-12"},{name:"Beinbeuger",sets:3,reps:"8-12"},{name:"Wadenheben",sets:3,reps:"8-12"}]}],mealPlan:{name:"Aufbau Dezember",art:"Aufbau",weighting:{p:30,c:45,f:25},meals:[{title:"Frühstück",items:[{n:"Haferflocken"},{n:"Magerquark"},{n:"Beeren"}]},{title:"Mittag",items:[{n:"Reis"},{n:"Hähnchen"},{n:"Gemüse"}]},{title:"Snack",items:[{n:"Skyr"},{n:"Banane"}]},{title:"Abendessen",items:[{n:"Kartoffeln"},{n:"Lachs"},{n:"Salat"}]},{title:"Spätsnack",items:[{n:"Hüttenkäse"},{n:"Nüsse"}]}]},nutrition:{kcal:"2600",p:""},appts:[{date:(function(n){var x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");})(5),time:"18:00",dur:60,type:"Check-in",note:"InBody-Messung"},{date:(function(n){var x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");})(12),time:"17:30",dur:45,type:"Bestandskunde",note:"Technik Kniebeuge"},{date:(function(n){var x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");})(-6),time:"18:00",dur:60,type:"Check-in",note:""}],inbody:[],chat:[{ts:_ago(1,18,5),t:"Hi Adrian, wie lief die erste Woche mit dem neuen Plan?",from:"coach",cseen:true},{ts:_ago(1,18,40),t:"Richtig gut, nur die Beine waren hart. Danke dir!",from:"client",seen:true,dl:true},{ts:_ago(0,8,10),t:"Hi Adrian, dein neuer Plan ist online. Schau mal rein!",from:"coach"},{ts:_ago(0,8,12),t:"Denk an den InBody-Check am Freitag.",from:"coach"}]}]);}catch(e){}
 // Demo: Chats mit allen Haken-Stufen (gesendet / zugestellt / gelesen)
 try{
   window.__chatDemo=1;
@@ -3966,6 +3966,7 @@ function renderBodyOverview(){
   h+=bodyWeightTile();
   h+='<div style="display:grid;grid-template-columns:'+(cyc?"1fr 1fr":"1fr")+';gap:12px;margin-bottom:12px">'+bodySleepTile(!cyc)+(cyc?bodyCycleTile():"")+'</div>';
   h+='<div style="font-size:11.5px;color:var(--muted2);text-align:center;margin:6px 0 4px">Zahl antippen zum Eintragen · Kachel antippen für den Verlauf</div>';
+  try{h+=mcInbodyCard();}catch(e){}
   el.innerHTML=h;
 }
 /* Eintragen-Fenster */
@@ -4983,6 +4984,7 @@ function renderFood(){
   });
   h+='</div><button onclick="foodSaveGoals()" style="width:100%;margin-top:8px;padding:11px;border-radius:11px;border:none;background:var(--accent);color:#111;font-size:12.5px;font-weight:800;cursor:pointer">Ziele speichern</button></div>';
   h+='</div>';
+  try{h+=mcFoodCard();}catch(e){}
   // Mahlzeiten
   var day=foodLog[ds]||{};
   FOOD_MEALS.forEach(function(m){
@@ -5677,7 +5679,8 @@ var coachProfile=(function(){try{var x=JSON.parse(localStorage.getItem("coachPro
 function saveCoachClients(){try{localStorage.setItem("coachClients",JSON.stringify(coachClients));}catch(e){}try{csSoon(1200);}catch(e){}}
 function saveCoachTemplates(){try{localStorage.setItem("coachTemplates",JSON.stringify(coachTemplates));}catch(e){}}
 function saveCoachMealPlans(){try{localStorage.setItem("coachMealPlans",JSON.stringify(coachMealPlans));}catch(e){}}
-function saveCoachAppointments(){try{localStorage.setItem("coachAppointments",JSON.stringify(coachAppointments));}catch(e){}}
+function saveCoachAppointments(){try{localStorage.setItem("coachAppointments",JSON.stringify(coachAppointments));}catch(e){}try{csSoon(1200);}catch(e){}}
+function mcApptsFor(cid){try{return coachAppointments.filter(function(a){return a&&String(a.clientId)===String(cid);}).map(function(a){return {date:a.date,time:a.time||"",dur:a.dur||"",type:coachApptLabel(a.type),note:a.note||""};});}catch(e){return [];}}
 function saveCoachDocs(){try{localStorage.setItem("coachDocs",JSON.stringify(coachDocs));}catch(e){}}
 function saveCoachProfile(){try{localStorage.setItem("coachProfile",JSON.stringify(coachProfile));}catch(e){}}
 // Migration + Defaults
@@ -9090,7 +9093,7 @@ function csCoachPush(sb){
   var jobs=[];
   list.forEach(function(c){
     if(!c||!c.code)return;
-    var row={local_id:String(c.id),code:String(c.code).toUpperCase(),client_name:c.name||"",coach_name:csCoachName(),shared:{mealPlan:c.mealPlan||null,days:c.days||[],coach:csCoachInfo()},updated_at:new Date().toISOString()};
+    var row={local_id:String(c.id),code:String(c.code).toUpperCase(),client_name:c.name||"",coach_name:csCoachName(),shared:{mealPlan:c.mealPlan||null,days:c.days||[],coach:csCoachInfo(),nutrition:c.nutrition?{kcal:c.nutrition.kcal||"",p:c.nutrition.p||""}:null,appts:mcApptsFor(c.id)},updated_at:new Date().toISOString()};
     var sig=JSON.stringify([row.code,row.client_name,row.coach_name,row.shared]);
     if(window.__cs.pushed[row.local_id]===sig)return;
     jobs.push(sb.from("client_links").upsert(row,{onConflict:"coach_id,local_id"}).select("id").single().then(function(res){
@@ -9162,7 +9165,7 @@ function csClientPull(sb,uid){
       if(r[0].error||r[1].error)return false;
       var old=mine&&mine.linkId===l.id?mine:null;
       var sh=l.shared||{};
-      var rec={id:"L"+l.id,linkId:l.id,accountId:uid,_remote:true,name:l.client_name||"",code:l.code||"",coachName:l.coach_name||"",coachInfo:sh.coach||{},mealPlan:sh.mealPlan||null,days:sh.days||[],
+      var rec={id:"L"+l.id,linkId:l.id,accountId:uid,_remote:true,name:l.client_name||"",code:l.code||"",coachName:l.coach_name||"",coachInfo:sh.coach||{},mealPlan:sh.mealPlan||null,days:sh.days||[],nutrition:sh.nutrition||null,appts:Array.isArray(sh.appts)?sh.appts:[],
         chat:csMergeChat(old?old.chat:[],r[0].data||[]),inbody:csMergeInbody(old?old.inbody:[],r[1].data||[],false)};
       return Promise.all([csPushChat(sb,l.id,rec.chat,"client"),csPushInbody(sb,l.id,rec.inbody)]).then(function(){
         var before=JSON.stringify(mine);
@@ -10478,9 +10481,9 @@ function chatRender(scrollEnd){
   document.getElementById("chat-full-name").textContent=name;
   document.getElementById("chat-full-sub").textContent=sub;
   document.getElementById("chat-full-ini").textContent=ini;
-  var cfEl=document.getElementById("chat-full");var cfAc=r.role==="buddy"?GB_BLUE:r.role==="date"?GB_PINK:"";
+  var cfEl=document.getElementById("chat-full");var cfAc=r.role==="buddy"?GB_BLUE:r.role==="date"?GB_PINK:r.role==="client"?"#FFB547":"";
   if(cfAc)cfEl.style.setProperty("--accent",cfAc);else cfEl.style.removeProperty("--accent");
-  var cfIni=document.getElementById("chat-full-ini");var cfGrey=r.role==="buddy"||r.role==="date"||r.role==="friend";
+  var cfIni=document.getElementById("chat-full-ini");var cfGrey=r.role==="buddy"||r.role==="date"||r.role==="friend"||r.role==="client";
   cfIni.style.background=cfGrey?'linear-gradient(160deg,#3b3b44,#26262c)':"rgba(200,241,53,0.18)";cfIni.style.color=cfGrey?"#a8a8b0":"var(--accent)";
   var inp=document.getElementById("chat-full-input");if(inp)inp.placeholder="Nachricht an "+String(name).split(" ")[0];
   // als gelesen markieren
@@ -10548,6 +10551,7 @@ function mcApplyCoachPlan(render){
   var sig=JSON.stringify(days);
   if(localStorage.getItem("coachPlanSig")===sig)return false;
   if(localStorage.getItem("onboardingDone")!=="1")return false;
+  try{if(PLAN&&Object.keys(PLAN).length&&!localStorage.getItem("coachPlanSig"))return false;if(localStorage.getItem("coachPlanSig"))return false;}catch(e){}
   var clean=days.map(function(d){return {title:d.title||"Trainingstag",exercises:d.exercises.filter(function(e){return e&&e.name;})};});
   var np=coachDaysToPlan({days:clean});
   try{var old=localStorage.getItem("userPlan");if(old&&old!=="{}"&&!localStorage.getItem("coachPlanSig"))localStorage.setItem("userPlanBeforeCoach",old);}catch(e){}
@@ -10643,7 +10647,7 @@ function myCoachInbodyAdd(){
   st.c.inbody.push({id:Date.now(),date:today(),w:w,m:isNaN(m)?null:m,f:isNaN(f)?null:f});
   mcCommit(st);
   if(err)err.textContent="";
-  renderMyCoach();
+  renderMyCoach();try{renderBodyOverview();}catch(e){}try{gtToast("InBody-Werte gesendet");}catch(e){}
 }
 function openSettingsPage(){window.__settingsConfirm=null;window.__settingsConnect=false;renderSettingsPage();showScreen("settings");try{setNav("settings");}catch(e){}}
 var SW_ICON='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>';
@@ -10733,7 +10737,8 @@ function renderSettingsPage(){
   else if(frBI.length===1)frBH='<div style="position:relative;width:20px;height:20px">'+frBC(frBI[0],0,0,1)+'</div>';
   h+=tile("friends","Freunde",frSubT,"window.__friendDetail=null;renderFriends();showScreen(\'friends\');setNav(\'settings\')",false,false,frBH);
   h+=plH;
-  if(c)h+=tile("chat","Mein Coach",u?(u===1?"1 neue Nachricht":u+" neue Nachrichten"):"Chat, Pläne & InBody","renderMyCoach();showScreen(\'mycoach\')",false,true,u||"","#FFB547");
+  var mcN=c?mcNewCount(c):0;
+  if(c)h+=tile("chat","Mein Coach",u?(u===1?"1 neue Nachricht":u+" neue Nachrichten"):mcN?(mcN===1?"1 neuer Plan":mcN+" neue Pl\u00e4ne"):"Chat, Pl\u00e4ne & Termine","window.__mcView=null;renderMyCoach();showScreen(\'mycoach\')",false,true,(u+mcN)||"","#FFB547");
   else h+=tile("link","Mein Coach","Mit Code verbinden","settingsConnectToggle()",!!window.__settingsConnect,true);
   h+='</div>';
   // Code-Eingabe Mein Coach (aufgeklappt über die Kachel)
@@ -10863,61 +10868,125 @@ function renderStartSettings(){
   if(scr&&scr.classList.contains("active"))renderSettingsPage();
 }
 function renderMyCoachBanner(){renderStartSettings();}
+var MC_CO="#FFB547";
+function mcCoachName(c){var cp={};try{cp=JSON.parse(window.__rawStorage.getItem("coachProfile")||"{}");}catch(e){}return (c&&c._remote?c.coachName:cp.name)||"";}
+function mcFirst(c){var n=mcCoachName(c);return String(n||"").trim().split(/\s+/)[0]||"deinem Coach";}
+function mcDays(c){return (c&&Array.isArray(c.days)?c.days:[]).filter(function(d){return d&&Array.isArray(d.exercises)&&d.exercises.some(function(e){return e&&e.name;});});}
+function mcDayInPlan(d){
+  var nm=d.exercises.filter(function(e){return e&&e.name;}).map(function(e){return e.name;}).join("|");
+  try{return Object.keys(PLAN||{}).some(function(k){var p=PLAN[k];return p&&(p.title||k)===(d.title||"Trainingstag")&&(p.exercises||[]).map(function(e){return e.name;}).join("|")===nm;});}catch(e){return false;}
+}
+function mcMealSig(c){return c&&c.mealPlan?JSON.stringify(c.mealPlan):"";}
+function mcMealTaken(c){var s=mcMealSig(c);return !!s&&localStorage.getItem("coachMealSig")===s;}
+function mcAppts(c){
+  var a=[];
+  if(c&&c._remote)a=Array.isArray(c.appts)?c.appts:[];
+  else if(c)a=mcApptsFor(c.id);
+  return a.slice().sort(function(x,y){return (x.date+(x.time||"")).localeCompare(y.date+(y.time||""));});
+}
+function mcNewCount(c){var n=mcDays(c).filter(function(d){return !mcDayInPlan(d);}).length;if(c&&c.mealPlan&&!mcMealTaken(c))n++;return n;}
+function mcDateLabel(ds){var p=String(ds||"").split("-");if(p.length<3)return ds||"";var dt=new Date(+p[0],+p[1]-1,+p[2]);return ["So","Mo","Di","Mi","Do","Fr","Sa"][dt.getDay()]+" "+p[2]+"."+p[1]+".";}
+function mcBack(){if(window.__mcView){window.__mcView=null;renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}}else openSettingsPage();}
+function mcOpen(v){window.__mcView=v;renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}}
+function mcAddDay(i){
+  var c=myCoachClient();var d=mcDays(c)[i];if(!d)return;
+  var clean={title:d.title||"Trainingstag",exercises:d.exercises.filter(function(e){return e&&e.name;})};
+  var np=coachDaysToPlan({days:[clean]});var k0=Object.keys(np)[0];var day=np[k0];
+  var key=clean.title,n=1;while(PLAN[key]){n++;key=clean.title+" ("+n+")";}
+  PLAN[key]=day;
+  try{localStorage.setItem("userPlan",JSON.stringify(PLAN));}catch(e){}
+  try{gtToast("„"+clean.title+"“ ist jetzt in deinem Trainingsplan");}catch(e){}
+  renderMyCoach();try{renderStartSettings();}catch(e){}
+}
+function mcMealMac(c){try{var k=c.nutrition&&c.nutrition.kcal;var m=coachMealMacros(k,c.mealPlan&&c.mealPlan.weighting);if(m){m.kcal=parseInt(String(k).replace(/\D/g,""))||0;return m;}}catch(e){}return null;}
+function mcTakeMeal(){
+  var c=myCoachClient();if(!c||!c.mealPlan)return;
+  var m=mcMealMac(c);
+  if(m&&m.kcal>=800&&m.kcal<=8000){foodGoals={kcal:m.kcal,p:m.p,c:m.c,f:m.f};}
+  try{localStorage.setItem("coachMealSig",mcMealSig(c));}catch(e){}
+  try{saveFood();}catch(e){}
+  try{gtToast("Ernährungsplan übernommen");}catch(e){}
+  renderMyCoach();try{renderStartSettings();}catch(e){}try{renderFood();}catch(e){}
+}
+function mcFoodCard(){
+  var c=myCoachClient();if(!c||!c.mealPlan||!mcMealTaken(c))return "";
+  var h='<div class="card" style="padding:14px 16px;margin-bottom:12px"><div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:'+MC_CO+';text-transform:uppercase;margin-bottom:4px">Plan von '+coachEsc(mcFirst(c))+'</div><div style="font-size:15px;font-weight:800;margin-bottom:8px">'+coachEsc(c.mealPlan.name||"Ernährungsplan")+'</div>';
+  (c.mealPlan.meals||[]).forEach(function(m){var it=(m.items||[]).map(function(x){return x.n;}).filter(function(x){return x;}).join(", ");h+='<div style="font-size:12px;margin-top:5px;line-height:1.45"><span style="font-weight:800">'+coachEsc(m.title||"")+'</span>'+(it?'<span style="color:var(--muted)"> · '+coachEsc(it)+'</span>':'')+'</div>';});
+  return h+'</div>';
+}
+function mcInbodyCard(){
+  var c=myCoachClient();if(!c)return "";
+  var h='<div class="card" style="padding:14px 16px;margin-top:14px"><div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:8px">InBody-Werte an '+coachEsc(mcFirst(c))+' senden</div><div style="display:flex;gap:7px">';
+  [["mc-ib-w","Gewicht*"],["mc-ib-m","Muskel"],["mc-ib-f","Fett %"]].forEach(function(f){h+='<input type="text" id="'+f[0]+'" inputmode="decimal" placeholder="'+f[1]+'" style="flex:1;min-width:0;box-sizing:border-box;padding:10px 6px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12px;text-align:center;outline:none">';});
+  h+='</div><div id="mc-ib-err" style="font-size:10.5px;color:#ff5050;min-height:13px;margin-top:6px"></div><button onclick="myCoachInbodyAdd()" style="width:100%;padding:11px;border-radius:11px;border:none;background:'+MC_CO+';color:#111;font-size:12.5px;font-weight:800;cursor:pointer">Senden</button>';
+  if(c.inbody&&c.inbody.length){var lb=c.inbody[c.inbody.length-1];h+='<div style="font-size:10.5px;color:var(--muted2);margin-top:7px">Zuletzt gesendet: '+String(lb.date||lb.d||"").split("-").reverse().join(".")+' · '+lb.w+' kg</div>';}
+  return h+'</div>';
+}
 function renderMyCoach(){
   var el=document.getElementById("mycoach-content");if(!el)return;
   var c=myCoachClient();
-  var cp={};try{cp=JSON.parse(window.__rawStorage.getItem("coachProfile")||"{}");}catch(e){}
-  if(!c){el.innerHTML='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:16px;font-size:12.5px;color:var(--muted)">Noch nicht verbunden \u2013 gib auf der Startseite den Code von deinem Coach ein.</div>';return;}
-  // Coach-Nachrichten als gelesen markieren
-  var st=mcStore();
-  c=st.c;
+  if(!c){el.innerHTML='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:16px;font-size:12.5px;color:var(--muted)">Noch nicht verbunden – gib unter Mehr den Code von deinem Coach ein.</div>';return;}
+  var st=mcStore();c=st.c;
+  var T="255,181,71";
+  var first=mcFirst(c);
+  function pill(t){return '<span style="display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:rgba('+T+',0.16);color:'+MC_CO+';font-size:11px;font-weight:800;white-space:nowrap;flex-shrink:0">'+t+'</span>';}
+  function badge(n){return '<div style="min-width:20px;height:20px;box-sizing:border-box;border-radius:10px;background:'+MC_CO+';color:#111;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px;flex-shrink:0">'+n+'</div>';}
+  var I={chat:'<path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 19.5l1.4-4.6A7.5 7.5 0 1 1 20 11.5Z"/>',plan:'<path d="M6.5 6.5v11M17.5 6.5v11M4 9v6M20 9v6M6.5 12h11"/>',food:'<path d="M12 7c-3-3-8-1-8 4 0 4 4 9 8 9s8-5 8-9c0-5-5-7-8-4z"/><path d="M12 7c0-2 1-3 3-4"/>',cal:'<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'};
+  function ic(k,s){return '<div style="width:'+s+'px;height:'+s+'px;border-radius:'+Math.round(s*0.3)+'px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--text);flex-shrink:0"><svg width="'+Math.round(s*0.5)+'" height="'+Math.round(s*0.5)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+I[k]+'</svg></div>';}
+  var chev='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M9 6l6 6-6 6"/></svg>';
+  function head(t,s){return '<div class="heading" style="margin-bottom:4px">'+t+'</div><div style="font-size:12.5px;color:var(--muted);margin:0 0 16px;line-height:1.45">'+s+'</div>';}
+  function done(t){return '<div style="height:44px;border-radius:13px;border:0.5px solid var(--border);color:var(--muted);font-weight:750;font-size:13.5px;display:flex;align-items:center;justify-content:center;margin-top:12px">✓ '+t+'</div>';}
+  function btn(t,act){return '<div onclick="'+act+'" style="height:44px;border-radius:13px;background:'+MC_CO+';color:#111;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:12px;cursor:pointer">'+t+'</div>';}
+  var empty=function(t){return '<div style="background:var(--card);border:0.5px solid var(--border);border-radius:18px;padding:18px;font-size:13px;color:var(--muted);text-align:center">'+t+'</div>';};
+  var days=mcDays(c),appts=mcAppts(c),td=today();
   var h='';
-  h+='<div style="background:linear-gradient(150deg,rgba(200,241,53,0.14),var(--card) 70%),var(--card);border:1px solid rgba(200,241,53,0.3);border-radius:16px;padding:14px;margin-bottom:12px">';
-  var cName=c._remote?c.coachName:cp.name;
-  var cInfo=c._remote?(c.coachInfo||{}):{company:cp.company||"",tagline:cp.tagline||""};
-  var cAv=c._remote?((csRaw("cloudAvatars",{})||{}).__coach||""):(cp.avatar||"");
-  if(cAv)h+='<div style="float:right;margin-left:10px">'+avatarImg(cAv,46,'border:1.5px solid var(--accent)')+'</div>';
-  h+='<div style="font-size:15px;font-weight:800">'+(cName?coachEsc(cName):"Dein Coach")+'</div>';
-  var cSub=[cInfo.tagline,cInfo.company].filter(function(x){return x;}).join(" \u00b7 ");
-  if(cSub)h+='<div style="font-size:11.5px;color:var(--text);margin-top:3px">'+coachEsc(cSub)+'</div>';
-  h+='<div style="font-size:10.5px;color:var(--muted);margin-top:2px">Verbunden als '+coachEsc(c.name)+' \u00b7 Code '+coachEsc(c.code||"")+'</div>';
-  h+='</div>';
-  // Chat (oeffnet im Vollbild)
-  var msgs=c.chat||[];
-  var unread=msgs.filter(function(m){return m.from==="coach"&&!m.cseen;}).length;
-  var lastM=msgs.length?msgs[msgs.length-1]:null;
-  h+='<div onclick="chatOpen(\'client\',null)" style="display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:13px 14px;margin-bottom:10px;cursor:pointer">';
-  h+='<div style="width:40px;height:40px;border-radius:50%;background:rgba(200,241,53,0.18);color:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></div>';
-  h+='<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">Chat mit deinem Coach</div><div style="font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(lastM?(lastM.from==="client"?"Du: ":"")+coachEsc(lastM.t):"Noch keine Nachrichten")+'</div></div>';
-  if(unread)h+='<div style="min-width:20px;height:20px;border-radius:10px;background:#89CFF0;color:#111;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px;flex-shrink:0">'+unread+'</div>';
-  h+='<div style="color:var(--muted2)">\u203a</div></div>';
-  // Ernährungsplan
-  if(c.mealPlan){
-    h+='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:13px;margin-bottom:10px">';
-    h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Dein Ern\u00e4hrungsplan</div>';
-    h+='<div style="font-size:13.5px;font-weight:800;margin-bottom:6px">'+coachEsc(c.mealPlan.name)+' <span style="font-size:10px;color:#2E9E8F;font-weight:800">'+coachEsc(c.mealPlan.art||"")+'</span></div>';
-    (c.mealPlan.meals||[]).forEach(function(m){
-      h+='<div style="background:var(--card2);border-radius:10px;padding:8px 10px;margin-bottom:5px"><div style="font-size:12px;font-weight:800">'+coachEsc(m.title)+'</div>';
-      (m.items||[]).forEach(function(it){h+='<div style="font-size:10.5px;color:var(--muted);margin-top:2px">\u2022 '+coachEsc(it.n)+'</div>';});
+  var v=window.__mcView;
+  if(v==="plans"){
+    h+=head("Trainingspläne","Von "+coachEsc(first)+" · tippe auf Hinzufügen, dann landet der Plan in deinem Training.");
+    if(!days.length)h+=empty("Noch kein Trainingsplan von "+coachEsc(first)+".");
+    days.forEach(function(d,i){
+      var inP=mcDayInPlan(d);var ex=d.exercises.filter(function(e){return e&&e.name;});
+      h+='<div style="background:var(--card);border:'+(inP?'0.5px solid var(--border)':'1px solid rgba('+T+',0.55)')+';border-radius:18px;padding:15px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="font-size:17px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+coachEsc(d.title||"Trainingstag")+'</div>'+(inP?'':pill("neu"))+'</div>';
+      h+='<div style="font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.5">'+ex.slice(0,5).map(function(e){return coachEsc(e.name);}).join(" · ")+' · '+ex.length+(ex.length===1?' Übung':' Übungen')+'</div>';
+      h+=inP?done("In deinem Plan"):btn("Zu meinem Plan hinzufügen","mcAddDay("+i+")");
       h+='</div>';
     });
+  } else if(v==="meal"){
+    h+=head("Ernährungsplan","Von "+coachEsc(first)+" · übernimm den Plan, dann siehst du ihn unter Ernährung.");
+    if(!c.mealPlan)h+=empty("Noch kein Ernährungsplan von "+coachEsc(first)+".");
+    else{
+      var mp=c.mealPlan,tk=mcMealTaken(c),mm=mcMealMac(c);
+      h+='<div style="background:var(--card);border:'+(tk?'0.5px solid var(--border)':'1px solid rgba('+T+',0.55)')+';border-radius:18px;padding:15px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="font-size:17px;font-weight:800">'+coachEsc(mp.name||"Ernährungsplan")+'</div>'+(tk?'':pill("neu"))+'</div>';
+      if(mm){var mb=function(k,val){return '<div style="flex:1;background:var(--card2);border-radius:12px;padding:9px 4px;text-align:center"><div style="font-size:15px;font-weight:800">'+val+'</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">'+k+'</div></div>';};h+='<div style="display:flex;gap:7px;margin-top:12px">'+mb("kcal",mm.kcal.toLocaleString("de-DE"))+mb("Eiweiß",mm.p+" g")+mb("Kohlenh.",mm.c+" g")+mb("Fett",mm.f+" g")+'</div>';}
+      (mp.meals||[]).forEach(function(m){var it=(m.items||[]).map(function(x){return x.n;}).filter(function(x){return x;}).join(", ");h+='<div style="background:var(--card2);border-radius:12px;padding:9px 11px;margin-top:7px"><div style="font-size:13px;font-weight:800">'+coachEsc(m.title||"")+'</div>'+(it?'<div style="font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.45">'+coachEsc(it)+'</div>':'')+'</div>';});
+      h+=tk?done("Übernommen · steht unter Ernährung"):btn("Plan übernehmen","mcTakeMeal()");
+      h+='</div>';
+    }
+  } else if(v==="appts"){
+    h+=head("Termine","Deine Termine mit "+coachEsc(first)+".");
+    var up=appts.filter(function(a){return a.date>=td;}),past=appts.filter(function(a){return a.date<td;}).slice(-3).reverse();
+    if(!up.length)h+=empty("Gerade keine Termine geplant.");
+    function arow(a,old){return '<div style="background:var(--card);border:0.5px solid var(--border);border-radius:18px;padding:14px 15px;margin-bottom:10px;display:flex;align-items:center;gap:14px;'+(old?'opacity:0.55':'')+'"><div style="width:52px;flex-shrink:0;text-align:center;background:var(--card2);border-radius:12px;padding:7px 0"><div style="font-size:11px;font-weight:800;color:'+(old?'var(--muted)':MC_CO)+'">'+mcDateLabel(a.date).split(" ")[0]+'</div><div style="font-size:15px;font-weight:800;margin-top:1px">'+mcDateLabel(a.date).split(" ")[1].slice(0,6)+'</div></div><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:800">'+(a.time?coachEsc(a.time)+' Uhr':'Ganztägig')+(a.dur?' <span style="font-size:12px;color:var(--muted);font-weight:600">· '+coachEsc(String(a.dur))+' Min.</span>':'')+'</div><div style="font-size:12.5px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+coachEsc([a.type,a.note].filter(function(x){return x;}).join(" · "))+'</div></div></div>';}
+    up.forEach(function(a){h+=arow(a,false);});
+    if(past.length){h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:16px 4px 8px">Vergangen</div>';past.forEach(function(a){h+=arow(a,true);});}
+  } else {
+    var cName=mcCoachName(c);
+    var cAv=c._remote?((csRaw("cloudAvatars",{})||{}).__coach||""):"";if(!c._remote){try{cAv=(JSON.parse(window.__rawStorage.getItem("coachProfile")||"{}").avatar)||"";}catch(e){}}
+    var ini=String(cName||"?").trim().split(/\s+/).map(function(x){return x.charAt(0);}).join("").toUpperCase().slice(0,2)||"?";
+    h+='<div class="heading" style="margin-bottom:16px">Mein Coach</div>';
+    h+='<div style="display:flex;align-items:center;gap:13px;margin-bottom:18px">'+(cAv?avatarImg(cAv,52,'border:1.5px solid #4a4a52;box-sizing:border-box'):'<div style="width:52px;height:52px;box-sizing:border-box;border-radius:50%;background:linear-gradient(160deg,#3b3b44,#26262c);border:1.5px solid #4a4a52;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;color:#a8a8b0;flex-shrink:0">'+coachEsc(ini)+'</div>')+'<div style="min-width:0"><div style="font-size:17px;font-weight:800">'+(cName?coachEsc(cName):"Dein Coach")+'</div><div style="font-size:12.5px;color:var(--muted);margin-top:2px">Dein Coach</div></div></div>';
+    var msgs=c.chat||[];var unread=msgs.filter(function(m){return m.from==="coach"&&!m.cseen;}).length;var lastM=msgs.length?msgs[msgs.length-1]:null;
+    var nNew=days.filter(function(d){return !mcDayInPlan(d);}).length;
+    var nxt=appts.filter(function(a){return a.date>=td;})[0];
+    function ban(k,t,s,bd,act){return '<div onclick="'+act+'" style="flex:1 1 0;min-height:88px;background:var(--card);border:0.5px solid var(--border);border-radius:22px;padding:16px 18px;display:flex;align-items:center;gap:16px;cursor:pointer;box-sizing:border-box">'+ic(k,54)+'<div style="flex:1;min-width:0"><div style="font-size:18px;font-weight:800">'+t+'</div><div style="font-size:12.5px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+s+'</div></div>'+(bd||'')+chev+'</div>';}
+    h+='<div style="display:flex;flex-direction:column;gap:10px;height:calc(100vh - var(--safe-top) - var(--safe-bottom) - 300px);height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 300px);min-height:400px;margin-bottom:24px">';
+    h+=ban("chat","Chat mit "+coachEsc(first),lastM?(lastM.from==="client"?"Du: ":"")+coachEsc(lastM.t):"Noch keine Nachrichten",unread?badge(unread):"","chatOpen(\'client\',null)");
+    h+=ban("plan","Trainingsplan",days.length?(days.length===1?"1 Plan von ":days.length+" Pläne von ")+coachEsc(first):"Noch keiner geschickt",nNew?pill(nNew+" neu"):"","mcOpen(\'plans\')");
+    var mm2=mcMealMac(c);
+    h+=ban("food","Ernährungsplan",c.mealPlan?coachEsc(c.mealPlan.name||"Plan")+(mm2?" · "+mm2.kcal.toLocaleString("de-DE")+" kcal":""):"Noch keiner geschickt",c.mealPlan&&!mcMealTaken(c)?pill("neu"):"","mcOpen(\'meal\')");
+    h+=ban("cal","Termine",nxt?"Nächster: "+mcDateLabel(nxt.date)+(nxt.time?" · "+coachEsc(nxt.time)+" Uhr":""):"Gerade keine Termine","","mcOpen(\'appts\')");
     h+='</div>';
   }
-  // InBody-Upload
-  h+='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:13px">';
-  h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:6px">InBody-Werte an deinen Coach senden</div>';
-  h+='<div style="display:flex;gap:7px">';
-  [["mc-ib-w","Gewicht*"],["mc-ib-m","Muskel"],["mc-ib-f","Fett %"]].forEach(function(f){
-    h+='<input type="text" id="'+f[0]+'" inputmode="decimal" placeholder="'+f[1]+'" style="flex:1;min-width:0;box-sizing:border-box;padding:10px 6px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12px;text-align:center;outline:none">';
-  });
-  h+='</div>';
-  h+='<div id="mc-ib-err" style="font-size:10.5px;color:#ff5050;min-height:13px;margin-top:6px"></div>';
-  h+='<button onclick="myCoachInbodyAdd()" style="width:100%;padding:11px;border-radius:11px;border:none;background:var(--accent);color:#111;font-size:12.5px;font-weight:800;cursor:pointer">Senden</button>';
-  if(c.inbody&&c.inbody.length){
-    var lb=c.inbody[c.inbody.length-1];
-    h+='<div style="font-size:10px;color:var(--muted2);margin-top:7px">Zuletzt gesendet: '+String(lb.date||lb.d||"").split("-").reverse().join(".")+' \u00b7 '+lb.w+' kg</div>';
-  }
-  h+='</div>';
   el.innerHTML=h;
 }
 function authAccounts(){
