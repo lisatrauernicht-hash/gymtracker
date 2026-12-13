@@ -4025,7 +4025,7 @@ function bodySleepPage(){
   h+='</div><div style="font-size:11.5px;color:var(--muted2);text-align:center;margin:4px 0 8px">Eintrag antippen zum Ändern oder Löschen</div>';
   return h;
 }
-var BODY_PH=[["Periode","#C74B50"],["Aufbauphase","#8a7bd8"],["Eisprung","#5fb3a6"],["Vor der Periode","#B85C8A"]];
+var BODY_PH=[["Menstruation","#C74B50"],["Follikelphase","#8a7bd8"],["Ovulation","#5fb3a6"],["Lutealphase","#B85C8A"]];
 function bodyPhaseIdx(phase){return {"Menstruation":0,"Follikelphase":1,"Eisprung-Phase":2,"Lutealphase":3}[phase];}
 function bodyPhaseName(phase){var i=bodyPhaseIdx(phase);return i===undefined?phase:BODY_PH[i][0];}
 function bodyPeriodRuns(){var ds=Object.keys(periodLog).sort(),runs=[];ds.forEach(function(d){if(runs.length&&dateAdd(runs[runs.length-1].end,1)===d)runs[runs.length-1].end=d;else runs.push({start:d,end:d});});return runs;}
@@ -4044,13 +4044,12 @@ function bodyCyclePage(){
   var fr=Math.min(1,day/len);
   svg+='<circle cx="'+S/2+'" cy="'+S/2+'" r="'+R+'" fill="none" stroke="'+pcol+'" stroke-width="'+SW+'" stroke-linecap="round" stroke-dasharray="'+(C*fr).toFixed(1)+' '+C.toFixed(1)+'"/></g>';
   var ang=fr*2*Math.PI-Math.PI/2;svg+='<circle cx="'+(S/2+R*Math.cos(ang)).toFixed(1)+'" cy="'+(S/2+R*Math.sin(ang)).toFixed(1)+'" r="'+(SW/2+3)+'" fill="#f0f0f0"/></svg>';
-  var title=on?"Periode":late?"Periode überfällig":bodyPhaseName(info.phase);
+  var title=on?"Menstruation":late?"Periode überfällig":bodyPhaseName(info.phase);
   var sub=on?"Heute ist als Periodentag markiert":late?"Sie war vor ca. "+(-info.inDays)+" Tagen erwartet":info.inDays>1?"Nächste Periode in ca. "+info.inDays+" Tagen · "+bodyShort(info.next):info.inDays===1?"Nächste Periode ca. morgen":"Nächste Periode ca. heute";
   h+='<div style="'+BODY_CARD+';text-align:center;padding:20px 16px"><div onclick="bodyOpenSheet(\'cycle\')" style="position:relative;width:'+S+'px;height:'+S+'px;margin:0 auto;cursor:pointer">'+svg+'<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="'+BODY_LAB+'">ZYKLUSTAG</div><div style="font-size:'+(day>99?46:56)+'px;font-weight:800;letter-spacing:-2px;line-height:1.05">'+day+'</div><div style="font-size:13px;color:var(--muted)">von ca. '+info.avg+'</div></div></div>';
   h+='<div style="font-size:19px;font-weight:800;margin-top:14px;color:'+pcol+'">'+title+'</div><div style="font-size:13px;color:var(--muted);margin-top:3px">'+sub+'</div>';
   h+='<div style="margin-top:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px">'+BODY_PH.map(function(p){return '<span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#aaa"><i style="width:8px;height:8px;border-radius:50%;background:'+p[1]+'"></i>'+p[0]+'</span>';}).join("")+'</div></div>';
   h+='<button onclick="bodyOpenSheet(\'cycle\')" style="width:100%;padding:15px;border-radius:14px;background:var(--card);color:var(--text);border:1.5px solid #C74B50;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:#C74B50"></span>'+(on?"Periode heute ändern":"Heute Periode eintragen")+'</button>';
-  if(!late)h+='<div style="'+BODY_CARD+';display:flex;gap:12px;align-items:flex-start"><div style="width:36px;height:36px;border-radius:10px;background:rgba(184,92,138,.18);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0">🏋️</div><div><div style="font-size:14px;font-weight:700">Was das fürs Training heißt</div><div style="font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:3px">'+info.pTxt+'</div></div></div>';
   var runs=bodyPeriodRuns();var pl=runs.length?Math.round(runs.reduce(function(a,r){return a+dateDiff(r.start,r.end)+1;},0)/runs.length):0;
   h+=bodyStats([["Ø ZYKLUS",info.avg+'<span style="font-size:12px;color:var(--muted);font-weight:600"> Tage</span>'],["Ø PERIODE",(pl||"–")+'<span style="font-size:12px;color:var(--muted);font-weight:600"> Tage</span>'],["LETZTE",bodyShort(info.last)]]);
   if(runs.length){var rr=runs.slice().reverse().slice(0,4);
