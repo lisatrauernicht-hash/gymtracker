@@ -6817,8 +6817,9 @@ function renderCoach(){
     var MN2=["Januar","Februar","M\u00e4rz","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
     var now=new Date();
     h+='<div style="min-height:calc(100vh - var(--safe-top) - 190px);min-height:calc(100dvh - var(--safe-top) - 190px);display:flex;flex-direction:column;gap:10px">';
-    h+='<div style="flex:0 0 auto"><div style="font-size:10px;letter-spacing:1.5px;color:var(--muted2);font-weight:700;text-transform:uppercase;margin:2px 2px 3px">'+WD[now.getDay()]+', '+now.getDate()+'. '+MN2[now.getMonth()]+'</div>';
+    h+='<div style="flex:0 0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:10px"><div><div style="font-size:10px;letter-spacing:1.5px;color:var(--muted2);font-weight:700;text-transform:uppercase;margin:2px 2px 3px">'+WD[now.getDay()]+', '+now.getDate()+'. '+MN2[now.getMonth()]+'</div>';
     h+='<div style="font-size:20px;font-weight:800;margin:0 2px 4px">Hallo '+coachEsc((coachProfile.name||"Coach").split(" ")[0])+'<span style="color:var(--accent)">.</span></div></div>';
+    h+='<div id="sw-btn-c" onclick="profSwitchOpen(\'coach\',\'sw-btn-c\')" aria-label="Profil wechseln" style="width:40px;height:40px;box-sizing:border-box;border-radius:50%;background:var(--card);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text);cursor:pointer;flex-shrink:0">'+SW_ICON+'</div></div>';
     // Heute-Widget: nur Termine des heutigen Tages
     var tH=today();
     var todayAp=coachApptsOn(tH);
@@ -10643,6 +10644,24 @@ function myCoachInbodyAdd(){
   renderMyCoach();
 }
 function openSettingsPage(){window.__settingsConfirm=null;window.__settingsConnect=false;renderSettingsPage();showScreen("settings");try{setNav("settings");}catch(e){}}
+var SW_ICON='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>';
+function profSwitchHtml(cur){
+  var me=authCurrent()||{};var nm=(me.name||localStorage.getItem("userName")||"?");var cn="";try{cn=(coachProfile&&coachProfile.name)||"";}catch(e){}
+  function av(n){return '<div style="width:40px;height:40px;box-sizing:border-box;border-radius:50%;background:linear-gradient(160deg,#3b3b44,#26262c);border:1.5px solid #4a4a52;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#a8a8b0;flex-shrink:0">'+coachEsc(String(n||"?").charAt(0).toUpperCase())+'</div>';}
+  var chk='<div style="width:22px;height:22px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div>';
+  var off='<div style="width:22px;height:22px;border-radius:50%;border:1.5px solid #55555d;box-sizing:border-box;flex-shrink:0"></div>';
+  function row(w,t,sub,n){var on=cur===w;return '<div onclick="profSwitchGo(\''+w+'\')" style="display:flex;align-items:center;gap:12px;background:var(--card2);border-radius:14px;padding:11px 12px;margin-bottom:8px;cursor:pointer">'+av(n)+'<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:800">'+t+'</div><div style="font-size:12px;color:var(--muted);margin-top:2px">'+sub+'</div></div>'+(on?chk:off)+'</div>';}
+  var h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase">Profil wechseln</div><div onclick="friendSheetClose()" style="width:30px;height:30px;border-radius:50%;background:var(--card2);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer">\u2715</div></div>';
+  h+=row("privat","Privat","Mein Training",nm)+row("coach","Coach","Kunden, Pl\u00e4ne, Termine",cn||nm);
+  return h;
+}
+function profSwitchOpen(cur,anchor){frPopOpen(profSwitchHtml(cur),"sw",anchor);}
+function profSwitchGo(w){
+  friendSheetClose();
+  var co=document.getElementById("coach-overlay");var inCoach=!!(co&&co.style.display==="flex");
+  if(w==="coach"&&!inCoach)openCoach();
+  else if(w==="privat"&&inCoach){closeCoach();try{openSettingsPage();}catch(e){}}
+}
 function settingsCoachAsk(mode){window.__settingsConnect=false;window.__settingsConfirm=mode;renderSettingsPage();}
 function settingsCoachCancel(){window.__settingsConfirm=null;renderSettingsPage();}
 function settingsCoachGo(){
@@ -10690,6 +10709,7 @@ function renderSettingsPage(){
   var ini=String(nm||"?").trim().split(/\s+/).map(function(x){return x.charAt(0);}).join("").toUpperCase().slice(0,2)||"?";
   h+='<div style="display:flex;align-items:center;justify-content:space-between;margin:2px 2px 18px">';
   h+='<div style="font-size:26px;font-weight:800">Mehr</div>';
+  if(hasCoachProfile)h+='<div id="sw-btn-p" onclick="profSwitchOpen(\'privat\',\'sw-btn-p\')" aria-label="Profil wechseln" style="width:40px;height:40px;box-sizing:border-box;border-radius:50%;background:var(--card);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text);cursor:pointer;flex-shrink:0;margin-left:auto;margin-right:8px">'+SW_ICON+'</div>';
   h+='<div onclick="openPrefsPage()" aria-label="Einstellungen" style="width:40px;height:40px;box-sizing:border-box;border-radius:50%;background:var(--card);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text);cursor:pointer;flex-shrink:0"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div>';
   h+='</div>';
   // Konto: steht jetzt oben in den Einstellungen (Zahnrad)
@@ -10731,12 +10751,11 @@ function renderSettingsPage(){
   h+='</div>';
   var pc=document.getElementById("prefs-content");if(pc)pc.innerHTML=h;
   h=mainH;
-  // Für Trainer (bewusst unauffällig unten)
-  if(showCoaching){
+  // Für Trainer (bewusst unauffällig unten); Wechsel zum Coach-Bereich jetzt über das Zeichen oben
+  if(showCoaching&&!hasCoachProfile){
     h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:12px 4px 8px">F\u00fcr Trainer</div>';
     h+='<div style="background:var(--card);border:0.5px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:12px">';
-    if(hasCoachProfile)h+=lrow("sw","Zum Coaching-Bereich","Kunden, Pl\u00e4ne, Termine",chev,"settingsCoachAsk(\'switch\')");
-    else h+=lrow("sw","Coaching-Profil anlegen","Eigenen Bereich f\u00fcr Kunden",chev,"settingsCoachAsk(\'create\')");
+    if(!hasCoachProfile)h+=lrow("sw","Coaching-Profil anlegen","Eigenen Bereich f\u00fcr Kunden",chev,"settingsCoachAsk(\'create\')");
     h+='</div>';
   }
   // Bestätigung Coaching
