@@ -10506,9 +10506,9 @@ function renderSettingsPage(){
   };
   function ic(n,s){return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+P[n]+'</svg>';}
   function tile(icon,t,s,act,hl,wide,badge,bcol){
-    return '<div onclick="'+act+'" style="'+(wide?'grid-column:1/-1;height:96px;':'height:118px;')+'background:'+(hl?'linear-gradient(145deg,#26300d,var(--card))':'var(--card)')+';border:'+(hl?'1.5px solid var(--accent)':'0.5px solid var(--border)')+';border-radius:18px;padding:16px 14px;display:flex;flex-direction:column;justify-content:space-between;position:relative;cursor:pointer;box-sizing:border-box">'
-      +'<div style="display:flex;justify-content:space-between;align-items:flex-start;color:'+(hl?'var(--accent)':'var(--text)')+'">'+ic(icon,24)+(badge&&String(badge).charAt(0)==="<"?badge:badge?'<div style="min-width:20px;height:20px;border-radius:10px;background:'+(bcol||'var(--accent)')+';color:#111;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px">'+badge+'</div>':'')+'</div>'
-      +'<div><div style="font-size:14.5px;font-weight:800">'+t+'</div><div style="font-size:10.5px;color:var(--muted);margin-top:3px">'+s+'</div></div></div>';
+    return '<div onclick="'+act+'" style="flex:1 1 0;min-height:140px;background:'+(hl?'linear-gradient(145deg,#26300d,var(--card))':'var(--card)')+';border:'+(hl?'1.5px solid var(--accent)':'0.5px solid var(--border)')+';border-radius:22px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;position:relative;cursor:pointer;box-sizing:border-box">'
+      +'<div style="display:flex;justify-content:space-between;align-items:flex-start;color:'+(hl?'var(--accent)':'var(--text)')+'"><div style="width:46px;height:46px;border-radius:14px;background:var(--card2);display:flex;align-items:center;justify-content:center">'+ic(icon,23)+'</div>'+(badge&&String(badge).charAt(0)==="<"?badge:badge?'<div style="min-width:20px;height:20px;border-radius:10px;background:'+(bcol||'var(--accent)')+';color:#111;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px">'+badge+'</div>':'')+'</div>'
+      +'<div><div style="font-size:18px;font-weight:800">'+t+'</div><div style="font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.4">'+s+'</div></div></div>';
   }
   function lrow(icon,t,s,right,act,first){
     return '<div'+(act?' onclick="'+act+'"':'')+' style="display:flex;align-items:center;gap:12px;padding:12px 14px;'+(act?'cursor:pointer;':'')+'"><div style="width:32px;height:32px;border-radius:9px;background:var(--card2);display:flex;align-items:center;justify-content:center;flex-shrink:0">'+ic(icon,18)+'</div>'
@@ -10530,9 +10530,9 @@ function renderSettingsPage(){
   var kontoH=me?'<div onclick="openAccountPage(\'prefs\')" style="display:flex;align-items:center;gap:12px;background:var(--card);border:0.5px solid var(--border);border-radius:16px;padding:12px 14px;margin-bottom:18px;cursor:pointer">'+stRing("friends","me",40,function(sz){return myPhoto()?avatarImg(myPhoto(),sz,'border:1.5px solid #4a4a52;box-sizing:border-box'):'<div style="width:'+sz+'px;height:'+sz+'px;box-sizing:border-box;border-radius:50%;background:linear-gradient(160deg,#3b3b44,#26262c);border:1.5px solid #4a4a52;display:flex;align-items:center;justify-content:center;font-size:'+Math.round(sz*0.36)+'px;font-weight:800;color:#a8a8b0;flex-shrink:0">'+coachEsc(ini)+'</div>';},'var(--card)')+'<div style="flex:1;min-width:0"><div style="font-size:14.5px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+coachEsc(nm)+'</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(me.email?coachEsc(me.email)+' \u00b7 ':'')+'Name, E-Mail, Abmelden</div></div>'+chev+'</div>':'';
   // Kacheln
   var live=0;try{live=Object.keys((window.__gt&&window.__gt.live)||{}).length;}catch(e){}
-  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:'+(window.__settingsConnect&&!c?'12':'24')+'px">';
+  h+='<div style="display:flex;flex-direction:column;gap:10px;height:calc(100vh - var(--safe-top) - var(--safe-bottom) - 160px);height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 160px);min-height:450px;margin-bottom:'+(window.__settingsConnect&&!c?'12':'24')+'px">';
   var psn=psList().length;
-  h+=tile("plan","Trainingspläne",psn?(psn===1?"1 Trainingsplan geschickt":psn+" Trainingspl\u00e4ne geschickt"):"Bearbeiten & erstellen","planExpandedDay=null;window.__psView=null;showScreen(\'plan-edit\');renderPlanEdit();setPlanHeaderMode(\'plan\');setNav(\'settings\')",false,false,psn||"");
+  var plH=tile("plan","Trainingspläne",psn?(psn===1?"1 Trainingsplan geschickt":psn+" Trainingspl\u00e4ne geschickt"):"Bearbeiten & erstellen","planExpandedDay=null;window.__psView=null;showScreen(\'plan-edit\');renderPlanEdit();setPlanHeaderMode(\'plan\');setNav(\'settings\')",false,false,psn||"");
   var frq=frReqCount();var frm=0;try{frm=fcUnreadTotal();}catch(e){}
   var gbb=0;try{gbb=gbBadge();}catch(e){}
   var frSubT=gbb&&!frm&&!frq?(gbb===1?"1 Neuigkeit bei Gym Buddies":gbb+" Neuigkeiten bei Gym Buddies"):frm?(frm===1?"1 neue Nachricht":frm+" neue Nachrichten"):frq?(frq===1?"1 neue Anfrage":frq+" neue Anfragen"):live?live+" gerade aktiv":"Aktivit\u00e4t deiner Freunde";
@@ -10544,7 +10544,8 @@ function renderSettingsPage(){
   else if(frBI.length===2)frBH='<div style="position:relative;width:34px;height:33px;margin:-5px -2px 0 0">'+frBC(frBI[0],0,0,1)+frBC(frBI[1],14,13,2)+'</div>';
   else if(frBI.length===1)frBH='<div style="position:relative;width:20px;height:20px">'+frBC(frBI[0],0,0,1)+'</div>';
   h+=tile("friends","Freunde",frSubT,"window.__friendDetail=null;renderFriends();showScreen(\'friends\');setNav(\'settings\')",false,false,frBH);
-  if(c)h+=tile("chat","Mein Coach",u?(u===1?"1 neue Nachricht":u+" neue Nachrichten"):"Chat, Pläne & InBody","renderMyCoach();showScreen(\'mycoach\')",false,true,u||"","#89CFF0");
+  h+=plH;
+  if(c)h+=tile("chat","Mein Coach",u?(u===1?"1 neue Nachricht":u+" neue Nachrichten"):"Chat, Pläne & InBody","renderMyCoach();showScreen(\'mycoach\')",false,true,u||"","#FFB547");
   else h+=tile("link","Mein Coach","Mit Code verbinden","settingsConnectToggle()",!!window.__settingsConnect,true);
   h+='</div>';
   // Code-Eingabe Mein Coach (aufgeklappt über die Kachel)
