@@ -10515,8 +10515,12 @@ function renderSettingsPage(){
   var gbb=0;try{gbb=gbBadge();}catch(e){}
   var frSubT=gbb&&!frm&&!frq?(gbb===1?"1 Neuigkeit bei Gym Buddies":gbb+" Neuigkeiten bei Gym Buddies"):frm?(frm===1?"1 neue Nachricht":frm+" neue Nachrichten"):frq?(frq===1?"1 neue Anfrage":frq+" neue Anfragen"):live?live+" gerade aktiv":"Aktivit\u00e4t deiner Freunde";
   var frB=[[frq+frm,'var(--accent)']];try{if(gbOn()){var gbd=gbData();frB.push([gbBadgeKind("buddy",gbd),GB_BLUE]);if(gbDateOn())frB.push([gbBadgeKind("date",gbd),GB_PINK]);}}catch(e){}
-  var frBH=frB.filter(function(x){return x[0];}).map(function(x){return '<div style="min-width:20px;height:20px;box-sizing:border-box;border-radius:10px;background:'+x[1]+';color:#111;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px">'+x[0]+'</div>';}).join("");
-  if(frBH)frBH='<div style="display:flex;gap:4px">'+frBH+'</div>';
+  var frBI=frB.filter(function(x){return x[0];});
+  function frBC(x,l,t,z){return '<div style="position:absolute;left:'+l+'px;top:'+t+'px;width:23px;height:23px;border-radius:50%;background:'+x[1]+';color:#111;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2.5px var(--card);z-index:'+z+'">'+(x[0]>99?'99':x[0])+'</div>';}
+  var frBH="";
+  if(frBI.length===3)frBH='<div style="position:relative;width:45px;height:42px;margin:-7px -4px 0 0">'+frBC(frBI[0],0,0,1)+frBC(frBI[1],22,0,2)+frBC(frBI[2],11,19,3)+'</div>';
+  else if(frBI.length===2)frBH='<div style="position:relative;width:39px;height:38px;margin:-7px -4px 0 0">'+frBC(frBI[0],0,0,1)+frBC(frBI[1],16,15,2)+'</div>';
+  else if(frBI.length===1)frBH='<div style="position:relative;width:23px;height:23px">'+frBC(frBI[0],0,0,1)+'</div>';
   h+=tile("friends","Freunde",frSubT,"window.__friendDetail=null;renderFriends();showScreen(\'friends\');setNav(\'settings\')",false,false,frBH);
   if(c)h+=tile("chat","Mein Coach",u?(u===1?"1 neue Nachricht":u+" neue Nachrichten"):"Chat, Pläne & InBody","renderMyCoach();showScreen(\'mycoach\')",false,true,u||"","#89CFF0");
   else h+=tile("link","Mein Coach","Mit Code verbinden","settingsConnectToggle()",!!window.__settingsConnect,true);
