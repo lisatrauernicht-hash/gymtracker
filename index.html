@@ -609,7 +609,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
 </div>
 
 <div class="screen" id="screen-account">
-  <div class="nav-back" onclick="openSettingsPage()" style="margin-bottom:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+  <div class="nav-back" onclick="accountBack()" style="margin-bottom:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
   <div id="account-content"></div>
 </div>
 
@@ -8621,7 +8621,7 @@ function friendAvatar(f,size,live,grey){
   if(av){var d0=Math.round(size*0.28);return '<div style="position:relative;flex-shrink:0;width:'+size+'px;height:'+size+'px">'+avatarImg(av,size)+(live?'<span class="gt-live-dot" title="Trainiert gerade" style="position:absolute;right:0;bottom:0;width:'+d0+'px;height:'+d0+'px;border-radius:50%;background:#3ECF5A;border:2px solid var(--card)"></span>':'')+'</div>';}
   var ini=(f.name||"?").split(" ").map(function(x){return x.charAt(0);}).join("").toUpperCase().slice(0,2);
   var d=Math.round(size*0.28);
-  return '<div style="position:relative;flex-shrink:0;width:'+size+'px;height:'+size+'px;border-radius:50%;background:'+(grey?'var(--card2)':'rgba(200,241,53,0.18)')+';display:flex;align-items:center;justify-content:center;font-size:'+Math.round(size*0.35)+'px;font-weight:800;color:'+(grey?'var(--muted)':'var(--accent)')+'">'+ini+(live?'<span class="gt-live-dot" title="Trainiert gerade" style="position:absolute;right:0;bottom:0;width:'+d+'px;height:'+d+'px;border-radius:50%;background:#3ECF5A;border:2px solid var(--card)"></span>':'')+'</div>';
+  return '<div style="position:relative;flex-shrink:0;width:'+size+'px;height:'+size+'px;border-radius:50%;background:linear-gradient(135deg,#3b3b44,#26262c);display:flex;align-items:center;justify-content:center;font-size:'+Math.round(size*0.35)+'px;font-weight:800;color:#a8a8b0">'+ini+(live?'<span class="gt-live-dot" title="Trainiert gerade" style="position:absolute;right:0;bottom:0;width:'+d+'px;height:'+d+'px;border-radius:50%;background:#3ECF5A;border:2px solid var(--card)"></span>':'')+'</div>';
 }
 function friendAgo(d){
   if(!d)return "";
@@ -10551,7 +10551,8 @@ function renderSettingsPage(){
   }
   m.innerHTML=h;
 }
-function openAccountPage(){window.__accEdit=false;renderAccountPage();showScreen("account");try{setNav("settings");}catch(e){}}
+function accountBack(){var f=window.__accFrom;window.__accFrom=null;if(f==="friends"){window.__friendDetail=null;window.__frReqView=false;renderFriends();showScreen("friends");try{setNav("settings");}catch(e){}}else openSettingsPage();}
+function openAccountPage(from){window.__accFrom=from||null;window.__accEdit=false;renderAccountPage();showScreen("account");try{setNav("settings");}catch(e){}}
 function renderAccountPage(){
   var el=document.getElementById("account-content");if(!el)return;
   var me=authCurrent();
@@ -11201,7 +11202,7 @@ function qrScanBtn(fn,blue){return '<button onclick="'+fn+'" style="width:100%;d
 // oder wenn eine Anfrage zwischen beiden besteht. Melden und Blockieren gibt es von Anfang an.
 var GB_TAGS=["Krafttraining","Beine","Oberk\u00f6rper","Po","R\u00fccken","Cardio","Functional","CrossFit","Bodybuilding","Powerlifting","Mobility","Anf\u00e4nger willkommen"];
 var GB_TIMES=["Morgens","Mittags","Abends","Wochenende"];
-var GB_PINK="#FF8FB1";
+var GB_PINK="#FF8FB1";var GB_BLUE="#6AA8FF";
 var GB_BACK_SVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
 function gbBack(act){return '<div class="nav-back" onclick="'+act+'" style="margin-bottom:14px">'+GB_BACK_SVG+'</div>';}
 var GB_DEF_LOC={lat:52.02,lng:8.53};
@@ -11223,16 +11224,16 @@ var GB_COLS=[["#6a5acd","#3b2f80"],["#e07a5f","#7a3524"],["#3d9970","#1d4d38"],[
 function gbAv(p,size,ring){
   var b=ring?'border:2px solid '+ring+';':'border:1.5px solid rgba(255,255,255,0.85);';
   if(p&&p.avatar)return '<img src="'+gtEsc(p.avatar)+'" alt="" style="width:'+size+'px;height:'+size+'px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;box-sizing:border-box;'+b+'">';
-  var c=GB_COLS[gbHash(p&&p.id)%GB_COLS.length];
+  var c=["#3b3b44","#26262c"];
   var ini=String((p&&p.name)||"?").trim().split(/\s+/).map(function(x){return x.charAt(0);}).join("").toUpperCase().slice(0,2);
-  return '<div style="width:'+size+'px;height:'+size+'px;border-radius:50%;background:linear-gradient(135deg,'+c[0]+','+c[1]+');display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:'+Math.round(size*0.38)+'px;flex-shrink:0;box-sizing:border-box;'+b+'">'+gtEsc(ini)+'</div>';
+  return '<div style="width:'+size+'px;height:'+size+'px;border-radius:50%;background:linear-gradient(135deg,'+c[0]+','+c[1]+');display:flex;align-items:center;justify-content:center;color:#a8a8b0;font-weight:800;font-size:'+Math.round(size*0.38)+'px;flex-shrink:0;box-sizing:border-box;'+b+'">'+gtEsc(ini)+'</div>';
 }
 function gbKm(a,b){if(!a||!b)return 0;var R=6371,dl=(b.lat-a.lat)*Math.PI/180,dn=(b.lng-a.lng)*Math.PI/180;var x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dn/2)*Math.sin(dn/2);return 2*R*Math.asin(Math.sqrt(x));}
 function gbRadTxt(v){return v>=1000?"Unbegrenzt":v+"\u00a0km";}
 function gbKmTxt(k){if(k<1)return "unter 1 km";return "ca. "+(k<10?Math.round(k):Math.round(k/5)*5)+" km";}
 function gbRound(v){return Math.round(v*100)/100;}
 function gbLoc(){var c=gbCfg();return c.loc||null;}
-function gbAccent(kind){return kind==="date"?GB_PINK:"var(--accent)";}
+function gbAccent(kind){return kind==="date"?GB_PINK:kind==="friends"?"var(--accent)":GB_BLUE;}
 function gbBlocked(id){var c=gbCfg();return (c.blocked||[]).some(function(b){return String(b.id)===String(id);});}
 function gbHidden(id){var c=gbCfg();return (c.hidden||[]).indexOf(String(id))>=0;}
 
@@ -11353,7 +11354,7 @@ function gbDots(n,col){var h='<div style="display:flex;gap:6px;margin-bottom:22p
 function gbBtn(t,act,col,dis){return '<button onclick="'+act+'" style="width:100%;height:52px;border-radius:15px;border:none;background:'+(dis?'var(--card2)':(col||'var(--accent)'))+';color:'+(dis?'var(--muted)':'#111')+';font-weight:800;font-size:15.5px;cursor:pointer">'+t+'</button>';}
 function gbObRender(){
   var s=window.__gbOb;if(!s)return gbOv("");
-  var h='<div style="flex:1;display:flex;flex-direction:column;max-width:520px;width:100%;margin:0 auto">';
+  var h='<div style="--accent:'+GB_BLUE+';flex:1;display:flex;flex-direction:column;max-width:520px;width:100%;margin:0 auto">';
   if(s.step===1){
     h+=gbDots(1)+'<div style="font-size:28px;font-weight:800;line-height:1.15;margin-bottom:22px">So funktionieren<br>Gym Buddies</div>';
     var st=[["Leute zum Trainieren finden","Auf einer Karte siehst du alle in deinem Umkreis, die auch Lust auf gemeinsames Training haben. Du schickst eine Anfrage, und wenn sie angenommen wird, k\u00f6nnt ihr schreiben."],
@@ -11383,7 +11384,8 @@ function gbObLocate(){var s=window.__gbOb;if(!s||s.busy)return;s.busy=true;s.err
 function gbObTo3(){var s=window.__gbOb;var c=gbCfg();gbCfgSave(c,false);window.__gbForm=gbFormInit("buddy");s.step=3;gbObRender();}
 function gbObFinish(){
   var f=window.__gbForm;if(!f)return;
-  var c=gbCfg();c.prof={about:f.about,gym:f.gym,tags:f.tags,times:f.times};
+  if(!(gbAge(f.birth)>=18)){f.needBirth=true;gbFormRerender();return;}
+  var c=gbCfg();c.birth=f.birth;c.prof={about:f.about,gym:f.gym,tags:f.tags,times:f.times};
   c.on=true;c.visible=true;c.radius=c.radius||50;c.status=c.status||"available";
   c.gender=c.gender||((localStorage.getItem("userGender")||"female")==="male"?"male":"female");
   gbCfgSave(c,true);window.__gbOb=null;window.__gbForm=null;gbOv("");
@@ -11396,7 +11398,7 @@ function gbFormInit(kind){
   var c=gbCfg();var p=kind==="date"?(c.dprof||{}):(c.prof||{});var b=c.prof||{};
   return {kind:kind,about:p.about||"",gym:p.gym||b.gym||"",tags:(p.tags||b.tags||[]).slice(),times:(b.times||[]).slice(),seek:p.seek||"all",amin:p.amin||18,amax:p.amax||45,birth:c.birth||"",gender:c.gender||((localStorage.getItem("userGender")||"female")==="male"?"male":"female")};
 }
-function gbChip(t,on,act,col){col=col||'var(--accent)';return '<span onclick="'+act+'" style="display:inline-block;font-size:12.5px;font-weight:650;padding:7px 11px;border-radius:999px;cursor:pointer;'+(on?'background:rgba(200,241,53,0.13);border:1px solid '+col+';color:'+col:'background:var(--card);border:0.5px solid var(--border);color:#ccc')+'">'+t+'</span>';}
+function gbChip(t,on,act,col){col=col||GB_BLUE;var tint=/^#[0-9a-fA-F]{6}$/.test(col)?'rgba('+parseInt(col.substr(1,2),16)+','+parseInt(col.substr(3,2),16)+','+parseInt(col.substr(5,2),16)+',0.14)':'rgba(200,241,53,0.13)';return '<span onclick="'+act+'" style="display:inline-block;font-size:12.5px;font-weight:650;padding:7px 11px;border-radius:999px;cursor:pointer;'+(on?'background:'+tint+';border:1px solid '+col+';color:'+col:'background:var(--card);border:0.5px solid var(--border);color:#ccc')+'">'+t+'</span>';}
 // Geburtsdatum per Tastatur: Punkte werden automatisch gesetzt, fertiges Datum wird uebernommen
 function gbBirthType(inp){
   var f=window.__gbForm;if(!f)return;
@@ -11413,7 +11415,7 @@ function gbFormTog(k,v){var f=window.__gbForm;if(!f)return;var a=f[k];var i=a.in
 function gbFormRerender(){if(window.__gbOb)gbObRender();else if(window.__gbEdit)gbEditRender();else if(window.__gbDateAsk)gbDateAskRender();}
 function gbProfileForm(kind){
   var f=window.__gbForm||gbFormInit(kind);window.__gbForm=f;
-  var col=kind==="date"?GB_PINK:"var(--accent)";
+  var col=kind==="date"?GB_PINK:GB_BLUE;
   var own=gbOwnPhoto(kind);var ph=own||myPhoto();var nm=gbName();
   var h='<div style="display:flex;flex-direction:column;align-items:center;margin-bottom:4px"><label style="position:relative;cursor:pointer">'+(ph?'<img src="'+ph+'" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid '+col+';display:block">':'<div style="width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#3b3b44,#26262c);border:1.5px solid #4a4a52;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:#a8a8b0">'+gtEsc((nm||"?").charAt(0).toUpperCase())+'</div>')
     +'<div style="position:absolute;right:-2px;bottom:2px;width:30px;height:30px;border-radius:50%;background:'+(ph?col:'#4a4a52')+';display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="'+(ph?'#111':'#e6e6e6')+'" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div><input type="file" accept="image/*" onchange="gbPhotoPick(this)" style="display:none"></label>'
@@ -11422,19 +11424,22 @@ function gbProfileForm(kind){
   h+=lbl("Weitere Fotos (bis zu 5)")+gbPhotosGrid(kind);
   var inp='width:100%;box-sizing:border-box;background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:12px 13px;font-size:14.5px;color:var(--text);font-family:inherit;outline:none';
   h+=lbl("\u00dcber mich")+'<textarea maxlength="150" rows="3" oninput="gbFormSet(\'about\',this.value)" placeholder="'+(kind==="date"?'Was dich ausmacht und wie dein perfektes Gym Date aussieht':'z. B. Trainiere meist abends, suche jemanden zum Motivieren')+'" style="'+inp+';resize:none;line-height:1.45">'+gtEsc(f.about)+'</textarea>';
-  if(kind==="buddy"){
-    h+=lbl("Mein Fitnessstudio")+'<input type="text" maxlength="80" value="'+gtEsc(f.gym)+'" oninput="gbFormSet(\'gym\',this.value)" placeholder="z. B. FitX Bielefeld Mitte" style="'+inp+'">';
-    h+=lbl("Was ich gern trainiere")+'<div style="display:flex;flex-wrap:wrap;gap:7px">'+GB_TAGS.map(function(t){return gbChip(t,f.tags.indexOf(t)>=0,"gbFormTog(\'tags\',\'"+t+"\')");}).join("")+'</div>';
-    h+=lbl("Wann ich meistens trainiere")+'<div style="display:flex;flex-wrap:wrap;gap:7px">'+GB_TIMES.map(function(t){return gbChip(t,f.times.indexOf(t)>=0,"gbFormTog(\'times\',\'"+t+"\')");}).join("")+'</div>';
-  } else {
-    var g=[["female","Frau"],["male","Mann"],["other","Divers"]],sk=[["female","Frauen"],["male","M\u00e4nner"],["all","Alle"]];
+  if(true){
     var ba=gbAge(f.birth);
     var btx=f.birthTxt!=null?f.birthTxt:(f.birth?f.birth.split("-").reverse().join("."):"");
     h+=lbl("Geburtsdatum (f\u00fcr dein Alter im Profil)")+'<div style="display:flex;align-items:center;gap:8px;background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:4px 6px 4px 13px"><input id="gb-birth" type="text" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="TT.MM.JJJJ" value="'+gtEsc(btx)+'" oninput="gbBirthType(this)" onblur="gbFormRerender()" style="flex:1;min-width:0;background:none;border:none;color:var(--text);font-size:15px;font-family:inherit;outline:none;padding:8px 0;letter-spacing:0.5px">'
       +'<label style="position:relative;width:38px;height:38px;border-radius:10px;background:var(--card2);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:var(--muted)" aria-label="Kalender"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><input type="date" value="'+gtEsc(f.birth)+'" onchange="gbFormSet(\'birth\',this.value);gbFormSet(\'birthTxt\',null);gbFormRerender()" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer"></label></div>';
     h+='<div style="font-size:11px;color:var(--muted);margin:5px 2px 0">Eintippen oder rechts im Kalender ausw\u00e4hlen.</div>';
     if(f.birthTxt&&f.birthTxt.length===10&&!f.birth)h+='<div style="font-size:12px;color:#ff7070;margin-top:6px">Dieses Datum gibt es nicht. Bitte pr\u00fcfen.</div>';
-    if(f.birth&&ba<18)h+='<div style="font-size:12px;color:#ff7070;margin-top:7px">Gym Date ist erst ab 18 Jahren m\u00f6glich.</div>';
+    if(f.birth&&ba<18)h+='<div style="font-size:12px;color:#ff7070;margin-top:7px">'+(kind==="date"?'Gym Date':'Gym Buddies')+' ist erst ab 18 Jahren m\u00f6glich.</div>';
+    if(f.needBirth&&!f.birth)h+='<div style="font-size:12px;color:#ff7070;margin-top:6px">Bitte dein Geburtsdatum eintragen.</div>';
+  }
+  if(kind==="buddy"){
+    h+=lbl("Mein Fitnessstudio")+'<input type="text" maxlength="80" value="'+gtEsc(f.gym)+'" oninput="gbFormSet(\'gym\',this.value)" placeholder="z. B. FitX Bielefeld Mitte" style="'+inp+'">';
+    h+=lbl("Was ich gern trainiere")+'<div style="display:flex;flex-wrap:wrap;gap:7px">'+GB_TAGS.map(function(t){return gbChip(t,f.tags.indexOf(t)>=0,"gbFormTog(\'tags\',\'"+t+"\')");}).join("")+'</div>';
+    h+=lbl("Wann ich meistens trainiere")+'<div style="display:flex;flex-wrap:wrap;gap:7px">'+GB_TIMES.map(function(t){return gbChip(t,f.times.indexOf(t)>=0,"gbFormTog(\'times\',\'"+t+"\')");}).join("")+'</div>';
+  } else {
+    var g=[["female","Frau"],["male","Mann"],["other","Divers"]],sk=[["female","Frauen"],["male","M\u00e4nner"],["all","Alle"]];
     h+=lbl("Ich bin")+'<div style="display:flex;gap:7px">'+g.map(function(x){return gbChip(x[1],f.gender===x[0],"gbFormSet(\'gender\',\'"+x[0]+"\');gbFormRerender()",col);}).join("")+'</div>';
     h+=lbl("Ich m\u00f6chte sehen")+'<div style="display:flex;gap:7px">'+sk.map(function(x){return gbChip(x[1],f.seek===x[0],"gbFormSet(\'seek\',\'"+x[0]+"\');gbFormRerender()",col);}).join("")+'</div>';
     var ni='width:72px;box-sizing:border-box;background:var(--card);border:0.5px solid var(--border);border-radius:10px;padding:9px 10px;font-size:14.5px;color:var(--text);font-family:inherit;outline:none;text-align:center';
@@ -11451,14 +11456,14 @@ function gbPhotoReset(){var k=(window.__gbForm&&window.__gbForm.kind)||"buddy";v
 function gbOpenProfileEdit(kind){window.__gbForm=gbFormInit(kind);window.__gbEdit=kind;gbEditRender();}
 function gbEditRender(){
   var k=window.__gbEdit;if(!k)return gbOv("");
-  var h='<div style="max-width:520px;width:100%;margin:0 auto">'+gbBack("window.__gbEdit=null;window.__gbForm=null;gbOv(\'\')");
-  h+='<div style="font-size:24px;font-weight:800;margin-bottom:12px">'+(k==="date"?'Gym Date-Profil':'Buddy-Profil')+'</div>'+gbProfileForm(k)+'<div style="height:18px"></div>'+gbBtn("Speichern","gbEditSave()",k==="date"?GB_PINK:null)+'<div style="height:30px"></div></div>';
+  var h='<div style="'+(k==="date"?'':'--accent:'+GB_BLUE+';')+'max-width:520px;width:100%;margin:0 auto">'+gbBack("window.__gbEdit=null;window.__gbForm=null;gbOv(\'\')");
+  h+='<div style="font-size:24px;font-weight:800;margin-bottom:12px">'+(k==="date"?'Gym Date-Profil':'Buddy-Profil')+'</div>'+gbProfileForm(k)+'<div style="height:18px"></div>'+gbBtn("Speichern","gbEditSave()",k==="date"?GB_PINK:GB_BLUE)+'<div style="height:30px"></div></div>';
   gbOv(h,"edit"+k);
 }
 function gbEditSave(){
   var f=window.__gbForm,k=window.__gbEdit;if(!f||!k)return;var c=gbCfg();
   if(k==="date"){if(f.birth&&gbAge(f.birth)>=18)c.birth=f.birth;c.dprof={about:f.about,seek:f.seek,amin:Math.min(f.amin,f.amax),amax:Math.max(f.amin,f.amax)};c.gender=f.gender;}
-  else c.prof={about:f.about,gym:f.gym,tags:f.tags,times:f.times};
+  else{c.prof={about:f.about,gym:f.gym,tags:f.tags,times:f.times};if(f.birth&&gbAge(f.birth)>=18)c.birth=f.birth;}
   gbCfgSave(c,true);window.__gbEdit=null;window.__gbForm=null;gbOv("");gbRenderExtras();try{gbRefresh();}catch(e){}
 }
 // Gym Date einschalten (eigene Best\u00e4tigung)
@@ -11498,7 +11503,7 @@ function gbTabsHtml(cur,onMap){
   var d=gbData();
   var h='<div style="display:flex;background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:3px;gap:3px;'+(onMap?'flex:1;min-width:0;margin-bottom:0':'margin-bottom:14px')+'">';
   tabs.forEach(function(t){
-    var on=t[0]===cur;var col=t[0]==="date"?GB_PINK:"var(--accent)";
+    var on=t[0]===cur;var col=t[0]==="date"?GB_PINK:t[0]==="buddy"?GB_BLUE:"var(--accent)";
     var n=t[0]==="friends"?0:gbBadgeKind(t[0],d);
     h+='<div onclick="gbTab(\''+t[0]+'\')" style="flex:1;text-align:center;font-size:13px;font-weight:700;padding:8px 0;border-radius:9px;cursor:pointer;white-space:nowrap;'+(onMap?'font-size:12px;padding:8px 2px;':'')+'display:flex;align-items:center;justify-content:center;gap:5px;'+(on?'background:var(--card2);color:'+(t[0]==="friends"?'var(--text)':col):'color:var(--muted)')+'">'+t[1]+(n?'<span style="min-width:16px;height:16px;border-radius:8px;background:'+col+';color:#111;font-size:9.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 4px">'+n+'</span>':'')+'</div>';
   });
@@ -11545,7 +11550,7 @@ function gbTabHtml(kind){
   h+='<svg viewBox="0 0 358 150" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="M-10 60 Q 180 20 370 80" stroke="#202027" stroke-width="5" fill="none"/><path d="M80 -10 Q 120 80 60 160" stroke="#202027" stroke-width="3" fill="none"/><path d="M230 -10 Q 210 80 280 160" stroke="#202027" stroke-width="3" fill="none"/><path d="M-10 120 C 90 100 200 150 370 115" stroke="#1a2430" stroke-width="14" fill="none"/><rect x="170" y="85" width="50" height="35" rx="8" fill="#18221b"/></svg>';
   var spots=[[16,26],[42,48],[70,22],[86,58],[30,18]];
   inR.slice(0,5).forEach(function(p,i){h+='<div style="position:absolute;left:'+spots[i][0]+'%;top:'+spots[i][1]+'%;transform:translate(-50%,-50%)">'+gbAv(p,26)+'</div>';});
-  if(inR.length>5)h+='<div style="position:absolute;left:57%;top:36%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:1.5px solid '+col+';background:'+(pink?'rgba(255,143,177,0.15)':'rgba(200,241,53,0.15)')+';color:'+col+';font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center">'+(inR.length-5)+'</div>';
+  if(inR.length>5)h+='<div style="position:absolute;left:57%;top:36%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:1.5px solid '+col+';background:'+(pink?'rgba(255,143,177,0.15)':'rgba(106,168,255,0.15)')+';color:'+col+';font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center">'+(inR.length-5)+'</div>';
   h+='<div style="position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(15,15,18,0.94))"></div>';
   h+='<div style="position:absolute;left:14px;right:12px;bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><div><div style="font-size:16px;font-weight:800">'+(pink?'Gym Date-Karte \u00f6ffnen':'Karte \u00f6ffnen')+'</div><div style="font-size:12px;color:#bbb;margin-top:2px">'+(inR.length?(inR.length===1?'1 Person':inR.length+(pink?' Leute':' Gym Buddies'))+(rad>=1000?' insgesamt':' im Umkreis von '+rad+' km'):'Leute in deiner N\u00e4he ansehen')+'</div></div></div></div>';
   // Status
@@ -11553,8 +11558,8 @@ function gbTabHtml(kind){
   if(!pink){
     var open=c.status==="open"&&c.open&&c.open.at&&c.open.at>Date.now()-3*3600000;
     h+='<div style="display:flex;gap:8px;margin-bottom:4px">';
-    h+='<div onclick="gbSetStatus(\'available\')" style="'+card+(!open&&vis?'border:1.5px solid var(--accent)':'border:0.5px solid var(--border)')+'"><div style="font-size:13.5px;font-weight:800;'+(!open&&vis?'color:var(--accent)':'')+'">'+(vis?'Verf\u00fcgbar':'Unsichtbar')+'</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px">'+(vis?'Andere sehen dich':'Tippen zum Einblenden')+'</div></div>';
-    h+='<div onclick="gbOpenTrainingAsk()" style="'+card+(open?'border:1.5px solid var(--accent)':'border:0.5px solid var(--border)')+'"><div style="font-size:13.5px;font-weight:800;'+(open?'color:var(--accent)':'')+'">Offenes Training</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(open?gtEsc(gbWhen(c.open.at)+' \u00b7 '+(c.open.place||'')):'Zeit und Ort eintragen')+'</div></div>';
+    h+='<div onclick="gbSetStatus(\'available\')" style="'+card+(!open&&vis?'border:1.5px solid '+GB_BLUE+'':'border:0.5px solid var(--border)')+'"><div style="font-size:13.5px;font-weight:800;'+(!open&&vis?'color:'+GB_BLUE+'':'')+'">'+(vis?'Verf\u00fcgbar':'Unsichtbar')+'</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px">'+(vis?'Andere sehen dich':'Tippen zum Einblenden')+'</div></div>';
+    h+='<div onclick="gbOpenTrainingAsk()" style="'+card+(open?'border:1.5px solid '+GB_BLUE+'':'border:0.5px solid var(--border)')+'"><div style="font-size:13.5px;font-weight:800;'+(open?'color:'+GB_BLUE+'':'')+'">Offenes Training</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(open?gtEsc(gbWhen(c.open.at)+' \u00b7 '+(c.open.place||'')):'Zeit und Ort eintragen')+'</div></div>';
     h+='</div>';
   } else {
     var dp=c.dprof||{};var sk={female:"Frauen",male:"M\u00e4nner",all:"Alle"}[dp.seek||"all"];
@@ -11692,7 +11697,7 @@ function gbProfileHtml(kind,p,onMap){
   h+='<div style="position:absolute;left:18px;right:110px;bottom:12px;pointer-events:none"><div style="font-size:27px;font-weight:800">'+gtEsc(gbFirst(p.name))+(p.age?', '+p.age:'')+'</div><div style="font-size:13px;color:#ccc;margin-top:2px">'+gtEsc([p.gym,dist].filter(Boolean).join(' \u00b7 '))+'</div></div></div>';
   h+='<div style="padding:4px 18px 18px">';
   function lbl(t){return '<div style="font-size:10.5px;color:var(--muted);font-weight:800;letter-spacing:1px;text-transform:uppercase;margin:16px 0 7px">'+t+'</div>';}
-  function chips(a,hl){return '<div style="display:flex;flex-wrap:wrap;gap:6px">'+a.map(function(t){var on=hl&&hl.indexOf(t)>=0;return '<span style="font-size:12px;font-weight:650;padding:5px 9px;border-radius:999px;'+(on?'background:'+(pink?'rgba(255,143,177,0.14)':'rgba(200,241,53,0.13)')+';color:'+col:'background:var(--card2);color:#ccc')+'">'+gtEsc(t)+'</span>';}).join("")+'</div>';}
+  function chips(a,hl){return '<div style="display:flex;flex-wrap:wrap;gap:6px">'+a.map(function(t){var on=hl&&hl.indexOf(t)>=0;return '<span style="font-size:12px;font-weight:650;padding:5px 9px;border-radius:999px;'+(on?'background:'+(pink?'rgba(255,143,177,0.14)':'rgba(106,168,255,0.13)')+';color:'+col:'background:var(--card2);color:#ccc')+'">'+gtEsc(t)+'</span>';}).join("")+'</div>';}
   if(p.open_at&&!pink){
     h+='<div style="margin-top:14px;border-radius:14px;padding:12px 13px;border:1.5px solid var(--accent);background:rgba(200,241,53,0.07)"><div style="font-size:10.5px;font-weight:800;letter-spacing:1px;color:var(--accent);text-transform:uppercase">Offenes Training</div><div style="font-size:15px;font-weight:800;margin-top:4px">'+gtEsc(gbWhen(Date.parse(p.open_at)))+' \u00b7 '+gtEsc(p.open_place||p.gym||"")+'</div>'+(p.open_note?'<div style="font-size:12.5px;color:#ccc;margin-top:3px">'+gtEsc(p.open_note)+'</div>':'')+'<div style="font-size:11.5px;color:var(--muted);margin-top:6px">Du kannst einfach dazukommen.</div></div>';
   }
@@ -11704,13 +11709,13 @@ function gbProfileHtml(kind,p,onMap){
   h+='<div style="height:16px"></div>';
   // Knopf je nach Stand
   var r=gbReqWith(kind,p.id);var me=String(gbMe());
-  if(r&&r.status==="accepted")h+=gbBtn("Chat \u00f6ffnen","gbChatOpen(\'"+kind+"\',\'"+gtEsc(p.id)+"\')",pink?GB_PINK:null);
-  else if(r&&r.status==="pending"&&String(r.to)===me)h+='<div style="display:flex;gap:8px"><div style="flex:1">'+gbBtn("Annehmen","gbAnswer(\'"+kind+"\',\'"+gtEsc(p.id)+"\',true)",pink?GB_PINK:null)+'</div><button onclick="gbAnswer(\''+kind+'\',\''+gtEsc(p.id)+'\',false)" style="padding:0 18px;border-radius:15px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-weight:700;font-size:14px;cursor:pointer">Ablehnen</button></div>';
+  if(r&&r.status==="accepted")h+=gbBtn("Chat \u00f6ffnen","gbChatOpen(\'"+kind+"\',\'"+gtEsc(p.id)+"\')",pink?GB_PINK:GB_BLUE);
+  else if(r&&r.status==="pending"&&String(r.to)===me)h+='<div style="display:flex;gap:8px"><div style="flex:1">'+gbBtn("Annehmen","gbAnswer(\'"+kind+"\',\'"+gtEsc(p.id)+"\',true)",pink?GB_PINK:GB_BLUE)+'</div><button onclick="gbAnswer(\''+kind+'\',\''+gtEsc(p.id)+'\',false)" style="padding:0 18px;border-radius:15px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-weight:700;font-size:14px;cursor:pointer">Ablehnen</button></div>';
   else if(r&&r.status==="pending")h+='<div style="height:52px;border-radius:15px;border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700;font-size:14.5px">Anfrage gesendet</div>';
   else if(r&&r.status==="declined")h+='<div style="height:52px;border-radius:15px;border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700;font-size:14px">Gerade nicht verf\u00fcgbar</div>';
   else{
     if(p.open_at&&!pink)h+=gbBtn("Ich komme dazu","gbRequest(\'buddy\',\'"+gtEsc(p.id)+"\',\'kommt zu deinem Offenen Training\')")+'<div style="height:8px"></div><div onclick="gbRequest(\'buddy\',\''+gtEsc(p.id)+'\')" style="text-align:center;color:var(--accent);font-size:14px;font-weight:700;padding:6px;cursor:pointer">Lieber erst eine Anfrage schicken</div>';
-    else h+=gbBtn("Anfrage schicken","gbRequest(\'"+kind+"\',\'"+gtEsc(p.id)+"\')",pink?GB_PINK:null);
+    else h+=gbBtn("Anfrage schicken","gbRequest(\'"+kind+"\',\'"+gtEsc(p.id)+"\')",pink?GB_PINK:GB_BLUE);
   }
   if(r&&r.status==="accepted"&&!gbIsFriend(p.id)){var fr=gbData().fr[p.id];h+='<div onclick="'+(fr?'':'gbBefriend(\''+gtEsc(p.id)+'\')')+'" style="text-align:center;color:'+(fr?'var(--muted)':'var(--accent)')+';font-size:13.5px;font-weight:700;padding:12px 6px 0;cursor:pointer">'+(fr?'Freundschaftsanfrage gesendet':'Zu \u201eMeine Freunde\u201c hinzuf\u00fcgen')+'</div>';}
   h+='</div>';
@@ -11777,12 +11782,12 @@ function gbRadiusRender(){
   var n=gbLoc()?gbVisiblePeople(s.rk).filter(function(p){return gbKm(gbLoc(),p)<=s.v;}).length:0;
   var h='<div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-size:20px;font-weight:800">Umkreis</div><div id="gb-rad-v" style="font-size:26px;font-weight:800;color:'+col+'">'+gbRadTxt(s.v)+'</div></div>';
   h+='<div style="font-size:12.5px;color:var(--muted);margin:4px 0 20px">Immer gemessen von dort, wo du gerade bist.</div>';
-  h+='<input type="range" min="5" max="100" step="5" value="'+Math.min(100,s.v)+'" oninput="gbRadiusLive(this.value)" style="width:100%;accent-color:'+(s.rk==="date"?GB_PINK:'#C8F135')+'">';
+  h+='<input type="range" min="5" max="100" step="5" value="'+Math.min(100,s.v)+'" oninput="gbRadiusLive(this.value)" style="width:100%;accent-color:'+(s.rk==="date"?GB_PINK:GB_BLUE)+'">';
   h+='<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700;margin-top:4px"><span>5 km</span><span>50</span><span>100 km</span></div>';
   h+='<div style="display:flex;flex-wrap:wrap;gap:7px;margin:18px 0 18px">'+[10,25,50,100,9999].map(function(v){return gbChip(gbRadTxt(v),s.v===v,"window.__gbSheetK.v="+v+";gbRadiusRender();gbRadiusApply(true)",col);}).join("")+'</div>';
   if(s.v>=1000)h+='<div style="font-size:12px;color:var(--muted);line-height:1.5;margin:-8px 0 14px">Du siehst Leute in ganz Deutschland und dar\u00fcber hinaus, die N\u00e4chsten zuerst.</div>';
   h+='<div id="gb-rad-n" style="font-size:13px;color:#ccc;margin-bottom:16px"><b style="color:#fff">'+n+(s.rk==="date"?' Leute':' Gym Buddies')+'</b> '+(s.v>=1000?'insgesamt':'in diesem Umkreis')+'</div>';
-  h+=gbBtn("\u00dcbernehmen","gbRadiusApply();gbSheetClose()",s.rk==="date"?GB_PINK:null);
+  h+=gbBtn("\u00dcbernehmen","gbRadiusApply();gbSheetClose()",s.rk==="date"?GB_PINK:GB_BLUE);
   gbSheet(h,"rad");
 }
 function gbRadiusLive(v){
@@ -11920,14 +11925,14 @@ function gbMapRender(fast){
   });
   var W=lay.clientWidth,H=lay.clientHeight;
   var h='';
-  var me=gbLoc();if(me){var mp=m.latLngToContainerPoint([me.lat,me.lng]);h+='<div style="position:absolute;left:'+mp.x+'px;top:'+mp.y+'px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center"><div style="width:16px;height:16px;border-radius:50%;background:'+col+';border:3px solid #0f0f12;box-shadow:0 0 0 7px '+(g.kind==="date"?'rgba(255,143,177,0.2)':'rgba(200,241,53,0.2)')+'"></div><div style="font-size:10.5px;font-weight:800;color:'+col+';margin-top:5px;text-shadow:0 1px 3px #000">Du</div></div>';}
+  var me=gbLoc();if(me){var mp=m.latLngToContainerPoint([me.lat,me.lng]);h+='<div style="position:absolute;left:'+mp.x+'px;top:'+mp.y+'px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center"><div style="width:16px;height:16px;border-radius:50%;background:'+col+';border:3px solid #0f0f12;box-shadow:0 0 0 7px '+(g.kind==="date"?'rgba(255,143,177,0.2)':'rgba(106,168,255,0.2)')+'"></div><div style="font-size:10.5px;font-weight:800;color:'+col+';margin-top:5px;text-shadow:0 1px 3px #000">Du</div></div>';}
   var size=st===0?34:st===1?48:64;
   var best=null,bd=1e9,cx=W/2,cy=H/2;
   out.forEach(function(o){
     if(o.x<-120||o.y<-120||o.x>W+120||o.y>H+120)return;
     if(o.cl){
       var cs=Math.min(64,36+o.n*1.5);
-      h+='<div onclick="gbMapZoomTo('+o.x+','+o.y+',2)" style="position:absolute;left:'+o.x+'px;top:'+o.y+'px;transform:translate(-50%,-50%);width:'+cs+'px;height:'+cs+'px;border-radius:50%;background:'+(g.kind==="date"?'rgba(255,143,177,0.2)':'rgba(200,241,53,0.18)')+';border:1.5px solid '+col+';color:'+col+';font-weight:800;font-size:'+(cs>50?18:15)+'px;display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)">'+o.n+'</div>';
+      h+='<div onclick="gbMapZoomTo('+o.x+','+o.y+',2)" style="position:absolute;left:'+o.x+'px;top:'+o.y+'px;transform:translate(-50%,-50%);width:'+cs+'px;height:'+cs+'px;border-radius:50%;background:'+(g.kind==="date"?'rgba(255,143,177,0.2)':'rgba(106,168,255,0.18)')+';border:1.5px solid '+col+';color:'+col+';font-weight:800;font-size:'+(cs>50?18:15)+'px;display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)">'+o.n+'</div>';
       return;
     }
     var p=o.p;var dd=(o.x-cx)*(o.x-cx)+(o.y-cy)*(o.y-cy);
@@ -11945,7 +11950,7 @@ function gbMapRender(fast){
   lay.innerHTML=h;
   // Zoom-Anzeige und Hinweis
   var zi=document.getElementById("gb-map-zoom");
-  if(zi){var s='<em style="font-style:normal;font-size:10px;color:var(--muted);font-weight:800">+</em>';for(var i=3;i>=0;i--)s+='<span style="width:7px;height:7px;border-radius:50%;background:'+(i===st?col:'#444')+(i===st?';box-shadow:0 0 0 3px '+(g.kind==="date"?'rgba(255,143,177,0.25)':'rgba(200,241,53,0.25)'):'')+'"></span>';zi.innerHTML=s+'<em style="font-style:normal;font-size:10px;color:var(--muted);font-weight:800">\u2212</em>';}
+  if(zi){var s='<em style="font-style:normal;font-size:10px;color:var(--muted);font-weight:800">+</em>';for(var i=3;i>=0;i--)s+='<span style="width:7px;height:7px;border-radius:50%;background:'+(i===st?col:'#444')+(i===st?';box-shadow:0 0 0 3px '+(g.kind==="date"?'rgba(255,143,177,0.25)':'rgba(106,168,255,0.25)'):'')+'"></span>';zi.innerHTML=s+'<em style="font-style:normal;font-size:10px;color:var(--muted);font-weight:800">\u2212</em>';}
   var hi=document.getElementById("gb-map-hint");
   if(hi){var tx=st===0?"Reinzoomen, um mehr zu sehen":st===1?"Weiter reinzoomen f\u00fcr mehr":st===2?"Noch n\u00e4her: ganzes Profil":(best&&(bd<=170*170||bd===-1))?"":"Tippe auf eine Person";hi.style.display=tx&&ppl.length?"flex":"none";hi.lastChild.textContent=tx;}
   // Stufe 3: volles Profil der Person in der Mitte
@@ -12308,7 +12313,7 @@ function stMeChip(area){
 function stMeSheet(area){window.__stMe={area:area};window.__stNew=null;stMeRender();}
 function stMeClose(){window.__stMe=null;window.__stNew=null;gbSheet("");try{renderFriends();}catch(e){}}
 function stMeRender(){
-  var s=window.__stMe;if(!s)return;var a=s.area;var col=a==="date"?GB_PINK:"var(--accent)";
+  var s=window.__stMe;if(!s)return;var a=s.area;var col=a==="date"?GB_PINK:a==="buddy"?GB_BLUE:"var(--accent)";
   var mine=stMine(a);var nm=gbName();
   var h='<div style="display:flex;align-items:center;gap:14px;margin-bottom:16px"><div onclick="'+(mine.length?'stOpen(\''+a+'\',\'me\')':'')+'" style="cursor:'+(mine.length?'pointer':'default')+'">'+stRing(a,"me",72,function(sz){return stMyAv(a,sz);},'#1c1c22')+'</div><div style="min-width:0"><div style="font-size:19px;font-weight:800">'+gtEsc(nm||"Mein Profil")+(a!=="friends"&&nm&&gbAge(gbCfg().birth)?', '+gbAge(gbCfg().birth):'')+'</div><div style="font-size:12.5px;color:var(--muted);margin-top:2px">Dein Profil bei '+stAreaName(a)+'</div></div></div>';
   var nw=window.__stNew;
@@ -12333,7 +12338,7 @@ function stMeRender(){
   h+='<div onclick="stMeClose()" style="text-align:center;color:var(--muted);font-size:14px;font-weight:600;margin-top:16px;padding:6px;cursor:pointer">Schließen</div>';
   gbSheet(h,"stme");
 }
-function stMeEdit(){var a=(window.__stMe||{}).area;window.__stMe=null;gbSheet("");if(a==="friends")openAccountPage();else gbOpenProfileEdit(a);}
+function stMeEdit(){var a=(window.__stMe||{}).area;window.__stMe=null;gbSheet("");if(a==="friends")openAccountPage("friends");else gbOpenProfileEdit(a);}
 function stAvPick(inp){var a=(window.__stMe||{}).area;var fl=inp&&inp.files&&inp.files[0];if(!fl||!a)return;
   photoPrepare(fl,function(d){if(!d){gbToast("Dieses Bild konnte nicht geladen werden.");return;}
     if(a==="friends"){myPhotoSet(d);try{accountPhotoUpload();}catch(e){}}
