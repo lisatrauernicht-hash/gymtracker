@@ -11185,10 +11185,33 @@ function codeShare(kind,code,btn){
 }
 function friendHeadIcons(r){
   var nIn=r.incoming.length;
-  var h='<div id="fr-key" onclick="friendSheetOpen()" aria-label="Freundescode" style="position:relative;width:36px;height:36px;border-radius:11px;background:var(--card);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text);cursor:pointer;flex-shrink:0">'+QR_ICON.replace('width="15" height="15"','width="18" height="18"');
+  var box='position:relative;width:36px;height:36px;border-radius:11px;background:var(--card);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text);cursor:pointer;flex-shrink:0';
+  var h='<div id="fr-key" onclick="frReqPopOpen()" aria-label="Anfragen" style="'+box+'">'+FR_ADD_ICON;
   if(nIn)h+='<div style="position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--accent);color:#111;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg)">'+nIn+'</div>';
-  return h+'</div>';
+  h+='</div><div id="fr-qr" onclick="friendSheetOpen()" aria-label="Freundescode" style="'+box+';margin-left:8px">'+QR_ICON.replace('width="15" height="15"','width="18" height="18"')+'</div>';
+  return h;
 }
+function frReqPopHtml(){
+  var lab='font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase';
+  var r=frReqs(),h='';
+  h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><div style="'+lab+'">Freundschaftsanfragen</div><div onclick="friendSheetClose()" style="width:30px;height:30px;border-radius:50%;background:var(--card2);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer">✕</div></div>';
+  if(!r.incoming.length&&!r.outgoing.length)h+='<div style="font-size:12.5px;color:var(--muted);line-height:1.55;padding:2px 2px 4px">Gerade keine offenen Anfragen. Neue Freunde fügst du über das QR-Zeichen daneben hinzu.</div>';
+  r.incoming.forEach(function(q){
+    var qi=gtEsc(String(q.id));
+    h+='<div style="display:flex;align-items:center;gap:12px;background:var(--card2);border-radius:14px;padding:10px 11px;margin-bottom:8px">'+friendAvatar({name:q.name||"?"},40,false,true)+'<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+coachEsc(q.name||"Unbekannt")+'</div><div style="font-size:12px;color:var(--muted);margin-top:2px">möchte mit dir befreundet sein</div></div>';
+    h+='<div onclick="friendReqAnswer(\''+qi+'\',false);frReqPopSoon()" style="width:34px;height:34px;border-radius:50%;background:var(--card);color:#aaa;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>';
+    h+='<div onclick="friendReqAnswer(\''+qi+'\',true);frReqPopSoon()" style="width:34px;height:34px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div></div>';
+  });
+  if(r.outgoing.length){
+    h+='<div style="'+lab+';margin:'+(r.incoming.length?'14px':'0')+' 2px 8px">Gesendet</div>';
+    r.outgoing.forEach(function(q){
+      h+='<div style="display:flex;align-items:center;gap:12px;background:var(--card2);border-radius:14px;padding:9px 11px;margin-bottom:8px">'+friendAvatar({name:q.name||"?"},36,false,true)+'<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+coachEsc(q.name||"Unbekannt")+'</div><div style="font-size:11.5px;color:var(--muted);margin-top:1px">wartet auf Antwort</div></div><span onclick="friendReqCancel(\''+gtEsc(String(q.id))+'\');frReqPopSoon()" style="font-size:12px;color:var(--muted);font-weight:700;cursor:pointer;padding:6px">Zurückziehen</span></div>';
+    });
+  }
+  return h;
+}
+function frReqPopOpen(){frPopOpen(frReqPopHtml(),"freq");}
+function frReqPopSoon(){setTimeout(gbReqPopRefresh,50);setTimeout(gbReqPopRefresh,1500);}
 function friendSheetClose(){var o=document.getElementById("fr-sheet");if(o){var pp=document.getElementById("fr-pop");if(pp&&pp.getAttribute("data-kind")==="me"){window.__stMe=null;window.__stNew=null;}o.remove();}}
 function frPopOpen(html,kind,anchor){
   friendSheetClose();
@@ -11205,7 +11228,7 @@ function frPopOpen(html,kind,anchor){
 function friendSheetOpen(){
   var myFc=(csRaw("cloudProfile",{})||{}).friend_code||"";
   if(!myFc&&window.__STRIVE_NO_CLOUD)myFc="FR-DEMO7";
-  frPopOpen(friendCodeBanner(myFc,true),"friends");
+  frPopOpen(friendCodeBanner(myFc,true),"friends","fr-qr");
 }
 function gbHeadIcon(kind){
   var n=gbConn(kind).inc.length,col=gbAccent(kind);
@@ -11235,7 +11258,7 @@ function gbReqPopHtml(kind){
   return h;
 }
 function gbReqPopOpen(kind){frPopOpen(gbReqPopHtml(kind),kind);}
-function gbReqPopRefresh(){var pp=document.getElementById("fr-pop");if(!pp)return;var k=pp.getAttribute("data-kind");if(k!=="buddy"&&k!=="date")return;var i=document.getElementById("fr-pop-in");if(i)i.innerHTML=gbReqPopHtml(k);}
+function gbReqPopRefresh(){var pp=document.getElementById("fr-pop");if(!pp)return;var k=pp.getAttribute("data-kind");var i=document.getElementById("fr-pop-in");if(!i)return;if(k==="freq")i.innerHTML=frReqPopHtml();else if(k==="buddy"||k==="date")i.innerHTML=gbReqPopHtml(k);}
 function gbReqPopSoon(){setTimeout(gbReqPopRefresh,250);setTimeout(gbReqPopRefresh,1500);}
 var FR_ADD_ICON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1M19 8v6M16 11h6"/></svg>';
 function frIconBtn(svg,onclick,id,label){return '<div'+(id?' id="'+id+'"':'')+' onclick="'+onclick+'" aria-label="'+label+'" style="position:relative;width:40px;height:40px;border-radius:11px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--text);cursor:pointer;flex-shrink:0;transition:color 0.15s">'+svg.replace('width="15" height="15"','width="18" height="18"')+'</div>';}
@@ -11247,9 +11270,7 @@ function friendCodeBanner(myFc,online){
   var r=frReqs(),nIn=r.incoming.length,nOut=r.outgoing.length;
   var h='<div id="fr-banner">';
   h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">';
-  if(nIn||nOut){
-    h+='<div onclick="friendSheetClose();friendReqsOpen()" style="display:flex;align-items:center;gap:8px;cursor:pointer"><div style="position:relative;width:40px;height:40px;border-radius:11px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--text)">'+FR_ADD_ICON+(nIn?'<div style="position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--accent);color:#111;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #1e1e24">'+nIn+'</div>':'')+'</div><div style="font-size:12px;font-weight:700;color:var(--muted)">Anfragen</div></div>';
-  } else h+='<div style="'+lab+'">Freunde verbinden</div>';
+  h+='<div style="'+lab+'">Freunde verbinden</div>';
   h+='<div onclick="friendSheetClose()" style="width:30px;height:30px;border-radius:50%;background:var(--card2);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer">\u2715</div></div>';
   h+='<div style="'+lab+';margin-bottom:6px">Dein Freundescode</div>';
   if(myFc){
