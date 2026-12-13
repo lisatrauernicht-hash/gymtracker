@@ -614,7 +614,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
 </div>
 
 <div class="screen" id="screen-mycoach">
-  <div class="nav-back" onclick="showScreen('cal');setNav('cal')" style="margin-bottom:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+  <div class="nav-back" onclick="openSettingsPage()" style="margin-bottom:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
   <div id="mycoach-content"></div>
 </div>
 
@@ -10486,7 +10486,7 @@ function renderSettingsPage(){
   function ic(n,s){return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+P[n]+'</svg>';}
   function tile(icon,t,s,act,hl,wide,badge,bcol){
     return '<div onclick="'+act+'" style="'+(wide?'grid-column:1/-1;height:96px;':'height:118px;')+'background:'+(hl?'linear-gradient(145deg,#26300d,var(--card))':'var(--card)')+';border:'+(hl?'1.5px solid var(--accent)':'0.5px solid var(--border)')+';border-radius:18px;padding:16px 14px;display:flex;flex-direction:column;justify-content:space-between;position:relative;cursor:pointer;box-sizing:border-box">'
-      +'<div style="display:flex;justify-content:space-between;align-items:flex-start;color:'+(hl?'var(--accent)':'var(--text)')+'">'+ic(icon,24)+(badge?'<div style="min-width:20px;height:20px;border-radius:10px;background:'+(bcol||'var(--accent)')+';color:#111;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px">'+badge+'</div>':'')+'</div>'
+      +'<div style="display:flex;justify-content:space-between;align-items:flex-start;color:'+(hl?'var(--accent)':'var(--text)')+'">'+ic(icon,24)+(badge&&String(badge).charAt(0)==="<"?badge:badge?'<div style="min-width:20px;height:20px;border-radius:10px;background:'+(bcol||'var(--accent)')+';color:#111;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px">'+badge+'</div>':'')+'</div>'
       +'<div><div style="font-size:14.5px;font-weight:800">'+t+'</div><div style="font-size:10.5px;color:var(--muted);margin-top:3px">'+s+'</div></div></div>';
   }
   function lrow(icon,t,s,right,act,first){
@@ -10514,7 +10514,10 @@ function renderSettingsPage(){
   var frq=frReqCount();var frm=0;try{frm=fcUnreadTotal();}catch(e){}
   var gbb=0;try{gbb=gbBadge();}catch(e){}
   var frSubT=gbb&&!frm&&!frq?(gbb===1?"1 Neuigkeit bei Gym Buddies":gbb+" Neuigkeiten bei Gym Buddies"):frm?(frm===1?"1 neue Nachricht":frm+" neue Nachrichten"):frq?(frq===1?"1 neue Anfrage":frq+" neue Anfragen"):live?live+" gerade aktiv":"Aktivit\u00e4t deiner Freunde";
-  h+=tile("friends","Freunde",frSubT,"window.__friendDetail=null;renderFriends();showScreen(\'friends\');setNav(\'settings\')",false,false,(frq+frm+gbb)||"");
+  var frB=[[frq+frm,'var(--accent)']];try{if(gbOn()){var gbd=gbData();frB.push([gbBadgeKind("buddy",gbd),GB_BLUE]);if(gbDateOn())frB.push([gbBadgeKind("date",gbd),GB_PINK]);}}catch(e){}
+  var frBH=frB.filter(function(x){return x[0];}).map(function(x){return '<div style="min-width:20px;height:20px;box-sizing:border-box;border-radius:10px;background:'+x[1]+';color:#111;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px">'+x[0]+'</div>';}).join("");
+  if(frBH)frBH='<div style="display:flex;gap:4px">'+frBH+'</div>';
+  h+=tile("friends","Freunde",frSubT,"window.__friendDetail=null;renderFriends();showScreen(\'friends\');setNav(\'settings\')",false,false,frBH);
   if(c)h+=tile("chat","Mein Coach",u?(u===1?"1 neue Nachricht":u+" neue Nachrichten"):"Chat, Pläne & InBody","renderMyCoach();showScreen(\'mycoach\')",false,true,u||"","#89CFF0");
   else h+=tile("link","Mein Coach","Mit Code verbinden","settingsConnectToggle()",!!window.__settingsConnect,true);
   h+='</div>';
@@ -11027,7 +11030,7 @@ function frReqPopSoon(){setTimeout(gbReqPopRefresh,50);setTimeout(gbReqPopRefres
 function friendSheetClose(){var o=document.getElementById("fr-sheet");if(o){var pp=document.getElementById("fr-pop");if(pp&&pp.getAttribute("data-kind")==="me"){window.__stMe=null;window.__stNew=null;}o.remove();}}
 function frPopOpen(html,kind,anchor){
   friendSheetClose();
-  var key=document.getElementById(anchor||"fr-key");var kr=key?key.getBoundingClientRect():{left:120,width:36,bottom:100};
+  var key=(anchor&&typeof anchor==="object")?anchor:document.getElementById(anchor||"fr-key");var kr=key?key.getBoundingClientRect():{left:120,width:36,bottom:100};
   var top=Math.round(kr.bottom+12),ax=Math.round(kr.left+kr.width/2-12-7);
   var o=document.createElement("div");o.id="fr-sheet";
   o.style.cssText="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,0.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity 0.18s ease";
@@ -11575,12 +11578,12 @@ function gbTabHtml(kind){
   var stH='';
   if(!pink){
     var open=c.status==="open"&&c.open&&c.open.at&&c.open.at>Date.now()-3*3600000;
-    stH=stChip("gbSetStatus(\'available\')",stDot(vis)+(vis?'Verf\u00fcgbar':'Unsichtbar'),vis&&!open,false)
+    stH=stChip("gbAvailTap()",stDot(vis)+(vis?'Verf\u00fcgbar':'Unsichtbar'),vis&&!open,false)
       +stChip("gbOpenTrainingAsk()",open?'<span style="overflow:hidden;text-overflow:ellipsis">'+gtEsc(gbWhen(c.open.at)+(c.open.place?' \u00b7 '+c.open.place:''))+'</span>':'+ Offenes Training',open,true);
   } else {
     var dp=c.dprof||{};var sk={female:"Frauen",male:"M\u00e4nner",all:"Alle"}[dp.seek||"all"];
     stH=stChip("gbToggleVisible(\'date\');renderFriends()",stDot(vis)+(vis?'Sichtbar':'Unsichtbar'),vis,false)
-      +stChip("gbOpenProfileEdit(\'date\')",sk+' \u00b7 '+(dp.amin||18)+'\u2013'+(dp.amax||45),false,true);
+      +stChip("gbDatePrefOpen(this)",sk+' \u00b7 '+(dp.amin||18)+'\u2013'+(dp.amax||45),false,true);
   }
   stH='<div style="position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;z-index:5">'+stH+'</div>';
   // Karten-Vorschau
@@ -11625,6 +11628,32 @@ function gbRefresh(){
   try{var ex=document.getElementById("screen-extras");if(ex&&ex.classList.contains("active"))gbRenderExtras();}catch(e){}
 }
 // Status
+function gbAvailTap(){
+  var c=gbCfg();var open=c.status==="open"&&c.open&&c.open.at&&c.open.at>Date.now()-3*3600000;
+  if(open&&c.visible!==false){gbSetStatus("available");return;}
+  gbToggleVisible("buddy");renderFriends();
+}
+function gbDatePrefOpen(el){
+  var dp=gbCfg().dprof||{};window.__dpref={seek:dp.seek||"all",amin:dp.amin||18,amax:dp.amax||45};
+  frPopOpen(gbDatePrefHtml(),"dpref",el);
+}
+function gbDatePrefHtml(){
+  var s=window.__dpref||{seek:"all",amin:18,amax:45};
+  var lab='font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase';
+  var sk=[["female","Frauen"],["male","M\u00e4nner"],["all","Alle"]];
+  var ni='width:68px;box-sizing:border-box;background:var(--card2);border:none;border-radius:10px;padding:9px 10px;font-size:15px;color:var(--text);font-family:inherit;outline:none;text-align:center';
+  var h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><div style="'+lab+'">Wen ich sehe</div><div onclick="friendSheetClose()" style="width:30px;height:30px;border-radius:50%;background:var(--card2);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer">\u2715</div></div>';
+  h+='<div style="display:flex;gap:7px;margin-bottom:16px">'+sk.map(function(x){return gbChip(x[1],s.seek===x[0],"window.__dpref.seek=\'"+x[0]+"\';gbDatePrefRefresh()",GB_PINK);}).join("")+'</div>';
+  h+='<div style="'+lab+';margin-bottom:8px">Alter</div><div style="display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--muted);margin-bottom:16px">von <input type="number" inputmode="numeric" min="18" max="99" value="'+s.amin+'" onchange="window.__dpref.amin=Math.min(99,Math.max(18,parseInt(this.value)||18))" style="'+ni+'"> bis <input type="number" inputmode="numeric" min="18" max="99" value="'+s.amax+'" onchange="window.__dpref.amax=Math.min(99,Math.max(18,parseInt(this.value)||99))" style="'+ni+'"> Jahre</div>';
+  h+=gbBtn("Speichern","gbDatePrefSave()",GB_PINK);
+  return h;
+}
+function gbDatePrefRefresh(){var i=document.getElementById("fr-pop-in");if(i)i.innerHTML=gbDatePrefHtml();}
+function gbDatePrefSave(){
+  var s=window.__dpref;if(!s)return;var ae=document.activeElement;if(ae&&ae.blur)ae.blur();
+  var c=gbCfg();var dp=c.dprof||{};dp.seek=s.seek;dp.amin=Math.min(s.amin,s.amax);dp.amax=Math.max(s.amin,s.amax);c.dprof=dp;gbCfgSave(c,true);
+  window.__dpref=null;friendSheetClose();renderFriends();try{gbRefresh();}catch(e){}
+}
 function gbSetStatus(s){
   var c=gbCfg();
   if(c.visible===false){c.visible=true;}
