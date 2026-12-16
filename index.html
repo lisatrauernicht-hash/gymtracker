@@ -3521,8 +3521,43 @@ function openYearView(){
   if(typeof breakSelectMode!=="undefined"&&breakSelectMode)return;
   yearViewY=curYear;
   var ov=document.getElementById("year-ov");
-  if(!ov){ov=document.createElement("div");ov.id="year-ov";ov.style.cssText="position:fixed;inset:0;z-index:500;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--safe-top,0px) + 18px) 18px calc(var(--safe-bottom,0px) + 30px)";document.body.appendChild(ov);}
+  if(!ov){ov=document.createElement("div");ov.id="year-ov";ov.style.cssText="position:fixed;inset:0;z-index:500;touch-action:pan-y;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--safe-top,0px) + 18px) 18px calc(var(--safe-bottom,0px) + 30px)";document.body.appendChild(ov);yearPinchInit(ov);}
   yearRender();
+}
+/* Mit zwei Fingern zoomen: aufziehen = in den Monat hinein, zusammenziehen = zurück zur Jahresübersicht */
+function yearZoomTo(m){
+  yearZoom=!!m;yearRender();var ov=document.getElementById("year-ov");if(!ov)return;
+  if(m){var el=ov.querySelector('[data-ym="'+m+'"]');if(el)ov.scrollTop=el.offsetTop-70;}else ov.scrollTop=0;
+}
+function yearPinchInit(ov){
+  var pz=null;
+  function dist(t){var dx=t[0].clientX-t[1].clientX,dy=t[0].clientY-t[1].clientY;return Math.sqrt(dx*dx+dy*dy);}
+  function monthAt(x,y){var el=document.elementFromPoint(x,y);while(el&&el!==ov){if(el.dataset&&el.dataset.ym)return +el.dataset.ym;el=el.parentElement;}return 0;}
+  function grid(){return document.getElementById("year-grid");}
+  function reset(){var g=grid();if(g){g.style.transition="transform .18s";g.style.transform="";setTimeout(function(){if(g)g.style.transition="";},200);}}
+  ov.addEventListener("touchstart",function(ev){
+    if(ev.touches.length===2){var t=ev.touches;var cx=(t[0].clientX+t[1].clientX)/2,cy=(t[0].clientY+t[1].clientY)/2;
+      var g=grid();var r=g?g.getBoundingClientRect():{left:0,top:0};
+      pz={d0:dist(t),m:monthAt(cx,cy)||monthAt(t[0].clientX,t[0].clientY)||((new Date()).getMonth()+1),done:false};
+      if(g){g.style.transformOrigin=(cx-r.left)+"px "+(cy-r.top)+"px";g.style.transition="";}
+    }
+  },{passive:true});
+  ov.addEventListener("touchmove",function(ev){
+    if(!pz||ev.touches.length!==2)return;ev.preventDefault();if(pz.done)return;
+    var sc=dist(ev.touches)/pz.d0;var g=grid();
+    if(!yearZoom){if(g)g.style.transform="scale("+Math.max(1,Math.min(sc,2.2))+")";if(sc>1.35){pz.done=true;if(g)g.style.transform="";yearZoomTo(pz.m);}}
+    else{if(g)g.style.transform="scale("+Math.min(1,Math.max(sc,0.6))+")";if(sc<0.75){pz.done=true;if(g)g.style.transform="";yearZoomTo(0);}}
+  },{passive:false});
+  function end(ev){if(pz&&(!ev.touches||ev.touches.length<2)){if(!pz.done)reset();pz=null;}}
+  ov.addEventListener("touchend",end,{passive:true});ov.addEventListener("touchcancel",end,{passive:true});
+  /* iPhone: eigenes Zoomen der Seite verhindern */
+  ov.addEventListener("gesturestart",function(e){e.preventDefault();});
+  ov.addEventListener("gesturechange",function(e){e.preventDefault();});
+  /* Computer: Zoomen auf dem Trackpad bzw. Strg + Mausrad */
+  var wAcc=0,wT=null;
+  ov.addEventListener("wheel",function(ev){if(!ev.ctrlKey)return;ev.preventDefault();wAcc+=ev.deltaY;clearTimeout(wT);wT=setTimeout(function(){wAcc=0;},250);
+    if(!yearZoom&&wAcc<-40){wAcc=0;yearZoomTo(monthAt(ev.clientX,ev.clientY)||((new Date()).getMonth()+1));}
+    else if(yearZoom&&wAcc>40){wAcc=0;yearZoomTo(0);}},{passive:false});
 }
 function closeYearView(){var ov=document.getElementById("year-ov");if(ov)ov.remove();try{renderCalendar();}catch(e){}}
 function yearStep(d){yearViewY+=d;yearRender();}
@@ -3555,7 +3590,7 @@ function yearRender(){
   var yb=br.filter(function(b){return b.from.slice(0,4)<=String(y)&&b.to.slice(0,4)>=String(y);}).sort(function(a,b){return a.from.localeCompare(b.from);});
   function f(x){var q=x.split("-");return q[2]+"."+q[1]+".";}
   var list='<div style="margin-top:18px">'+yb.map(function(b){var n=Math.round((new Date(b.to)-new Date(b.from))/86400000)+1;var c=b.type==="sick"?"#E07B39":"#5B9BF0";return '<div style="display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:0.5px solid var(--border);font-size:13px"><div style="width:8px;height:8px;border-radius:50%;background:'+c+'"></div><div style="flex:1;font-weight:600">'+f(b.from)+' – '+f(b.to)+'</div><div style="color:var(--muted);font-size:12px">'+n+' '+(n===1?'Tag':'Tage')+' · '+(b.type==="sick"?"Krank":"Urlaub")+'</div></div>';}).join("")+'</div>';
-  var hint='<div style="text-align:center;font-size:11.5px;color:var(--muted2);margin:14px 0 0">Lange auf einen Tag drücken und ziehen für Urlaub oder Krankheit'+(yearZoom?'':'<br>Lupe oben rechts: größer zum bequemen Bearbeiten')+'</div>';
+  var hint='<div style="text-align:center;font-size:11.5px;color:var(--muted2);margin:14px 0 0">Lange auf einen Tag drücken und ziehen für Urlaub oder Krankheit'+(yearZoom?'<br>Mit zwei Fingern zusammenziehen: zurück zur Jahresübersicht':'<br>Mit zwei Fingern auf einen Monat aufziehen zum Vergrößern')+'</div>';
   ov.innerHTML=h+sum+grid+hint+list;
   yearLpInit(document.getElementById("year-grid"));
 }
