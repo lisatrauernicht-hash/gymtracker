@@ -431,7 +431,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
 
 <div class="screen" id="screen-day">
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
-    <button class="sess-back" onclick="showScreen('cal');setNav('cal')">&#8249;</button>
+    <button class="sess-back" onclick="dayBack()">&#8249;</button>
     <div style="flex:1"><div style="font-size:17px;font-weight:700" id="day-title"></div><div style="font-size:12px;color:var(--muted)" id="day-sub"></div></div>
   </div>
   <div id="day-coach"></div>
@@ -628,7 +628,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
 </div>
 
 <div class="screen" id="screen-friends">
-  <div id="fr-back" class="nav-back" onclick="openSettingsPage()" style="margin-bottom:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+  <div id="fr-back" class="nav-back" onclick="navBackFrom('friends',openSettingsPage)" style="margin-bottom:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
   <div id="fr-head" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
     <div style="display:flex;align-items:center;gap:10px"><div class="heading">Freunde</div><div id="fr-icons" style="display:flex;align-items:center"></div></div>
     <div id="fr-me"></div>
@@ -654,7 +654,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
 
 <div class="screen" id="screen-day-review">
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
-    <button class="sess-back" onclick="showScreen('cal');setNav('cal')">&#8249;</button>
+    <button class="sess-back" onclick="dayBack()">&#8249;</button>
     <div style="flex:1"><div style="font-size:17px;font-weight:700;color:var(--crt)" id="dr-title"></div><div style="font-size:12px;color:var(--crm)" id="dr-sub"></div></div>
   </div>
   <div style="background:#1a1a1f;border-radius:14px;border:0.5px solid var(--crb);padding:14px;margin-bottom:12px">
@@ -3680,7 +3680,40 @@ function initApp(){
   setTimeout(function(){try{mqMaybeShow(false);}catch(e){}},900);
 }
 
+// ===== Zurueck-Verlauf: Zurueck fuehrt immer dahin, wo man herkam =====
+function navCurScreen(){var a=document.querySelector(".screen.active");return a?a.id.replace(/^screen-/,""):null;}
+function navCurNav(){var l=document.querySelectorAll(".nav-item.active");for(var i=0;i<l.length;i++){if(l[i].id&&l[i].id.indexOf("nav-")===0)return l[i].id.slice(4);}return "";}
+function navShow(scr,nav){
+  window.__navBacking=true;
+  try{
+    if(scr==="settings"){openSettingsPage();}
+    else{
+      if(scr==="cal"){try{renderCalendar();}catch(e){}}
+      else if(scr==="friends"){try{renderFriends();}catch(e){}}
+      else if(scr==="mycoach"){try{renderMyCoach();}catch(e){}}
+      showScreen(scr);try{setNav(nav||"");}catch(e){}
+    }
+  }catch(e){}
+  window.__navBacking=false;
+}
+function navBackFrom(id,fallback){
+  var f=window.__navFrom&&window.__navFrom[id];
+  if(window.__navFrom)delete window.__navFrom[id];
+  var ok=f&&f.scr&&f.scr!==id&&!/^(session|ob-|day-review$)/.test(f.scr)&&document.getElementById("screen-"+f.scr);
+  if(id==="day"&&f&&f.scr==="day-review")ok=false;
+  if(ok){navShow(f.scr,f.nav);return;}
+  if(fallback)fallback();
+}
+function dayBack(){
+  var r=window.__dayRet;window.__dayRet=null;
+  if(r){
+    window.__friendDetail=r.id;window.__frReqView=!!r.frReq;window.__friendFromChat=r.fromChat||null;window.__gtInviteAfter=null;
+    navShow("friends","settings");return;
+  }
+  navBackFrom(navCurScreen()||"day",function(){showScreen("cal");setNav("cal");});
+}
 function showScreen(id){
+  try{var prevS=navCurScreen();if(prevS&&prevS!==id&&!window.__navBacking){window.__navFrom=window.__navFrom||{};window.__navFrom[id]={scr:prevS,nav:navCurNav(),direct:id==="mycoach"?(window.__mcView||null):null};}}catch(e){}
   try{if(window.__gbMap&&id!=="friends")gbMapClose();}catch(e){}
   if(id!=="session"&&curTag&&curData){try{localStorage.setItem("ts_draft",JSON.stringify({date:selDate,tag:curTag,data:curData,bauch:bauchDone,wasser:waterLiter,periode:periodeDone}));}catch(e){}}
   document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("active");s.style.display="none";});
@@ -3957,6 +3990,7 @@ function renderDayActivity(){
   el.innerHTML=h;
 }
 function openDay(date){
+  window.__dayRet=null;
   var t=today();selDate=date;
   if(date<t){openDayReview(date);}
   else{document.getElementById("day-title").textContent=fmtLong(date);var p=date.split("-");document.getElementById("day-sub").textContent=p[2]+". "+MONTHS[p[1]-1]+" "+p[0];showScreen("day");try{mcDayCoachRender(date);}catch(e){}renderDayScreen();scrollScreenTop("day");}
@@ -4132,6 +4166,7 @@ function restCalendarDay(ds){
 }
 
 function startSession(tag){
+  window.__dayRet=null;
   isEditMode=false;editKey=null;
   curTag=tag;var plan=PLAN[tag];curData={};
   curExNotes=[];
@@ -6274,7 +6309,7 @@ function coachActive(){return localStorage.getItem("coachMode")==="1";}
 function coachUnread(c){return c.chat.filter(function(m){return m.from!=="coach"&&!m.seen;}).length;}
 function coachUnreadTotal(){var n=0;coachClients.forEach(function(c){n+=coachUnread(c);});return n;}
 window.__coachArea=null;window.__coachClient=null;window.__coachClientTab=null;window.__coachMg=null;window.__coachMgList=false;window.__coachTplPick=false;window.__coachNewClient=false;window.__coachImport=false;window.__coachImportPreview=null;window.__coachDelArm=null;window.__coachSearch="";window.__coachTplAssign=null;window.__coachMealEdit=null;window.__coachMealAssign=null;window.__coachApptForm=false;
-function openCoach(){try{var meO=authCurrent();if(meO&&meO.role==="coach"&&localStorage.getItem("coachMode")!=="1")localStorage.setItem("coachMode","1");}catch(e){}document.getElementById("coach-overlay").style.display="flex";window.__coachArea=null;window.__coachClient=null;window.__coachNewClient=false;window.__coachSearch="";window.__coachDelArm=null;renderCoach();}
+function openCoach(){window.__coachFromChat=null;try{var meO=authCurrent();if(meO&&meO.role==="coach"&&localStorage.getItem("coachMode")!=="1")localStorage.setItem("coachMode","1");}catch(e){}document.getElementById("coach-overlay").style.display="flex";window.__coachArea=null;window.__coachClient=null;window.__coachNewClient=false;window.__coachSearch="";window.__coachDelArm=null;renderCoach();}
 function closeCoach(){
   document.getElementById("coach-overlay").style.display="none";
   try{
@@ -6388,7 +6423,7 @@ function coachProReqDone(id){
   window.__rawStorage.setItem("coachProRequests",JSON.stringify(prq));
   renderCoach();
 }
-function coachSetArea(a){window.__coachArea=a;window.__coachClient=null;window.__coachNewClient=false;window.__coachDelArm=null;window.__coachTplAssign=null;window.__coachMealEdit=null;window.__coachMealAssign=null;window.__coachApptForm=false;window.__coachKommChat=null;window.__coachCalDay=null;window.__coachEinstPage=null;window.__coachFromKomm=null;window.__coachFromMahl=null;window.__coachDocNew=false;window.__coachMealNew=false;window.__coachApptNew=false;window.__coachClientCal=false;window.__coachInvNew=false;window.__coachFinOpen=false;window.__coachFinMonth=null;window.__coachInvMonth=null;window.__coachDocNewC=false;window.__coachHub=null;window.__coachApptOpen=null;window.__coachTplNew=false;window.__coachTplOpen=null;window.__coachMealPage=null;window.__coachMealItemNew=false;window.__coachMealDone=null;renderCoach();}
+function coachSetArea(a){window.__coachFromChat=null;window.__coachArea=a;window.__coachClient=null;window.__coachNewClient=false;window.__coachDelArm=null;window.__coachTplAssign=null;window.__coachMealEdit=null;window.__coachMealAssign=null;window.__coachApptForm=false;window.__coachKommChat=null;window.__coachCalDay=null;window.__coachEinstPage=null;window.__coachFromKomm=null;window.__coachFromMahl=null;window.__coachDocNew=false;window.__coachMealNew=false;window.__coachApptNew=false;window.__coachClientCal=false;window.__coachInvNew=false;window.__coachFinOpen=false;window.__coachFinMonth=null;window.__coachInvMonth=null;window.__coachDocNewC=false;window.__coachHub=null;window.__coachApptOpen=null;window.__coachTplNew=false;window.__coachTplOpen=null;window.__coachMealPage=null;window.__coachMealItemNew=false;window.__coachMealDone=null;renderCoach();}
 function coachHome(){coachSetArea(null);}
 function coachClientSetTab(t){
   if(t==="trainingHub"||t==="verwaltung"){window.__coachHub=t;}
@@ -8048,6 +8083,8 @@ function renderCoachClient(el,c){
     h+=coachBack("Ern\u00e4hrungspl\u00e4ne","window.__coachClient=null;window.__coachClientTab=null;window.__coachFromMahl=null;coachSetArea(\'mahl\')");
   } else if(tab){
     h+=coachBack(coachEsc(c.name),"window.__coachClientTab=null;window.__coachFromMahl=null;window.__coachTplPick=false;renderCoach()");
+  } else if(window.__coachFromChat&&String(window.__coachFromChat.id)===String(c.id)){
+    h+=coachBack("Chat","coachBackToChat()");
   } else if(window.__coachFromKomm===c.id){
     h+=coachBack("Chat","window.__coachClient=null;window.__coachFromKomm=null;window.__coachArea=\'komm\';window.__coachKommChat="+c.id+";renderCoach()");
   } else {
@@ -9416,8 +9453,17 @@ function friendChatWhen(m){
   if(d===today())return chatTime(m);
   return chatDayLabel(d);
 }
-function friendOpen(id){window.__frDayOpen=null;window.__friendDetail=String(id);window.__friendNew=false;renderFriends();}
-function friendClose(){window.__friendDetail=null;renderFriends();}
+function friendOpen(id){if(window.__friendFromChat&&String(window.__friendFromChat.id)!==String(id))window.__friendFromChat=null;window.__frDayOpen=null;window.__friendDetail=String(id);window.__friendNew=false;renderFriends();}
+function friendClose(){var fc=window.__friendFromChat;if(fc&&String(fc.id)===String(window.__friendDetail)){friendBackToChat();return;}window.__friendFromChat=null;window.__friendDetail=null;renderFriends();}
+// Profil wurde aus dem Chat geoeffnet: Zurueck fuehrt wieder in den Chat (wie bei WhatsApp)
+function friendBackToChat(){
+  var fc=window.__friendFromChat;window.__friendFromChat=null;if(!fc)return;
+  var b=fc.base||{};
+  window.__friendDetail=b.detail||null;window.__frReqView=!!b.frReq;
+  try{renderFriends();}catch(e){}
+  if(b.scr&&b.scr!=="friends")navShow(b.scr,b.nav);else{try{setNav(b.nav||"settings");}catch(e){}}
+  chatOpen("friend",String(fc.id));
+}
 function friendDetailHtml(f){
   var live=friendLive(f);
   var h='<div class="nav-back" onclick="friendClose()" style="margin-bottom:18px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>';
@@ -9427,7 +9473,7 @@ function friendDetailHtml(f){
   h+='<div style="font-size:22px;font-weight:800;letter-spacing:-0.4px;margin-top:12px">'+coachEsc(f.name)+'</div>';
   h+='<div style="font-size:12px;color:'+(live?'#3ECF5A':'var(--muted)')+';margin-top:3px;font-weight:'+(live?'700':'400')+'">'+(live?'Trainiert gerade':coachEsc(f.last||""))+'</div>';
   h+='</div>';
-  if(fcCan(f)){
+  if(fcCan(f)&&!(window.__friendFromChat&&String(window.__friendFromChat.id)===String(f.id))){
     var fcU2=fcUnread(f.id),fcL2=fcLast(f.id);
     h+='<div onclick="friendChatOpen(\''+gtEsc(String(f.id))+'\')" style="display:flex;align-items:center;gap:12px;background:var(--card);border:'+(fcU2?'1.5px solid var(--accent)':'0.5px solid var(--border)')+';border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer">';
     h+='<div style="width:36px;height:36px;border-radius:11px;background:rgba(200,241,53,0.16);color:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v10H8l-4 3z"/><path d="M8 10h8M8 13h5"/></svg></div>';
@@ -9520,9 +9566,11 @@ function friendInvite(id){
 }
 function friendStartAndInvite(id){
   window.__gtInviteAfter={id:String(id),t:Date.now()};
+  var ret={id:String(id),fromChat:window.__friendFromChat,frReq:window.__frReqView};
   window.__friendDetail=null;
   try{setNav("cal");}catch(e){}
   openDay(today());
+  window.__dayRet=ret;
 }
 var STRIVE_SB_URL="https://utixhneppryxxddsufyz.supabase.co";
 var STRIVE_SB_KEY="sb_publishable_gedsNDRdUkBhSXa_L72qYg_bK4I5ygI";
@@ -11009,10 +11057,19 @@ function chatClose(){
 function chatHeadTap(){
   var r=window.__chat;if(!r)return;
   if(r.role==="buddy"||r.role==="date"){gbProfileOpen(r.role,r.id);return;}
-  if(r.role==="friend"){var fid=r.id;chatClose();try{friendOpen(fid);showScreen("friends");setNav("settings");}catch(e){}return;}
+  if(r.role==="friend"){var fid=r.id;var base={scr:navCurScreen(),nav:navCurNav(),detail:window.__friendDetail,frReq:window.__frReqView};chatClose();try{friendOpen(fid);window.__friendFromChat={id:String(fid),base:base};renderFriends();window.__navBacking=true;showScreen("friends");window.__navBacking=false;setNav("settings");}catch(e){window.__navBacking=false;}return;}
   if(r.role!=="coach")return;
-  var id=r.id;chatClose();
+  var id=r.id;var cbase={area:window.__coachArea,client:window.__coachClient,tab:window.__coachClientTab,komm:window.__coachKommChat,fromKomm:window.__coachFromKomm};chatClose();
+  window.__coachFromChat={id:id,base:cbase};
   try{window.__coachKommChat=null;coachOpenClient(id);}catch(e){}
+}
+// Kundenprofil wurde aus dem Vollbild-Chat geoeffnet: Zurueck fuehrt wieder in den Chat
+function coachBackToChat(){
+  var fc=window.__coachFromChat;window.__coachFromChat=null;if(!fc)return;
+  var b=fc.base||{};
+  window.__coachArea=b.area||null;window.__coachClient=b.client||null;window.__coachClientTab=b.tab||null;window.__coachKommChat=b.komm||null;window.__coachFromKomm=b.fromKomm||null;
+  try{renderCoach();}catch(e){}
+  chatOpen("coach",fc.id);
 }
 function chatRec(){
   var r=window.__chat;if(!r)return null;
@@ -11531,7 +11588,7 @@ function mcDayCoachRender(ds){
   var a=[];try{a=mcCalAppts().filter(function(x){return x.date===ds;});}catch(e){}
   el.innerHTML=a.map(function(x){return mcCalCard(x,x.date===today());}).join("");mcCalSwipe(el);
 }
-function mcBack(){if(window.__mcView==="day"||window.__mcView==="mealday"){window.__mcView=window.__mcView==="day"?"plans":"meal";renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}return;}if(window.__mcView){window.__mcView=null;renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}}else openSettingsPage();}
+function mcBack(){if(window.__mcView==="day"||window.__mcView==="mealday"){window.__mcView=window.__mcView==="day"?"plans":"meal";renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}return;}var nf=window.__navFrom&&window.__navFrom.mycoach;if(window.__mcView&&nf&&nf.direct===window.__mcView&&nf.scr&&nf.scr!=="settings"){window.__mcView=null;navBackFrom("mycoach",openSettingsPage);return;}if(window.__mcView){window.__mcView=null;renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}}else navBackFrom("mycoach",openSettingsPage);}
 function mcOpen(v){window.__mcView=v;renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}}
 function mcAddDay(i){
   var c=myCoachClient();var d=mcDays(c)[i];if(!d)return;
@@ -11864,17 +11921,54 @@ function chooseProfile(w){
 })();
 </script>
 <script>
+// ===== Chat: vom linken Rand nach rechts wischen schiebt den Chat weg (wie bei WhatsApp) =====
+function chatSwipeOwns(x,y){
+  try{if(!chatIsOpen())return false;var c=document.getElementById("chat-full");var h=document.elementFromPoint(Math.max(1,x),y);
+    return !!(h&&c.contains(h));}catch(e){return false;}
+}
+(function(){
+  var sx=0,sy=0,st=0,on=false,moving=false,el=null,shade=null,W=0;
+  function under(){if(shade)return shade;shade=document.createElement("div");shade.style.cssText="position:fixed;inset:0;z-index:319;background:#000;pointer-events:none;opacity:0;display:none";document.body.appendChild(shade);return shade;}
+  function reset(){if(!el)return;el.style.transition="";el.style.transform="";el.style.boxShadow="";if(shade){shade.style.display="none";shade.style.opacity="0";}}
+  document.addEventListener("touchstart",function(e){
+    on=false;moving=false;if(!e.touches||e.touches.length!==1)return;
+    var t=e.touches[0];if(t.clientX>32)return;
+    if(!chatSwipeOwns(t.clientX,t.clientY))return;
+    el=document.getElementById("chat-full");if(!el)return;
+    sx=t.clientX;sy=t.clientY;st=Date.now();W=window.innerWidth||360;on=true;
+  },{passive:true});
+  document.addEventListener("touchmove",function(e){
+    if(!on)return;var t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(!moving){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){on=false;return;}if(dx<8)return;moving=true;
+      try{var ci=document.getElementById("chat-full-input");if(ci)ci.blur();}catch(err){}
+      el.style.transition="none";el.style.boxShadow="-10px 0 30px rgba(0,0,0,0.45)";var s=under();s.style.display="block";}
+    var x=Math.max(0,dx);el.style.transform="translateX("+x+"px)";if(shade)shade.style.opacity=String(0.35*(1-x/W));
+  },{passive:true});
+  function end(e){
+    if(!on)return;on=false;if(!moving)return;moving=false;
+    var t=e.changedTouches&&e.changedTouches[0];var dx=t?t.clientX-sx:0;var v=dx/Math.max(1,Date.now()-st);
+    if(dx>W*0.33||(v>0.5&&dx>40)){
+      el.style.transition="transform .2s ease-out";el.style.transform="translateX("+W+"px)";if(shade){shade.style.transition="opacity .2s";shade.style.opacity="0";}
+      setTimeout(function(){reset();if(shade)shade.style.transition="";chatClose();},200);
+    }else{
+      el.style.transition="transform .18s ease-out";el.style.transform="translateX(0)";setTimeout(reset,190);
+    }
+  }
+  document.addEventListener("touchend",end,{passive:true});
+  document.addEventListener("touchcancel",function(e){if(on&&moving){on=false;moving=false;el.style.transition="transform .18s";el.style.transform="translateX(0)";setTimeout(reset,190);}on=false;},{passive:true});
+})();
 // ===== Zurueck-Wischen vom linken Rand (wie iPhone) =====
 (function(){
   var sx=0,sy=0,on=false,ind=null,target=null;
   function vis(el){var r=el.getBoundingClientRect();if(r.width<2||r.height<2)return false;var n=el;while(n&&n!==document){var cs=getComputedStyle(n);if(cs.display==="none"||cs.visibility==="hidden"||parseFloat(cs.opacity)===0)return false;n=n.parentNode;}
     var x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>innerWidth||y>innerHeight)return true;var h=document.elementFromPoint(x,y);return !!(h&&(h===el||el.contains(h)));}
-  function findTarget(){var l=document.querySelectorAll(".nav-back,.nav-back-x");for(var i=l.length-1;i>=0;i--){if(vis(l[i]))return l[i];}return null;}
+  function findTarget(){var l=document.querySelectorAll(".nav-back,.nav-back-x,.sess-back:not(#sess-back)");for(var i=l.length-1;i>=0;i--){if(vis(l[i]))return l[i];}return null;}
   function indicator(){if(ind)return ind;ind=document.createElement("div");ind.style.cssText="position:fixed;left:0;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;background:var(--accent);color:#111;display:flex;align-items:center;justify-content:center;z-index:99999;pointer-events:none;opacity:0;transform:translateX(-44px);transition:none";ind.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';document.body.appendChild(ind);return ind;}
   function hide(){if(!ind)return;ind.style.transition="transform .18s,opacity .18s";ind.style.opacity="0";ind.style.transform="translateX(-44px)";}
   document.addEventListener("touchstart",function(e){
     on=false;target=null;if(!e.touches||e.touches.length!==1)return;
     var t=e.touches[0];if(t.clientX>24)return;
+    if(chatSwipeOwns(t.clientX,t.clientY))return;
     target=findTarget();if(!target)return;
     sx=t.clientX;sy=t.clientY;on=true;var i=indicator();i.style.transition="none";i.style.top=sy+"px";
   },{passive:true});
