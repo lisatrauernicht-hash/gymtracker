@@ -20,7 +20,7 @@
 <link rel="manifest" href="demo.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="application-name" content="Strive">
-<script>/* Heller Modus */(function(){try{window.__themeLS=localStorage;var t=localStorage.getItem("appTheme")||"dark";if(t==="auto")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#f3f3f6":"#0f0f12");}catch(e){}})();</script>
+<script>/* Heller Modus */(function(){try{window.__themeLS=localStorage;var p=localStorage.getItem("appTheme")||"dark";var t=localStorage.getItem("appThemeLast")==="coach"?(localStorage.getItem("appThemeCoach")||p):p;if(t==="auto")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#f3f3f6":"#0f0f12");}catch(e){}})();</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
@@ -13844,9 +13844,12 @@ function stDemoPhotos(kind,p){
 </script>
 <script>/* Heller Modus: Umschalten */
 function themeStore(){return window.__themeLS||window.__rawStorage||localStorage;}
-function themeGet(){try{return themeStore().getItem("appTheme")||"dark";}catch(e){return "dark";}}
-function themeApply(){var t=themeGet();if(t==="auto")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#f3f3f6":"#0f0f12");}
-function themeSet(t){try{themeStore().setItem("appTheme",t);}catch(e){}themeApply();try{if(document.getElementById("screen-prefs").classList.contains("active"))renderSettingsPage();}catch(e){}try{var co=document.getElementById("coach-overlay");if(co&&co.style.display!=="none"&&typeof renderCoach==="function")renderCoach();}catch(e){}try{renderCalendar();}catch(e){}}
+/* Privat und Coach haben je eine eigene Einstellung */
+function themeIsCoach(){var co=document.getElementById("coach-overlay");return !!(co&&co.style.display&&co.style.display!=="none");}
+function themeKey(){return themeIsCoach()?"appThemeCoach":"appTheme";}
+function themeGet(){try{var st=themeStore(),p=st.getItem("appTheme")||"dark";return themeIsCoach()?(st.getItem("appThemeCoach")||p):p;}catch(e){return "dark";}}
+function themeApply(){try{themeStore().setItem("appThemeLast",themeIsCoach()?"coach":"privat");}catch(e){}var t=themeGet();if(t==="auto")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#f3f3f6":"#0f0f12");}
+function themeSet(t){try{themeStore().setItem(themeKey(),t);}catch(e){}themeApply();try{if(document.getElementById("screen-prefs").classList.contains("active"))renderSettingsPage();}catch(e){}try{var co=document.getElementById("coach-overlay");if(co&&co.style.display!=="none"&&typeof renderCoach==="function")renderCoach();}catch(e){}try{renderCalendar();}catch(e){}}
 function themeRowHTML(){
   var t=themeGet();
   function ic(k){if(k==="dark")return '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>';
@@ -13859,6 +13862,8 @@ function themeRowHTML(){
   return h+'</div>';
 }
 try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",function(){if(themeGet()==="auto")themeApply();});}catch(e){}
+/* Beim Wechsel zwischen Privat- und Coach-Bereich die jeweilige Darstellung anwenden */
+(function(){function hook(){var co=document.getElementById("coach-overlay");if(!co)return setTimeout(hook,300);var last=themeIsCoach();themeApply();new MutationObserver(function(){var now=themeIsCoach();if(now!==last){last=now;themeApply();}}).observe(co,{attributes:true,attributeFilter:["style"]});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",hook);else hook();})();
 </script>
 </body>
 </html>
