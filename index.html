@@ -8327,8 +8327,11 @@ function goalFocusSet(){
   if(userGoals){(userGoals.deficits||[]).forEach(function(m){f[m]=1;});(userGoals.prios||[]).forEach(function(m){f[m]=1;});}
   return f;
 }
-var GOAL_OPTIONS=[["muskel","Muskelaufbau"],["kraft","Kraftaufbau"],["definition","Abnehmen / Definition"],["fitness","Gesundheit / Fitness"]];
-function goalLabel(id){var o=GOAL_OPTIONS.filter(function(g){return g[0]===id;})[0];return o?o[1]:"";}
+var GOAL_OPTIONS=[["muskel","Muskelaufbau"],["kraft","Kraftaufbau"],["definition","Abnehmen / Definition"],["fitness","Gesundheit / Fitness"],["bodybuilding","Bodybuilding (Wettkampf)"]];
+// Bodybuilding-Klassen (Wettkampf), nach Geschlecht sortiert
+var BB_CLASSES={male:["Men's Physique","Classic Physique","Bodybuilding"],female:["Bikini","Wellness","Figure","Women's Physique"]};
+function goalLabel(id){var o=GOAL_OPTIONS.filter(function(g){return g[0]===id;})[0];if(!o)return "";if(id==="bodybuilding"&&userGoals&&userGoals.goal==="bodybuilding"&&userGoals.bbClass)return "Bodybuilding \u00b7 "+userGoals.bbClass;return o[1];}
+function goalBBClass(c){window.__goalDraft.bbClass=window.__goalDraft.bbClass===c?"":c;renderGoalStep();}
 function openGoals(){
   window.__goalStep=0;
   window.__goalDraft=userGoals?JSON.parse(JSON.stringify(userGoals)):{goal:null,deficits:[],prios:[],wish:""};
@@ -8369,6 +8372,18 @@ function renderGoalStep(){
       h+='<div onclick="window.__goalDraft.goal=\''+g[0]+'\';renderGoalStep()" style="display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:13px;border:1.5px solid '+(on?"var(--accent)":"var(--border)")+';background:'+(on?"rgba(200,241,53,0.1)":"var(--card2)")+';margin-bottom:8px;cursor:pointer">';
       h+='<div style="width:18px;height:18px;border-radius:50%;border:2px solid '+(on?"var(--accent)":"var(--muted2)")+';display:flex;align-items:center;justify-content:center">'+(on?'<div style="width:8px;height:8px;border-radius:50%;background:var(--accent)"></div>':'')+'</div>';
       h+='<div style="font-size:14px;font-weight:600">'+g[1]+'</div></div>';
+      if(g[0]==="bodybuilding"&&on){
+        var gen=(localStorage.getItem("userGender")||"female")==="male"?"male":"female";
+        var grp=gen==="male"?[["M\u00e4nner",BB_CLASSES.male],["Frauen",BB_CLASSES.female]]:[["Frauen",BB_CLASSES.female],["M\u00e4nner",BB_CLASSES.male]];
+        h+='<div style="margin:-2px 0 10px;padding:12px 12px 4px;border-radius:13px;background:var(--card2);border:0.5px solid var(--border)">';
+        h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);margin-bottom:9px">IN WELCHER KLASSE?</div>';
+        grp.forEach(function(gr,gi){
+          h+='<div style="font-size:11px;color:var(--muted);font-weight:700;margin:'+(gi?'4':'0')+'px 0 6px">'+gr[0]+'</div><div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px">';
+          gr[1].forEach(function(c){var sel=d.bbClass===c;h+='<div onclick="goalBBClass(&quot;'+c+'&quot;)" style="padding:8px 12px;border-radius:18px;border:1.5px solid '+(sel?"var(--accent)":"var(--border)")+';background:'+(sel?"rgba(200,241,53,0.12)":"var(--card)")+';color:'+(sel?"var(--accent)":"var(--text)")+';font-size:12.5px;font-weight:700;cursor:pointer">'+c+'</div>';});
+          h+='</div>';
+        });
+        h+='<div style="font-size:11px;color:var(--muted);margin:0 0 8px">Noch unsicher? Kannst du sp\u00e4ter jederzeit w\u00e4hlen.</div></div>';
+      }
     });
   } else if(st===1||st===2){
     var field=st===1?"deficits":"prios";
@@ -10095,64 +10110,66 @@ function mqMaybeShow(force){
 function mqClose(){var o=document.getElementById("mq-overlay");if(o)o.remove();try{renderCalendar();}catch(e){}try{if(document.getElementById("gw-display"))renderGewichtDisplay();}catch(e){}}
 function mqNext(from){if(from==="sleep"&&mqNeedWeight())mqStep("weight");else mqClose();}
 function mqStep(step){
+  // Morgen-Abfrage: gleiche Drehscheiben wie im Bereich Körper (Schlaf-Uhr und Gewichts-Kreis), als Blatt von unten
   var ov=document.getElementById("mq-overlay");if(!ov)return;
+  ov.style.alignItems="flex-end";ov.style.padding="0";
   if(step==="sleep")window.__mqTwo=mqNeedWeight();
-  var h='<div style="width:100%;max-width:360px;background:var(--card);border:0.5px solid var(--border);border-radius:22px;padding:22px 20px 18px;box-sizing:border-box">';
+  var h='<div style="width:100%;max-width:520px;margin:0 auto;background:var(--card);border-radius:24px 24px 0 0;border-top:0.5px solid var(--border);padding:10px 18px calc(var(--safe-bottom) + 14px);box-sizing:border-box">';
+  h+='<div style="width:38px;height:5px;border-radius:3px;background:#3a3a42;margin:0 auto 14px"></div>';
   var dots=window.__mqTwo?'<div style="display:flex;gap:5px">'+['sleep','weight'].map(function(k){return '<div style="width:'+(k===step?'18':'6')+'px;height:6px;border-radius:3px;background:'+(k===step?'var(--accent)':'rgba(255,255,255,0.18)')+'"></div>';}).join("")+'</div>':'<div></div>';
-  h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><div style="font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--muted)">GUTEN MORGEN</div>'+dots+'</div>';
-  var inp='width:100%;box-sizing:border-box;padding:13px 10px;border-radius:12px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:22px;font-weight:800;text-align:center;outline:none';
+  h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><div style="font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--muted)">GUTEN MORGEN</div>'+dots+'</div>';
+  var skip='width:100%;padding:12px;margin-top:4px;border-radius:13px;border:none;background:none;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit';
   if(step==="sleep"){
-    var lastBed="23:00",lastWake="07:00";
-    var ks=Object.keys(sleepLog).sort();
-    for(var i=ks.length-1;i>=0;i--){if(sleepLog[ks[i]].bed){lastBed=sleepLog[ks[i]].bed;lastWake=sleepLog[ks[i]].wake;break;}}
-    var now=new Date();var nowS=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
-    h+='<div style="font-size:21px;font-weight:800;margin-bottom:4px">Wie hast du geschlafen?</div>';
-    h+='<div style="font-size:12.5px;color:var(--muted);margin-bottom:16px">Wann bist du eingeschlafen und wann aufgewacht?</div>';
-    h+='<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">';
-    h+='<div style="flex:1"><div style="font-size:10px;color:var(--muted);margin-bottom:5px;letter-spacing:1px;font-weight:600">EINGESCHLAFEN</div><input type="text" inputmode="numeric" maxlength="5" id="mq-bed" value="'+lastBed+'" oninput="slFmt(this)" style="'+inp+'"></div>';
-    h+='<div style="color:var(--muted);font-size:14px;padding-top:18px">→</div>';
-    h+='<div style="flex:1"><div style="font-size:10px;color:var(--muted);margin-bottom:5px;letter-spacing:1px;font-weight:600">AUFGEWACHT</div><input type="text" inputmode="numeric" maxlength="5" id="mq-wake" value="'+(now.getHours()<12?nowS:lastWake)+'" oninput="slFmt(this)" style="'+inp+'"></div>';
-    h+='</div>';
-    h+='<div id="mq-err" style="font-size:11px;color:#ff5050;min-height:15px;margin-bottom:8px"></div>';
-    h+='<button onclick="mqSaveSleep()" style="width:100%;padding:14px;border-radius:13px;border:none;background:var(--accent);color:#111;font-size:14px;font-weight:800;cursor:pointer">'+(window.__mqTwo?'Weiter':'Speichern')+'</button>';
-    h+='<button onclick="mqNext(\'sleep\')" style="width:100%;padding:12px;margin-top:6px;border-radius:13px;border:none;background:none;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer">Überspringen</button>';
+    var ks=Object.keys(sleepLog).filter(function(k){return sleepLog[k]&&sleepLog[k].bed;}).sort();
+    var l=ks.length?sleepLog[ks[ks.length-1]]:{bed:"23:00",wake:"07:00"};
+    var now=new Date();
+    BS.b=bodyMin(l.bed||"23:00");BS.w=now.getHours()<12?Math.round((now.getHours()*60+now.getMinutes())/5)*5%1440:bodyMin(l.wake||"07:00");
+    var box=function(id,lab,w,right,ico){return '<div style="text-align:'+(right?'right':'left')+'"><div style="font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:0.8px">'+ico+lab+'</div><input id="'+id+'" type="text" inputmode="numeric" oninput="slFmt(this);bodySTyped(\''+w+'\')" style="width:96px;margin-top:2px;padding:0;background:transparent;border:none;color:var(--text);font-size:26px;font-weight:800;outline:none;font-family:inherit;text-align:'+(right?'right':'left')+'"></div>';};
+    h+='<div style="font-size:19px;font-weight:800;letter-spacing:-0.3px">Wie hast du geschlafen?</div>';
+    h+='<div style="font-size:12.5px;color:var(--muted);margin-top:3px;margin-bottom:16px">Mond und Sonne verschieben oder Zeiten antippen</div>';
+    h+='<div style="display:flex;justify-content:space-between;align-items:flex-end;margin:0 4px">'+box("body-s-bed","INS BETT","b",false,'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#a99cf0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>')+box("body-s-wake","AUFGEWACHT","w",true,'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f5c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>')+'</div>';
+    h+=bodySClockHtml();
+    h+='<div id="mq-err" style="font-size:12px;color:#E24B4A;min-height:16px;margin:6px 0 8px;text-align:center"></div>';
+    h+='<button onclick="mqSaveSleep()" style="'+BODY_BTN+'">'+(window.__mqTwo?'Weiter':'Speichern')+'</button>';
+    h+='<button onclick="mqNext(\'sleep\')" style="'+skip+'">Überspringen</button>';
+    h+='</div>';ov.innerHTML=h;
+    bodySClockInit();
   } else {
-    if(window.__mqW==null){var wk=Object.keys(weightLog).sort();window.__mqW=wk.length?parseFloat(weightLog[wk[wk.length-1]]):70.0;}
-    var wk2=Object.keys(weightLog).filter(function(k){return k<today();}).sort();
-    var last=wk2.length?parseFloat(weightLog[wk2[wk2.length-1]]):null;
-    var rb='width:52px;height:52px;border-radius:50%;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:24px;font-weight:700;cursor:pointer;flex-shrink:0';
-    h+='<div style="font-size:21px;font-weight:800;margin-bottom:4px">Dein Gewicht heute</div>';
-    h+='<div style="font-size:12.5px;color:var(--muted);margin-bottom:18px">'+(last!=null?'Zuletzt: '+last.toFixed(1).replace(".",",")+' kg am '+fmtShort(wk2[wk2.length-1]):'Am besten morgens, vor dem Frühstück.')+'</div>';
-    h+='<div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">';
-    h+='<button onclick="mqW(-0.1)" style="'+rb+'">−</button>';
-    h+='<div style="flex:1;text-align:center"><input type="text" inputmode="decimal" id="mq-weight" value="'+window.__mqW.toFixed(1).replace(".",",")+'" oninput="mqWType(this)" style="width:100%;box-sizing:border-box;background:none;border:none;color:var(--text);font-size:40px;font-weight:800;letter-spacing:-1px;text-align:center;outline:none;padding:0"><div style="font-size:12px;color:var(--muted);font-weight:700;margin-top:-2px">kg</div></div>';
-    h+='<button onclick="mqW(0.1)" style="'+rb+'">+</button>';
-    h+='</div>';
-    h+='<button onclick="mqSaveWeight()" style="width:100%;padding:14px;border-radius:13px;border:none;background:var(--accent);color:#111;font-size:14px;font-weight:800;cursor:pointer">Speichern</button>';
-    h+='<button onclick="mqClose()" style="width:100%;padding:12px;margin-top:6px;border-radius:13px;border:none;background:none;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer">Überspringen</button>';
+    var wk=Object.keys(weightLog).filter(function(k){return weightLog[k]>0;}).sort();
+    var prev=wk.filter(function(k){return k<today();});
+    BW.ref=prev.length?weightLog[prev[prev.length-1]]:null;
+    BW.v=wk.length?parseFloat(weightLog[wk[wk.length-1]]):70;
+    var chip=function(x,l){return '<button onclick="bodyWStep('+x+')" style="padding:9px 14px;border-radius:12px;background:var(--card2);border:0.5px solid var(--border);color:var(--text);font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit">'+l+'</button>';};
+    h+='<div style="font-size:19px;font-weight:800;letter-spacing:-0.3px">Dein Gewicht heute</div>';
+    h+='<div style="font-size:12.5px;color:var(--muted);margin-top:3px;margin-bottom:6px">Am Kreis drehen oder auf die Zahl tippen</div>';
+    h+=bodyWDialHtml();
+    h+='<div style="display:flex;justify-content:center;gap:8px;margin:14px 0 18px">'+chip(-0.5,"−0,5")+chip(-0.1,"−0,1")+chip(0.1,"+0,1")+chip(0.5,"+0,5")+'</div>';
+    h+='<button onclick="mqSaveWeight()" style="'+BODY_BTN+'">Speichern</button>';
+    h+='<button onclick="mqClose()" style="'+skip+'">Überspringen</button>';
+    h+='</div>';ov.innerHTML=h;
+    bodyWDialInit();
   }
-  h+='</div>';
-  ov.innerHTML=h;
 }
-function mqW(d){var v=Math.round(((window.__mqW||0)+d)*10)/10;if(v<20)v=20;if(v>400)v=400;window.__mqW=v;var el=document.getElementById("mq-weight");if(el)el.value=v.toFixed(1).replace(".",",");}
-function mqWType(inp){var v=parseFloat(String(inp.value).replace(",","."));if(!isNaN(v))window.__mqW=v;}
 function mqSaveSleep(){
-  var bed=slParseTime((document.getElementById("mq-bed")||{}).value),wake=slParseTime((document.getElementById("mq-wake")||{}).value);
+  var bed=slParseTime((document.getElementById("body-s-bed")||{}).value),wake=slParseTime((document.getElementById("body-s-wake")||{}).value);
   var er=document.getElementById("mq-err");
-  if(!bed||!wake){if(er)er.textContent="Bitte gültige Zeiten eingeben, z. B. 23:15 und 06:45.";return;}
+  if(!bed||!wake){if(er)er.textContent="Bitte gültige Zeiten eingeben, z. B. 23:15 und 06:45.";return;}
   var d=today();
   sleepLog[d]={h:sleepHoursCalc(bed,wake),bed:bed,wake:wake};
   if(window.__slEdit)delete window.__slEdit[d];
   saveSleepLog();
   try{renderSleepCard("gw-sleep-card",d);renderSleepHistory();}catch(e){}
+  try{renderBodyOverview();}catch(e){}
   mqNext("sleep");
 }
 function mqSaveWeight(){
-  var el=document.getElementById("mq-weight");if(el)mqWType(el);
-  var v=Math.round((window.__mqW||0)*10)/10;
-  if(!(v>=20&&v<=400)){if(el)el.style.color="#ff5050";return;}
-  weightLog[today()]=v;saveWL();
+  var el=document.getElementById("body-w-inp");
+  var v=el?parseFloat(String(el.value).replace(",",".")):BW.v;
+  if(isNaN(v)||v<30||v>250){if(el)el.style.color="#E24B4A";return;}
+  v=Math.round(v*10)/10;
+  weightLog[today()]=v;saveWL();try{gwCurrent=v;}catch(e){}
   try{renderGewichtHistory();}catch(e){}
+  try{renderBodyOverview();}catch(e){}
   mqClose();
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(function(){try{if(document.getElementById("bottom-nav").style.display==="flex")mqMaybeShow(false);}catch(e){}},600);});
