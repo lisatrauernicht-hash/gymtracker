@@ -11327,11 +11327,9 @@ function renderSettingsPage(){
   h+=sep+lrow("star","Extras",gbExtrasSub(),chev,"gbOpenExtras()");
   h+=sep+lrow("idea","Verbesserungsvorschläge","",chev,"openIdeas()");
   h+='</div>';
-  var pc=document.getElementById("prefs-content");if(pc)pc.innerHTML=h;
-  h=mainH;
-  // Für Trainer (bewusst unauffällig unten); Wechsel zum Coach-Bereich jetzt über das Zeichen oben
+  // Für Trainer: in den Einstellungen (nicht mehr unten in „Mehr“); Wechsel zum Coach-Bereich über das Zeichen oben
   if(showCoaching&&!hasCoachProfile){
-    h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:12px 4px 8px">F\u00fcr Trainer</div>';
+    h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:16px 4px 8px">F\u00fcr Trainer</div>';
     h+='<div style="background:var(--card);border:0.5px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:12px">';
     if(!hasCoachProfile)h+=lrow("sw","Coaching-Profil anlegen","Eigenen Bereich f\u00fcr Kunden",chev,"settingsCoachAsk(\'create\')");
     h+='</div>';
@@ -11347,6 +11345,8 @@ function renderSettingsPage(){
     h+='<button onclick="settingsCoachGo()" style="flex:1;padding:12px;border-radius:11px;border:none;background:var(--accent);color:#111;font-size:12.5px;font-weight:800;cursor:pointer">'+(create?"Anlegen":"Wechseln")+'</button>';
     h+='</div></div>';
   }
+  var pc=document.getElementById("prefs-content");if(pc)pc.innerHTML=h;
+  h=mainH;
   m.innerHTML=h;
 }
 function accountBack(){var f=window.__accFrom;window.__accFrom=null;if(f==="friends"){window.__friendDetail=null;window.__frReqView=false;renderFriends();showScreen("friends");try{setNav("settings");}catch(e){}}else if(f==="prefs")openPrefsPage();else openSettingsPage();}
@@ -11415,7 +11415,7 @@ function accountSaveName(){
   window.__accEdit=false;
   renderAccountPage();
 }
-function openPrefsPage(){renderSettingsPage();showScreen("prefs");try{setNav("settings");}catch(e){}}
+function openPrefsPage(){window.__settingsConfirm=null;renderSettingsPage();showScreen("prefs");try{setNav("settings");}catch(e){}}
 function settingsConnectToggle(){window.__settingsConfirm=null;window.__settingsConnect=!window.__settingsConnect;renderSettingsPage();if(window.__settingsConnect){setTimeout(function(){var i=document.getElementById("mc-code");if(i)i.focus();},50);}}
 function settingsCreateCoach(){
   var me=authCurrent();
