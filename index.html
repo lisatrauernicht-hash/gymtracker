@@ -11196,12 +11196,13 @@ function renderAccountPage(){
   }
   if(me.email)h+=sep+row("E-Mail",coachEsc(me.email));
   h+=sep+row("Rolle",coach?"Coach":"Kunde");
-  if(fc)h+=sep+row("Dein Freundes-Code",coachEsc(fc));
+  if(fc)h+=sep+row("Dein Freundes-Code",coachEsc(fc),'<div onclick="accCopyCode(this)" data-code="'+coachEsc(fc)+'" aria-label="Code kopieren" style="flex-shrink:0;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;background:var(--card2);border:0.5px solid var(--border);color:var(--text);font-size:12px;font-weight:700;cursor:pointer">'+COPY_ICON+'<span>Kopieren</span></div>');
   h+=sep+row("Speicherort",cloudOn()&&me.cloud?"Online gesichert":"Nur auf diesem Gerät");
   h+='</div>';
   h+='<div onclick="authLogout()" style="background:var(--card);border:0.5px solid var(--border);border-radius:16px;padding:14px 16px;text-align:center;font-size:14px;font-weight:800;color:#ff5050;cursor:pointer;margin-top:12px">Abmelden</div>';
   el.innerHTML=h;
 }
+function accCopyCode(btn){codeCopyText(btn.getAttribute("data-code")||"").then(function(ok){codeFlash(btn,ok?"Kopiert":"Nicht m\u00f6glich");});}
 function accountPhotoPick(inp){
   var f=inp&&inp.files&&inp.files[0];if(!f)return;
   photoPrepare(f,function(d){
