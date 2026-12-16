@@ -357,6 +357,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
   </div>
   <div style="flex:1;overflow-y:auto;padding:16px" id="ob-plan-content"></div>
   <div style="flex-shrink:0;padding:16px 16px calc(var(--safe-bottom) + 16px);background:var(--bg);border-top:0.5px solid var(--border)">
+    <div id="ob-plan-tray" style="display:none;gap:7px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px;scrollbar-width:none"></div>
     <div onclick="obSkipPlan()" style="background:linear-gradient(150deg,rgba(137,207,240,0.2),rgba(137,207,240,0.08));border:1.5px solid #89CFF0;border-radius:14px;padding:12px 16px;cursor:pointer;text-align:center;margin-bottom:12px">
       <div style="font-size:13.5px;font-weight:800;color:#89CFF0">Erst mal überspringen ›</div>
       <div style="font-size:10.5px;color:#aaa;margin-top:2px;line-height:1.4">Du kannst deinen Trainingsplan jederzeit später erstellen.</div>
@@ -1025,14 +1026,7 @@ function migrateMgColors(){
     if(t!==s){PLAN=JSON.parse(t);try{localStorage.setItem("userPlan",t);}catch(e){}}
   }catch(e){}
 }
-var EXERCISES={"Bauch":{"emoji":"&#9889;","areas":{"Freihantel/Bodyweight":[{n:"Crunches",e:"Keins"},{n:"Sit-ups",e:"Keins"},{n:"Beinheben liegend",e:"Keins"},{n:"Beinheben hängend",e:"Klimmzugstange"},{n:"Plank",e:"Keins"},{n:"Side Plank",e:"Keins"},{n:"Russian Twists",e:"Optional Gewicht"},{n:"V-Ups",e:"Keins"},{n:"Bicycle Crunches",e:"Keins"},{n:"Hollow Body Hold",e:"Keins"},{n:"Toe Touches",e:"Keins"},{n:"Ab-Wheel Rollout",e:"Ab-Wheel"},{n:"Mountain Climbers",e:"Keins"},{n:"Dragon Flag",e:"Bank"}],"Gerät/Kabel":[{n:"Kabelcrunches",e:"Kabelzug"},{n:"Ab-Crunch-Maschine",e:"Maschine"},{n:"Kniehebermaschine",e:"Maschine"},{n:"Captain's Chair Leg Raises",e:"Dip-Ständer"},{n:"Torso Rotation Maschine",e:"Maschine"},{n:"Hyperextension-Bank Bauch",e:"Bank"}]}},"Po/Beine":{"emoji":"&#127826;","areas":{
-"Grundübungen":[{n:"Kniebeuge (Squat)",e:"Langhantel"},{n:"Frontkniebeuge (Front Squat)",e:"Langhantel"},{n:"Bulgarische Kniebeuge (Bulgarian Split Squat)",e:"Kurzhantel/Langhantel"},{n:"Ausfallschritte (Lunges)",e:"Kurzhantel/Langhantel"},{n:"Gehende Ausfallschritte (Walking Lunges)",e:"Kurzhantel"},{n:"Step-ups",e:"Kurzhantel/Box"},{n:"Goblet Squat",e:"Kurzhantel"},{n:"Pistol Squats",e:"Keins"}],
-"Hüftstreckung":[{n:"Hip Thrust",e:"Langhantel/Maschine"},{n:"Glute Bridge",e:"Kurzhantel/Langhantel"},{n:"Einbeinige Glute Bridge",e:"Keins/Kurzhantel"},{n:"Kas Glute Bridge",e:"Keins/Langhantel"}],
-"Kreuzheben-Varianten":[{n:"Rumänisches Kreuzheben (RDL)",e:"Langhantel"},{n:"Sumo-Kreuzheben",e:"Langhantel"},{n:"Konventionelles Kreuzheben",e:"Langhantel"},{n:"Einbeiniges rumänisches Kreuzheben",e:"Kurzhantel"},{n:"Good Mornings",e:"Langhantel"}],
-"Kabel & Maschinen":[{n:"Beinpresse 45 Grad",e:"Maschine"},{n:"Beinpresse liegend",e:"Maschine"},{n:"Hack Squat Maschine",e:"Maschine"},{n:"Hip Thrust Maschine",e:"Maschine"},{n:"Beinstrecker",e:"Maschine"},{n:"Beinbeuger liegend",e:"Maschine"},{n:"Beinbeuger sitzend",e:"Maschine"},{n:"Adduktorenmaschine",e:"Maschine"},{n:"Abduktorenmaschine",e:"Maschine"},{n:"Multi-Hip-Maschine",e:"Maschine"},{n:"Smith Machine Squats",e:"Smith Machine"}],
-"Isolation":[{n:"Kickbacks am Kabel",e:"Kabelzug"},{n:"Donkey Kicks",e:"Kabelzug/Keins"},{n:"Seitliches Beinheben",e:"Kabelzug/Keins"}],
-"Kettlebell & Kurzhantel":[{n:"Kettlebell Swings",e:"Kettlebell"},{n:"Sumo Deadlift KH",e:"Kurzhantel"},{n:"Hüftstoßen Langhantel",e:"Langhantel"}],"Waden":[{n:"Wadenheben stehend Kurzhantel",e:"Kurzhantel"},{n:"Einbeiniges Wadenheben",e:"Keins"},{n:"Wadenheben stehend Maschine",e:"Maschine"},{n:"Wadenheben sitzend",e:"Maschine"},{n:"Wadenheben Beinpresse",e:"Maschine"},{n:"Eselwadenheben",e:"Maschine"}]}},"Brust":{"emoji":"&#128150;","areas":{"Freihantel":[{n:"Bankdrücken flach Langhantel",e:"Langhantel"},{n:"Bankdrücken flach Kurzhantel",e:"Kurzhantel"},{n:"Schrägbankdrücken",e:"Langhantel/Kurzhantel"},{n:"Negativbankdrücken",e:"Langhantel/Kurzhantel"},{n:"Fliegende flach",e:"Kurzhantel"},{n:"Fliegende schräg",e:"Kurzhantel"},{n:"Pullover",e:"Kurzhantel"}],"Freihantel/Bodyweight":[{n:"Dips brustbetont",e:"Dip-Barren"},{n:"Liegestütze normal",e:"Keins"},{n:"Liegestütze breit",e:"Keins"},{n:"Liegestütze eng",e:"Keins"}],"Gerät":[{n:"Butterfly Pec Deck",e:"Maschine"},{n:"Brustpresse Maschine",e:"Maschine"},{n:"Smith Machine Bankdrücken",e:"Smith Machine"},{n:"Hammer-Strength-Brustpresse",e:"Maschine"}],"Gerät/Kabel":[{n:"Cable Crossover hoch",e:"Kabelzug"},{n:"Cable Crossover mittig",e:"Kabelzug"},{n:"Cable Crossover tief",e:"Kabelzug"},{n:"Kabelzug Fliegende",e:"Kabelzug"}]}},"Bizeps":{"emoji":"&#128170;","areas":{"Freihantel":[{n:"Langhantel-Curls",e:"Langhantel"},{n:"Kurzhantel-Curls",e:"Kurzhantel"},{n:"Hammer-Curls",e:"Kurzhantel"},{n:"Konzentrationscurls",e:"Kurzhantel"},{n:"Zottman-Curls",e:"Kurzhantel"},{n:"Spider-Curls",e:"Kurzhantel/Langhantel"},{n:"21er-Curls",e:"Langhantel"}],"Gerät/Kabel":[{n:"Kabel-Curls",e:"Kabelzug"},{n:"Kabel-Konzentrationscurls",e:"Kabelzug"}],"Gerät":[{n:"Scott-Curls Preacher",e:"Preacher Bank"},{n:"Bizeps-Curl-Maschine",e:"Maschine"}]}},"Trizeps":{"emoji":"&#128170;","areas":{"Freihantel":[{n:"French Press liegend",e:"Langhantel/Kurzhantel"},{n:"French Press stehend",e:"Langhantel/Kurzhantel"},{n:"Trizepsstrecken einarmig",e:"Kurzhantel"},{n:"Enges Bankdrücken",e:"Langhantel"}],"Freihantel/Bodyweight":[{n:"Dips trizepsbetont",e:"Dip-Barren"},{n:"Diamond Push-ups",e:"Keins"}],"Gerät/Kabel":[{n:"Trizepsdrücken Kabel Seil",e:"Kabelzug"},{n:"Trizepsdrücken Kabel Stange",e:"Kabelzug"},{n:"Overhead-Kabel-Extension",e:"Kabelzug"}],"Gerät":[{n:"Trizeps-Dip-Maschine",e:"Maschine"},{n:"Trizeps-Maschine isoliert",e:"Maschine"}]}},"Rücken":{"emoji":"&#127947;","areas":{"Freihantel":[{n:"Kreuzheben klassisch Rücken",e:"Langhantel"},{n:"Kreuzheben sumo Rücken",e:"Langhantel"},{n:"Rudern vorgebeugt Langhantel",e:"Langhantel"},{n:"Rudern vorgebeugt Kurzhantel",e:"Kurzhantel"},{n:"Kurzhantelrudern einarmig",e:"Kurzhantel"},{n:"Pendlay Row",e:"Langhantel"}],"Freihantel/Bodyweight":[{n:"Klimmzüge weit",e:"Klimmzugstange"},{n:"Klimmzüge eng",e:"Klimmzugstange"},{n:"Klimmzüge Untergriff",e:"Klimmzugstange"},{n:"Klimmzüge neutral",e:"Klimmzugstange"},{n:"Superman",e:"Keins"}],"Gerät/Kabel":[{n:"Latzug breit",e:"Kabelzug"},{n:"Latzug eng",e:"Kabelzug"},{n:"Latzug Untergriff",e:"Kabelzug"},{n:"Kabelrudern sitzend",e:"Kabelzug"}],"Gerät":[{n:"T-Bar-Rudern",e:"T-Bar-Maschine"},{n:"Rudermaschine Hammer Strength",e:"Maschine"},{n:"Hyperextension Rücken",e:"Bank"},{n:"Assisted Pull-up Maschine",e:"Maschine"},{n:"Reverse Pec Deck",e:"Maschine"}]}},"Unterarme":{"emoji":"&#128170;","areas":{"Freihantel":[{n:"Handgelenkscurls",e:"Kurzhantel/Langhantel"},{n:"Reverse Wrist Curls",e:"Kurzhantel/Langhantel"},{n:"Reverse Curls",e:"Langhantel"},{n:"Farmer's Walk",e:"Kurzhantel/Kettlebell"},{n:"Plate Pinch",e:"Gewichtsscheibe"}],"Gerät":[{n:"Unterarmroller",e:"Wrist Roller"},{n:"Grip-Trainer",e:"Grip-Trainer"}],"Gerät/Kabel":[{n:"Kabel-Wrist-Curls",e:"Kabelzug"}]}},
-"Nacken":{"emoji":"&#128170;","areas":{"Bodyweight":[{n:"Nackenbrücke",e:"Keins"},{n:"Manuelle Nackenübungen",e:"Keins"}],"Freihantel":[{n:"Shrugs Kurzhantel",e:"Kurzhantel"},{n:"Shrugs Langhantel",e:"Langhantel"}],"Gerät":[{n:"4-Wege-Neck-Machine",e:"Maschine"},{n:"Nackenheben Head Harness",e:"Head Harness"},{n:"Shrug-Maschine",e:"Maschine"}]}},"Schultern":{"emoji":"&#128170;","areas":{"Freihantel":[{n:"Schulterdrücken Langhantel",e:"Langhantel"},{n:"Schulterdrücken Kurzhantel",e:"Kurzhantel"},{n:"Seitheben",e:"Kurzhantel"},{n:"Frontheben",e:"Kurzhantel"},{n:"Arnold Press",e:"Kurzhantel"},{n:"Aufrechtes Rudern",e:"Langhantel/Kurzhantel"}],"Gerät/Kabel":[{n:"Face Pulls",e:"Kabelzug"},{n:"Kabel-Seitheben",e:"Kabelzug"}],"Gerät":[{n:"Schulterdrück-Maschine",e:"Maschine"},{n:"Seitheben-Maschine",e:"Maschine"},{n:"Reverse Butterfly",e:"Maschine"},{n:"Smith Machine Schulterdrücken",e:"Smith Machine"}]}}};
+var EXERCISES={"Bauch":{"emoji":"&#9889;","areas":{"Freie Gewichte":[{"n":"Seitbeugen Kurzhantel","e":"Kurzhantel"},{"n":"Landmine-Rotation","e":"Langhantel + Landmine"},{"n":"Gewichtete Crunches","e":"Gewichtsscheibe"}],"Maschinen":[{"n":"Ab-Crunch-Maschine","e":"Maschine"},{"n":"Torso Rotation Maschine","e":"Maschine"},{"n":"Kniehebermaschine","e":"Maschine"},{"n":"Captain's Chair Leg Raises","e":"Dip-Ständer"},{"n":"Negativ-Sit-ups","e":"Bank"},{"n":"Hyperextension-Bank Bauch","e":"Bank"}],"Kabelturm":[{"n":"Kabelcrunches","e":"Kabelturm"},{"n":"Kabelcrunches stehend","e":"Kabelturm"},{"n":"Pallof Press","e":"Kabelturm"},{"n":"Holzhacker hoch nach tief","e":"Kabelturm"},{"n":"Holzhacker tief nach hoch","e":"Kabelturm"},{"n":"Kabel-Rumpfrotation","e":"Kabelturm"},{"n":"Kabel-Seitbeugen","e":"Kabelturm"}],"Körpergewicht":[{"n":"Crunches","e":"Keins"},{"n":"Sit-ups","e":"Keins"},{"n":"Beinheben liegend","e":"Keins"},{"n":"Beinheben hängend","e":"Klimmzugstange"},{"n":"Plank","e":"Keins"},{"n":"Side Plank","e":"Keins"},{"n":"Russian Twists","e":"Optional Gewicht"},{"n":"V-Ups","e":"Keins"},{"n":"Bicycle Crunches","e":"Keins"},{"n":"Hollow Body Hold","e":"Keins"},{"n":"Toe Touches","e":"Keins"},{"n":"Ab-Wheel Rollout","e":"Ab-Wheel"},{"n":"Mountain Climbers","e":"Keins"},{"n":"Dragon Flag","e":"Bank"}]}},"Po/Beine":{"emoji":"&#127826;","areas":{"Freie Gewichte":[{"n":"Kniebeuge (Squat)","e":"Langhantel"},{"n":"Frontkniebeuge (Front Squat)","e":"Langhantel"},{"n":"Goblet Squat","e":"Kurzhantel"},{"n":"Bulgarische Kniebeuge (Bulgarian Split Squat)","e":"Kurzhantel/Langhantel"},{"n":"Ausfallschritte (Lunges)","e":"Kurzhantel/Langhantel"},{"n":"Gehende Ausfallschritte (Walking Lunges)","e":"Kurzhantel"},{"n":"Seitliche Ausfallschritte","e":"Kurzhantel"},{"n":"Step-ups","e":"Kurzhantel/Box"},{"n":"Hip Thrust","e":"Langhantel/Maschine"},{"n":"Hüftstoßen Langhantel","e":"Langhantel"},{"n":"Glute Bridge","e":"Kurzhantel/Langhantel"},{"n":"Kas Glute Bridge","e":"Keins/Langhantel"},{"n":"Rumänisches Kreuzheben (RDL)","e":"Langhantel"},{"n":"Einbeiniges rumänisches Kreuzheben","e":"Kurzhantel"},{"n":"Konventionelles Kreuzheben","e":"Langhantel"},{"n":"Sumo-Kreuzheben","e":"Langhantel"},{"n":"Trap-Bar-Kreuzheben","e":"Trap Bar"},{"n":"Sumo Deadlift KH","e":"Kurzhantel"},{"n":"Good Mornings","e":"Langhantel"},{"n":"Kettlebell Swings","e":"Kettlebell"},{"n":"Wadenheben stehend Kurzhantel","e":"Kurzhantel"}],"Maschinen":[{"n":"Beinpresse 45 Grad","e":"Maschine"},{"n":"Beinpresse liegend","e":"Maschine"},{"n":"Beinpresse vertikal","e":"Maschine"},{"n":"Beinpresse einbeinig","e":"Maschine"},{"n":"Hack Squat Maschine","e":"Maschine"},{"n":"Reverse Hack Squat","e":"Maschine"},{"n":"Pendulum Squat","e":"Maschine"},{"n":"V-Squat Maschine","e":"Maschine"},{"n":"Belt Squat","e":"Maschine"},{"n":"Smith Machine Squats","e":"Smith Machine"},{"n":"Beinstrecker","e":"Maschine"},{"n":"Beinstrecker einbeinig","e":"Maschine"},{"n":"Beinbeuger liegend","e":"Maschine"},{"n":"Beinbeuger sitzend","e":"Maschine"},{"n":"Beinbeuger stehend","e":"Maschine"},{"n":"Hip Thrust Maschine","e":"Maschine"},{"n":"Glute-Kickback-Maschine","e":"Maschine"},{"n":"Adduktorenmaschine","e":"Maschine"},{"n":"Abduktorenmaschine","e":"Maschine"},{"n":"Multi-Hip-Maschine","e":"Maschine"},{"n":"Glute-Ham-Raise (GHD)","e":"GHD"},{"n":"45° Hyperextension Po","e":"Bank"},{"n":"Wadenheben stehend Maschine","e":"Maschine"},{"n":"Wadenheben sitzend","e":"Maschine"},{"n":"Wadenheben Beinpresse","e":"Maschine"},{"n":"Eselwadenheben","e":"Maschine"},{"n":"Smith Machine Wadenheben","e":"Smith Machine"},{"n":"Tibialis Raises","e":"Tib-Maschine"}],"Kabelturm":[{"n":"Kickbacks am Kabel","e":"Kabelturm"},{"n":"Kabel-Abduktion stehend","e":"Kabelturm"},{"n":"Kabel-Adduktion stehend","e":"Kabelturm"},{"n":"Kabel-Pull-Through","e":"Kabelturm"},{"n":"Kabel-RDL","e":"Kabelturm"},{"n":"Kabel-Kniebeuge","e":"Kabelturm"},{"n":"Kabel-Beinbeuger stehend","e":"Kabelturm"},{"n":"Kabel-Hüftbeuger","e":"Kabelturm"},{"n":"Kabel-Ausfallschritte","e":"Kabelturm"}],"Körpergewicht":[{"n":"Pistol Squats","e":"Keins"},{"n":"Sissy Squats","e":"Keins"},{"n":"Einbeinige Glute Bridge","e":"Keins/Kurzhantel"},{"n":"Donkey Kicks","e":"Keins"},{"n":"Seitliches Beinheben","e":"Keins"},{"n":"Nordic Curls","e":"Bank"},{"n":"Einbeiniges Wadenheben","e":"Keins"}]}},"Brust":{"emoji":"&#128150;","areas":{"Freie Gewichte":[{"n":"Bankdrücken flach Langhantel","e":"Langhantel"},{"n":"Bankdrücken flach Kurzhantel","e":"Kurzhantel"},{"n":"Schrägbankdrücken","e":"Langhantel/Kurzhantel"},{"n":"Negativbankdrücken","e":"Langhantel/Kurzhantel"},{"n":"Fliegende flach","e":"Kurzhantel"},{"n":"Fliegende schräg","e":"Kurzhantel"},{"n":"Pullover","e":"Kurzhantel"},{"n":"Floor Press","e":"Langhantel/Kurzhantel"}],"Maschinen":[{"n":"Brustpresse Maschine","e":"Maschine"},{"n":"Schräg-Brustpresse Maschine","e":"Maschine"},{"n":"Negativ-Brustpresse Maschine","e":"Maschine"},{"n":"Vertikale Brustpresse","e":"Maschine"},{"n":"Iso-Lateral Brustpresse","e":"Maschine"},{"n":"Converging Chest Press","e":"Maschine"},{"n":"Hammer-Strength-Brustpresse","e":"Scheiben-Maschine"},{"n":"Butterfly Pec Deck","e":"Maschine"},{"n":"Smith Machine Bankdrücken","e":"Smith Machine"},{"n":"Smith Machine Schrägbankdrücken","e":"Smith Machine"}],"Kabelturm":[{"n":"Cable Crossover hoch","e":"Kabelturm"},{"n":"Cable Crossover mittig","e":"Kabelturm"},{"n":"Cable Crossover tief","e":"Kabelturm"},{"n":"Kabelzug Fliegende","e":"Kabelturm"},{"n":"Cable Fly einarmig","e":"Kabelturm"},{"n":"Kabel-Brustpresse stehend","e":"Kabelturm"},{"n":"Kabel-Brustpresse einarmig","e":"Kabelturm"},{"n":"Kabel-Fliegende auf Schrägbank","e":"Kabelturm + Bank"}],"Körpergewicht":[{"n":"Dips brustbetont","e":"Dip-Barren"},{"n":"Liegestütze normal","e":"Keins"},{"n":"Liegestütze breit","e":"Keins"},{"n":"Liegestütze eng","e":"Keins"}]}},"Bizeps":{"emoji":"&#128170;","areas":{"Freie Gewichte":[{"n":"Langhantel-Curls","e":"Langhantel"},{"n":"SZ-Curls","e":"SZ-Stange"},{"n":"Kurzhantel-Curls","e":"Kurzhantel"},{"n":"Hammer-Curls","e":"Kurzhantel"},{"n":"Schrägbank-Curls","e":"Kurzhantel + Bank"},{"n":"Konzentrationscurls","e":"Kurzhantel"},{"n":"Zottman-Curls","e":"Kurzhantel"},{"n":"Spider-Curls","e":"Kurzhantel/Langhantel"},{"n":"21er-Curls","e":"Langhantel"}],"Maschinen":[{"n":"Scott-Curls Preacher","e":"Scottbank"},{"n":"Bizeps-Curl-Maschine","e":"Maschine"},{"n":"Iso-Lateral Bizeps-Curl","e":"Maschine"}],"Kabelturm":[{"n":"Kabel-Curls","e":"Kabelturm"},{"n":"Kabel-Curls einarmig","e":"Kabelturm"},{"n":"Kabel-Hammer-Curls Seil","e":"Kabelturm"},{"n":"Bayesian Curls","e":"Kabelturm"},{"n":"Kabel-Curls über Kopf","e":"Kabelturm"},{"n":"Kabel-Konzentrationscurls","e":"Kabelturm"},{"n":"Kabel-Scott-Curls","e":"Kabelturm + Scottbank"}]}},"Trizeps":{"emoji":"&#128170;","areas":{"Freie Gewichte":[{"n":"French Press liegend","e":"Langhantel/Kurzhantel"},{"n":"French Press stehend","e":"Langhantel/Kurzhantel"},{"n":"Trizepsstrecken einarmig","e":"Kurzhantel"},{"n":"Trizeps-Kickbacks Kurzhantel","e":"Kurzhantel"},{"n":"Enges Bankdrücken","e":"Langhantel"}],"Maschinen":[{"n":"Trizeps-Maschine isoliert","e":"Maschine"},{"n":"Überkopf-Trizeps-Maschine","e":"Maschine"},{"n":"Trizeps-Dip-Maschine","e":"Maschine"},{"n":"Assisted Dip Maschine","e":"Maschine"}],"Kabelturm":[{"n":"Trizepsdrücken Kabel Seil","e":"Kabelturm"},{"n":"Trizepsdrücken Kabel Stange","e":"Kabelturm"},{"n":"Trizepsdrücken Untergriff","e":"Kabelturm"},{"n":"Trizepsdrücken einarmig","e":"Kabelturm"},{"n":"Overhead-Kabel-Extension","e":"Kabelturm"},{"n":"Overhead-Kabel-Extension einarmig","e":"Kabelturm"},{"n":"Cross-Body Kabelstrecken","e":"Kabelturm"},{"n":"Kabel-Kickbacks","e":"Kabelturm"}],"Körpergewicht":[{"n":"Dips trizepsbetont","e":"Dip-Barren"},{"n":"Bankdips","e":"Bank"},{"n":"Diamond Push-ups","e":"Keins"}]}},"Rücken":{"emoji":"&#127947;","areas":{"Freie Gewichte":[{"n":"Kreuzheben klassisch Rücken","e":"Langhantel"},{"n":"Kreuzheben sumo Rücken","e":"Langhantel"},{"n":"Rudern vorgebeugt Langhantel","e":"Langhantel"},{"n":"Rudern vorgebeugt Kurzhantel","e":"Kurzhantel"},{"n":"Kurzhantelrudern einarmig","e":"Kurzhantel"},{"n":"Pendlay Row","e":"Langhantel"},{"n":"Landmine-Rudern","e":"Langhantel + Landmine"}],"Maschinen":[{"n":"Rudermaschine sitzend","e":"Maschine"},{"n":"Brustgestütztes Rudern Maschine","e":"Maschine"},{"n":"Low Row Maschine","e":"Maschine"},{"n":"High Row Maschine","e":"Maschine"},{"n":"Iso-Lateral Rudern","e":"Maschine"},{"n":"Rudermaschine Hammer Strength","e":"Scheiben-Maschine"},{"n":"T-Bar-Rudern","e":"T-Bar-Maschine"},{"n":"Latzug-Maschine","e":"Maschine"},{"n":"Iso-Lateral Latzug","e":"Maschine"},{"n":"Assisted Pull-up Maschine","e":"Maschine"},{"n":"Pullover-Maschine","e":"Maschine"},{"n":"Rückenstrecker-Maschine","e":"Maschine"},{"n":"Reverse Pec Deck","e":"Maschine"},{"n":"Hyperextension Rücken","e":"Bank"},{"n":"Reverse Hyperextension","e":"Maschine"}],"Kabelturm":[{"n":"Latzug breit","e":"Kabelturm"},{"n":"Latzug eng","e":"Kabelturm"},{"n":"Latzug Untergriff","e":"Kabelturm"},{"n":"Latzug neutral","e":"Kabelturm"},{"n":"Latzug einarmig","e":"Kabelturm"},{"n":"Latzug kniend einarmig","e":"Kabelturm"},{"n":"Kabelrudern sitzend","e":"Kabelturm"},{"n":"Kabelrudern breit","e":"Kabelturm"},{"n":"Kabelrudern einarmig","e":"Kabelturm"},{"n":"Kabelrudern hoch (High Row)","e":"Kabelturm"},{"n":"Kabelrudern stehend","e":"Kabelturm"},{"n":"Straight-Arm Pulldown","e":"Kabelturm"},{"n":"Kabel-Pullover Seil","e":"Kabelturm"}],"Körpergewicht":[{"n":"Klimmzüge weit","e":"Klimmzugstange"},{"n":"Klimmzüge eng","e":"Klimmzugstange"},{"n":"Klimmzüge Untergriff","e":"Klimmzugstange"},{"n":"Klimmzüge neutral","e":"Klimmzugstange"},{"n":"Australian Pull-ups","e":"Stange/Smith Machine"},{"n":"Superman","e":"Keins"}]}},"Unterarme":{"emoji":"&#128170;","areas":{"Freie Gewichte":[{"n":"Handgelenkscurls","e":"Kurzhantel/Langhantel"},{"n":"Reverse Wrist Curls","e":"Kurzhantel/Langhantel"},{"n":"Reverse Curls","e":"Langhantel"},{"n":"Farmer's Walk","e":"Kurzhantel/Kettlebell"},{"n":"Plate Pinch","e":"Gewichtsscheibe"}],"Maschinen":[{"n":"Unterarmroller","e":"Wrist Roller"},{"n":"Grip-Trainer","e":"Grip-Trainer"},{"n":"Handgelenk-Curl-Maschine","e":"Maschine"}],"Kabelturm":[{"n":"Kabel-Wrist-Curls","e":"Kabelturm"},{"n":"Kabel-Reverse-Wrist-Curls","e":"Kabelturm"},{"n":"Kabel-Reverse-Curls","e":"Kabelturm"}]}},"Nacken":{"emoji":"&#128170;","areas":{"Freie Gewichte":[{"n":"Shrugs Kurzhantel","e":"Kurzhantel"},{"n":"Shrugs Langhantel","e":"Langhantel"}],"Maschinen":[{"n":"Shrug-Maschine","e":"Maschine"},{"n":"Smith Machine Shrugs","e":"Smith Machine"},{"n":"4-Wege-Neck-Machine","e":"Maschine"},{"n":"Nackenheben Head Harness","e":"Head Harness"}],"Kabelturm":[{"n":"Kabel-Shrugs","e":"Kabelturm"}],"Körpergewicht":[{"n":"Nackenbrücke","e":"Keins"},{"n":"Manuelle Nackenübungen","e":"Keins"}]}},"Schultern":{"emoji":"&#128170;","areas":{"Freie Gewichte":[{"n":"Schulterdrücken Langhantel","e":"Langhantel"},{"n":"Schulterdrücken Kurzhantel","e":"Kurzhantel"},{"n":"Arnold Press","e":"Kurzhantel"},{"n":"Seitheben","e":"Kurzhantel"},{"n":"Frontheben","e":"Kurzhantel"},{"n":"Vorgebeugtes Seitheben","e":"Kurzhantel"},{"n":"Aufrechtes Rudern","e":"Langhantel/Kurzhantel"},{"n":"Landmine Press","e":"Langhantel + Landmine"}],"Maschinen":[{"n":"Schulterdrück-Maschine","e":"Maschine"},{"n":"Iso-Lateral Schulterdrücken","e":"Maschine"},{"n":"Seitheben-Maschine","e":"Maschine"},{"n":"Frontheben-Maschine","e":"Maschine"},{"n":"Reverse Butterfly","e":"Maschine"},{"n":"Smith Machine Schulterdrücken","e":"Smith Machine"}],"Kabelturm":[{"n":"Face Pulls","e":"Kabelturm"},{"n":"Kabel-Seitheben","e":"Kabelturm"},{"n":"Kabel-Seitheben einarmig","e":"Kabelturm"},{"n":"Kabel-Seitheben hinter dem Rücken","e":"Kabelturm"},{"n":"Kabel-Frontheben","e":"Kabelturm"},{"n":"Kabel-Reverse-Flys","e":"Kabelturm"},{"n":"Kabel-Rear-Delt-Rudern","e":"Kabelturm"},{"n":"Aufrechtes Rudern Kabel","e":"Kabelturm"},{"n":"Kabel-Schulterdrücken","e":"Kabelturm"},{"n":"Kabel Y-Raises","e":"Kabelturm"}],"Körpergewicht":[{"n":"Pike Push-ups","e":"Keins"},{"n":"Handstand Push-ups","e":"Wand"}]}}};
 var PAUSE_PRESETS=[
   {label:"Krafttraining (Compound)",secs:120,desc:"Empfohlen für schwere Grundübungen"},
   {label:"Hypertrophie",secs:90,desc:"Empfohlen für Muskelaufbau"},
@@ -1222,6 +1216,7 @@ function obDaysNext(){if(!obNumDays)return;obPlan=[];for(var i=0;i<obNumDays;i++
 function obPromoSkip(){obCurrentDayIdx=0;obPlanSubStep="muscles";obSelectedMuscles=obPlan[0].selectedMuscles||[];renderPlanBuilder();showObScreen("screen-ob-plan");}
 
 function renderPlanBuilder(){
+  var _obTray=document.getElementById("ob-plan-tray");if(_obTray)_obTray.style.display="none";
   var day=obPlan[obCurrentDayIdx];
   document.getElementById("ob-plan-step-label").textContent="TAG "+(obCurrentDayIdx+1)+" VON "+obNumDays;
   var content=document.getElementById("ob-plan-content");
@@ -1263,33 +1258,31 @@ function renderPlanBuilder(){
     if(stepLbl){stepLbl.style.color="rgba(255,255,255,0.7)";}
     var dayTitle=document.getElementById("ob-plan-day-title");
     if(dayTitle){dayTitle.style.color="#fff";}
-    // Get ALL exercises for this muscle group flat
-    var exs=[];
-    Object.entries(EXERCISES[obCurrentMuscle].areas).forEach(function(e){
-      e[1].forEach(function(ex){exs.push(ex);});
-    });
-    // Remove duplicates
-    var seen={};exs=exs.filter(function(ex){if(seen[ex.n])return false;seen[ex.n]=true;return true;});
+    // Übungen dieser Muskelgruppe, geordnet nach Gerät (Freie Gewichte, Maschinen, Kabelturm, Körpergewicht)
+    var mgAreas=EXERCISES[obCurrentMuscle].areas;
     var selKey=obCurrentDayIdx+"_"+obCurrentMuscle+"_all";
-    var selExs=obSelectedExercises[selKey]||[];
+    if(!window.__exFilterMg||window.__exFilterMg!==obCurrentMuscle){window.__exFilterMg=obCurrentMuscle;window.__exFilter="Alle";}
     content.innerHTML="";
-    // Search bar
-    var searchWrap=document.createElement("div");searchWrap.style.cssText="position:relative;margin-bottom:12px";
-    var searchIn=document.createElement("input");searchIn.type="text";searchIn.placeholder="Übung suchen...";searchIn.style.cssText="width:100%;padding:12px 16px;border-radius:12px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:15px;outline:none;font-family:-apple-system,system-ui,Roboto,sans-serif";
+    // Suche
+    var searchWrap=document.createElement("div");searchWrap.style.cssText="position:relative;margin-bottom:10px";
+    searchWrap.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2.2" stroke-linecap="round" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+    var searchIn=document.createElement("input");searchIn.type="text";searchIn.placeholder="Übung suchen…";searchIn.style.cssText="width:100%;box-sizing:border-box;padding:12px 16px 12px 40px;border-radius:12px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:15px;outline:none;font-family:-apple-system,system-ui,Roboto,sans-serif";
     searchWrap.appendChild(searchIn);content.appendChild(searchWrap);
-    // + Custom exercise button
+    // Filter-Leiste
+    var chipBar=document.createElement("div");chipBar.style.cssText="display:flex;gap:7px;overflow-x:auto;margin:0 -16px 4px;padding:2px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch";
+    content.appendChild(chipBar);
+    // Eigene Übung
     var addBtn=document.createElement("button");
-    addBtn.style.cssText="width:100%;padding:12px;border-radius:12px;border:1.5px dashed var(--border);background:transparent;color:var(--accent);font-size:14px;font-weight:600;cursor:pointer;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:8px";
-    addBtn.innerHTML="<span style='font-size:18px'>+</span> Eigene Übung hinzufügen";
+    addBtn.style.cssText="width:100%;padding:10px;border-radius:12px;border:1.5px dashed var(--border);background:transparent;color:var(--accent);font-size:13.5px;font-weight:600;cursor:pointer;margin:6px 0 2px;display:flex;align-items:center;justify-content:center;gap:8px";
+    addBtn.innerHTML="<span style='font-size:17px'>+</span> Eigene Übung hinzufügen";
     (function(sk,mgKey){addBtn.onclick=function(){
-      // Show inline input instead of prompt (prompt is blocked on iOS)
       if(document.getElementById("custom-ex-input-row"))return;
       var inputRow=document.createElement("div");
       inputRow.id="custom-ex-input-row";
-      inputRow.style.cssText="display:flex;gap:8px;margin-bottom:12px";
+      inputRow.style.cssText="display:flex;gap:8px;margin:8px 0 4px";
       var inp=document.createElement("input");
       inp.placeholder="Name der Übung...";
-      inp.style.cssText="flex:1;padding:12px 14px;border-radius:12px;border:1.5px solid var(--accent);background:var(--card2);color:var(--text);font-size:15px;outline:none;font-family:-apple-system,system-ui,Roboto,sans-serif";
+      inp.style.cssText="flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1.5px solid var(--accent);background:var(--card2);color:var(--text);font-size:15px;outline:none;font-family:-apple-system,system-ui,Roboto,sans-serif";
       var okBtn=document.createElement("button");
       okBtn.textContent="OK";
       okBtn.style.cssText="padding:12px 18px;border-radius:12px;border:none;background:var(--accent);color:#111;font-size:14px;font-weight:700;cursor:pointer";
@@ -1320,54 +1313,97 @@ function renderPlanBuilder(){
       inp.focus();
     };})(selKey,obCurrentMuscle);
     content.appendChild(addBtn);
-    // Exercise list container
     var listEl=document.createElement("div");listEl.id="ex-list-container";content.appendChild(listEl);
-    function renderExList(filter){
-      listEl.innerHTML="";
-      var allExs=exs.slice();
-      // Add custom exercises at the TOP of the list (newest first)
-      if(obCustomExercises[obCurrentMuscle]){
-        var customList=obCustomExercises[obCurrentMuscle].filter(function(cx){return !allExs.find(function(e){return e.n===cx.n;});});
-        customList.reverse();
-        allExs=customList.concat(allExs);
-      }
-      var filtered=filter?allExs.filter(function(ex){return ex.n.toLowerCase().indexOf(filter.toLowerCase())>=0;}):allExs;
-      if(filtered.length===0){listEl.innerHTML='<div style="text-align:center;padding:1rem;color:var(--muted)">Keine Übungen gefunden</div>';return;}
-      filtered.forEach(function(ex){
-        var isSel=(obSelectedExercises[selKey]||[]).indexOf(ex.n)>=0;
-        var item=document.createElement("div");item.className="ex-item"+(isSel?" sel":"");
-        item.innerHTML='<div class="ex-item-check">'+(isSel?"&#10003;":"")+'</div><div style="flex:1"><div class="ex-item-name">'+ex.n+'</div>'+(ex.e&&ex.e!=="Keins"?'<div class="ex-item-sub">'+ex.e+'</div>':'')+'</div>'+(ex.e==="Eigene"?'<button class="del-custom-ex" data-name="'+ex.n+'" style="width:28px;height:28px;border-radius:8px;border:none;background:rgba(255,80,80,0.15);color:#ff5050;font-size:16px;font-weight:700;cursor:pointer;flex-shrink:0;margin-left:8px">&times;</button>':"");
-        (function(sk2,n,el,exEquip){
-          var delBtn=el.querySelector(".del-custom-ex");
-          el.onclick=function(ev){
-            // Don't toggle if delete button clicked
-            if(ev.target.classList.contains("del-custom-ex"))return;
-            obToggleEx(el,sk2,n);
-            var chk=el.querySelector(".ex-item-check");
-            if(chk){var arr=obSelectedExercises[sk2]||[];chk.innerHTML=arr.indexOf(n)>=0?"&#10003;":"";}
-          };
-          if(delBtn){
-            delBtn.onclick=function(ev){
-              ev.stopPropagation();
-              // Remove from custom exercises
-              if(obCustomExercises[obCurrentMuscle]){
-                obCustomExercises[obCurrentMuscle]=obCustomExercises[obCurrentMuscle].filter(function(e){return e.n!==n;});
-              }
-              // Remove from EXERCISES
-              if(EXERCISES[obCurrentMuscle]&&EXERCISES[obCurrentMuscle].areas["Eigene"]){
-                EXERCISES[obCurrentMuscle].areas["Eigene"]=EXERCISES[obCurrentMuscle].areas["Eigene"].filter(function(e){return e.n!==n;});
-              }
-              // Remove from selected
-              if(obSelectedExercises[sk2]){
-                obSelectedExercises[sk2]=obSelectedExercises[sk2].filter(function(x){return x!==n;});
-              }
-              try{localStorage.setItem("customExercises",JSON.stringify(obCustomExercises));}catch(e){}
-              renderPlanBuilder();
-            };
-          }
-        })(selKey,ex.n,item,ex.e);
-        listEl.appendChild(item);
+    // Gruppen in fester Reihenfolge, eigene Übungen zuerst
+    function exGroups(){
+      var order=["Eigene","Freie Gewichte","Maschinen","Kabelturm","Körpergewicht"];
+      var seen={};var groups=[];
+      var keys=Object.keys(mgAreas).sort(function(a,b){var ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib);});
+      keys.forEach(function(k){
+        var arr=(mgAreas[k]||[]).filter(function(ex){if(seen[ex.n])return false;seen[ex.n]=true;return true;});
+        if(arr.length)groups.push({name:k,items:arr});
       });
+      return groups;
+    }
+    function selArr(){return obSelectedExercises[selKey]||[];}
+    function updateTray(){
+      var arr=selArr();
+      var tray=document.getElementById("ob-plan-tray");
+      if(tray){
+        tray.style.display=arr.length?"flex":"none";
+        tray.innerHTML="";
+        arr.forEach(function(n){
+          var p=document.createElement("div");
+          p.style.cssText="flex-shrink:0;display:flex;align-items:center;gap:7px;padding:6px 8px 6px 11px;border-radius:999px;background:rgba(200,241,53,0.12);border:0.5px solid rgba(200,241,53,0.4);color:var(--accent);font-size:12px;font-weight:600;cursor:pointer;max-width:220px";
+          p.innerHTML='<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+n+'</span><span style="opacity:0.75;font-size:11px">✕</span>';
+          p.onclick=function(){var a=selArr();var i=a.indexOf(n);if(i>=0)a.splice(i,1);renderExList(searchIn.value);};
+          tray.appendChild(p);
+        });
+      }
+      var nb=document.getElementById("ob-plan-next-btn");
+      if(nb)nb.innerHTML=arr.length?"Weiter · "+arr.length+(arr.length===1?" Übung":" Übungen")+" &#8594;":"Weiter &#8594;";
+    }
+    function renderChips(groups){
+      chipBar.innerHTML="";
+      var total=0;groups.forEach(function(g){total+=g.items.length;});
+      [{name:"Alle",n:total}].concat(groups.map(function(g){return {name:g.name,n:g.items.length};})).forEach(function(c){
+        var on=window.__exFilter===c.name;
+        var b=document.createElement("div");
+        b.style.cssText="flex-shrink:0;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;"+(on?"background:var(--accent);color:#111;border:0.5px solid var(--accent)":"background:var(--card);color:#cfcfd4;border:0.5px solid var(--border)");
+        b.innerHTML=c.name+' <b style="font-size:11px;font-weight:700;color:'+(on?"rgba(0,0,0,0.55)":"var(--muted)")+'">'+c.n+'</b>';
+        b.onclick=function(){window.__exFilter=c.name;renderExList(searchIn.value);};
+        chipBar.appendChild(b);
+      });
+    }
+    function renderExList(filter){
+      var groups=exGroups();
+      if(window.__exFilter!=="Alle"&&!groups.some(function(g){return g.name===window.__exFilter;}))window.__exFilter="Alle";
+      renderChips(groups);
+      listEl.innerHTML="";
+      var q=(filter||"").toLowerCase().trim();
+      var any=false;
+      groups.forEach(function(g){
+        if(window.__exFilter!=="Alle"&&g.name!==window.__exFilter)return;
+        var items=q?g.items.filter(function(ex){return ex.n.toLowerCase().indexOf(q)>=0;}):g.items;
+        if(!items.length)return;
+        any=true;
+        var icol={"Freie Gewichte":"#C8F135","Maschinen":"#7FB2FF","Kabelturm":"#FFB067","Körpergewicht":"#E39BFF","Eigene":"#bbb"}[g.name]||"#bbb";
+        var sec=document.createElement("div");
+        sec.style.cssText="display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:800;letter-spacing:1.4px;color:var(--muted);text-transform:uppercase;margin:16px 2px 7px";
+        sec.innerHTML='<span style="width:7px;height:7px;border-radius:50%;background:'+icol+'"></span>'+g.name+'<span style="margin-left:auto;font-weight:700;letter-spacing:0;text-transform:none;font-size:11px;color:var(--muted2)">'+items.length+(items.length===1?" Übung":" Übungen")+'</span>';
+        listEl.appendChild(sec);
+        var box=document.createElement("div");
+        box.style.cssText="background:var(--card);border:0.5px solid var(--border);border-radius:14px;overflow:hidden";
+        items.forEach(function(ex,i){
+          var isSel=selArr().indexOf(ex.n)>=0;
+          var sub=(ex.e&&["Keins","Maschine","Kabelturm","Eigene"].indexOf(ex.e)<0)?ex.e:"";
+          var row=document.createElement("div");
+          row.style.cssText="display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;"+(i?"border-top:0.5px solid var(--border)":"");
+          row.innerHTML='<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;line-height:1.25;color:'+(isSel?"var(--accent)":"var(--text)")+'">'+ex.n+'</div>'+(sub?'<div style="font-size:11px;color:var(--muted);margin-top:1px">'+sub+'</div>':'')+'</div>'
+            +(ex.e==="Eigene"?'<button class="del-custom-ex" style="width:28px;height:28px;border-radius:8px;border:none;background:rgba(255,80,80,0.12);color:#ff5050;font-size:15px;cursor:pointer;flex-shrink:0">✕</button>':'')
+            +'<div style="width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#111;'+(isSel?"background:var(--accent);border:1.8px solid var(--accent)":"border:1.8px solid #3a3a42")+'">'+(isSel?"✓":"")+'</div>';
+          (function(n){
+            row.onclick=function(ev){
+              if(ev.target.classList.contains("del-custom-ex")){
+                ev.stopPropagation();
+                if(obCustomExercises[obCurrentMuscle])obCustomExercises[obCurrentMuscle]=obCustomExercises[obCurrentMuscle].filter(function(e){return e.n!==n;});
+                if(EXERCISES[obCurrentMuscle]&&EXERCISES[obCurrentMuscle].areas["Eigene"])EXERCISES[obCurrentMuscle].areas["Eigene"]=EXERCISES[obCurrentMuscle].areas["Eigene"].filter(function(e){return e.n!==n;});
+                if(obSelectedExercises[selKey])obSelectedExercises[selKey]=obSelectedExercises[selKey].filter(function(x){return x!==n;});
+                try{localStorage.setItem("customExercises",JSON.stringify(obCustomExercises));}catch(e){}
+                renderExList(searchIn.value);return;
+              }
+              if(!obSelectedExercises[selKey])obSelectedExercises[selKey]=[];
+              var a=obSelectedExercises[selKey];var k=a.indexOf(n);
+              if(k>=0)a.splice(k,1);else a.push(n);
+              renderExList(searchIn.value);
+            };
+          })(ex.n);
+          box.appendChild(row);
+        });
+        listEl.appendChild(box);
+      });
+      if(!any)listEl.innerHTML='<div style="text-align:center;padding:1.5rem;color:var(--muted)">Keine Übungen gefunden</div>';
+      updateTray();
     }
     searchIn.oninput=function(){renderExList(this.value);};
     renderExList("");
