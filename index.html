@@ -706,14 +706,15 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
 <div id="screen-plan-edit" class="screen" style="display:none;flex-direction:column;height:100vh">
   <div style="position:relative;padding:calc(var(--safe-top) + 14px) 16px 12px;border-bottom:0.5px solid var(--border);flex-shrink:0">
     <div style="display:flex;align-items:center;gap:10px">
-      <div class="nav-back" onclick="openSettingsPage()" style="margin:0;flex-shrink:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <div class="nav-back" onclick="peBack()" style="margin:0;flex-shrink:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
       <div style="flex:1;min-width:0">
-        <div id="plan-edit-title" style="font-size:19px;font-weight:800;letter-spacing:-0.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Plan bearbeiten</div>
+        <div id="plan-edit-title" style="font-size:19px;font-weight:800;letter-spacing:-0.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Trainingspläne</div>
         <div id="plan-edit-sub" style="display:none;font-size:12px;color:var(--muted);margin-top:2px">Übungen hinzufügen oder entfernen</div>
       </div>
       <div id="ps-icon" style="display:none;flex-shrink:0"></div>
+      <div id="pe-gear" onclick="peSettingsOpen()" aria-label="Einstellungen" style="display:none;flex-shrink:0;width:36px;height:36px;box-sizing:border-box;border-radius:50%;background:var(--card);border:0.5px solid var(--border);color:var(--text);align-items:center;justify-content:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div>
     </div>
-    <div id="plan-edit-tabs" style="display:flex;gap:4px;margin-top:12px;padding:4px;border-radius:12px;background:var(--card);border:0.5px solid var(--border)">
+    <div id="plan-edit-tabs" style="display:none;gap:4px;margin-top:12px;padding:4px;border-radius:12px;background:var(--card);border:0.5px solid var(--border)">
       <button data-ptab="plan" onclick="planTab('plan')" style="flex:1;padding:8px 0;border-radius:9px;border:none;font-size:13px;font-weight:700;cursor:pointer;background:var(--accent);color:#111">Trainingstage</button>
       <button data-ptab="pdfs" onclick="planTab('pdfs')" style="flex:1;padding:8px 0;border-radius:9px;border:none;font-size:13px;font-weight:700;cursor:pointer;background:transparent;color:var(--muted)">PDFs</button>
       <button data-ptab="archive" onclick="planTab('archive')" style="flex:1;padding:8px 0;border-radius:9px;border:none;font-size:13px;font-weight:700;cursor:pointer;background:transparent;color:var(--muted)">Archiv</button>
@@ -1747,13 +1748,20 @@ function renderPlanEdit(){
       +'<button onclick="openNewDay()" style="width:100%;padding:16px;border-radius:14px;border:1.5px dashed var(--accent);background:transparent;color:var(--accent);font-size:15px;font-weight:600;cursor:pointer">+ Neuen Trainingstag erstellen</button>';
     return;
   }
+  if(!peDetail&&!window.__coachPlanCtx){
+    var peAn=Object.keys(getArchive()).length;
+    html+='<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 2px 14px">'
+      +'<div style="min-width:0;flex:1"><div style="font-size:12px;color:var(--muted)">Aktueller Plan</div>'
+      +'<div id="pe-plan-name" onclick="peRenamePlan()" style="font-size:17px;font-weight:800;letter-spacing:-0.3px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer">'+gtEsc(pePlanName())+'</div></div>'
+      +'<div onclick="planTab(\'archive\')" style="flex-shrink:0;font-size:13.5px;font-weight:700;color:var(--accent);cursor:pointer;padding:4px 0 2px 8px">Archiv'+(peAn?' <span style="color:var(--muted);font-weight:600">'+peAn+'</span>':'')+' &#8250;</div></div>';
+  }
   keys.forEach(function(tag){
     var plan=PLAN[tag];
     var grad=plan.gradient||plan.strip;
     var isOpen=planExpandedDay===tag;
     html+='<div class="pe-wrap" style="margin-bottom:10px;border-radius:16px;overflow:hidden;position:relative">';
     html+='<div style="position:absolute;inset:0;display:flex;border-radius:16px;overflow:hidden">';
-    html+='<div class="pe-bg-arch" style="flex:1;background:#F5A623;display:flex;align-items:center;padding-left:18px;font-size:13px;font-weight:800;color:#111;letter-spacing:0.5px">ARCHIV</div>';
+    html+='<div class="pe-bg-arch" style="flex:1;background:#F5A623;display:flex;align-items:center;padding-left:20px;font-size:13px;font-weight:800;color:#111;letter-spacing:0.5px">Archiv</div>';
     html+='<div class="pe-bg-del" style="flex:1;background:#ff5050;display:flex;align-items:center;justify-content:flex-end;padding-right:18px;font-size:13px;font-weight:800;color:#fff;letter-spacing:0.5px">LÖSCHEN</div>';
     html+='</div>';
     html+='<div class="pe-card" data-tag="'+tag+'" style="position:relative;border-radius:16px;overflow:hidden;border:0.5px solid var(--border);background:var(--card)">';
@@ -1808,7 +1816,7 @@ function renderPlanEdit(){
         // Reps input
         html+='<input value="'+ex.reps+'" onchange="planChReps(this)" style="flex:1;min-width:0;padding:7px 8px;border-radius:9px;border:0.5px solid var(--border);background:var(--card);color:var(--text);font-size:13px;font-weight:600;text-align:center;outline:none;font-family:-apple-system,system-ui,Roboto,sans-serif" placeholder="Wdh">';
         // Pause tap-to-edit
-        html+='<div class="pe-pause-val" onclick="planEditPause(this)" style="font-size:12px;font-weight:700;color:var(--text);background:var(--card);border:0.5px solid var(--border);border-radius:9px;padding:8px 9px;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;white-space:nowrap">'+formatPause(exPauseP)+'</div>';
+        if(!peRestOff()||window.__coachPlanCtx)html+='<div class="pe-pause-val" onclick="planEditPause(this)" style="font-size:12px;font-weight:700;color:var(--text);background:var(--card);border:0.5px solid var(--border);border-radius:9px;padding:8px 9px;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;white-space:nowrap">'+formatPause(exPauseP)+'</div>';
         html+='</div>';
         html+='</div>';
         html+='</div>';
@@ -1819,7 +1827,10 @@ function renderPlanEdit(){
     html+='</div>';
     html+='</div>';
   });
-  if(!peDetail){
+  if(!peDetail&&!window.__coachPlanCtx){
+  html+='<button onclick="openNewDay()" style="width:100%;padding:14px 0 4px;border:none;background:transparent;color:var(--accent);font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit">+ Trainingstag hinzuf\u00fcgen</button>';
+  }
+  if(!peDetail&&window.__coachPlanCtx){
   html+='<button onclick="openNewDay()" style="width:100%;padding:16px;border-radius:14px;border:1.5px dashed var(--accent);background:transparent;color:var(--accent);font-size:15px;font-weight:600;cursor:pointer;margin-top:8px">+ Neuen Trainingstag erstellen</button>';
   html+='<button onclick="openCycleEditor()" style="width:100%;padding:16px;border-radius:14px;border:0.5px solid var(--border);background:var(--card);color:var(--text);font-size:15px;font-weight:600;cursor:pointer;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px"><span style="color:var(--accent);font-weight:800">&#8635;</span> Trainingszyklus festlegen</button>';
   if(window.__coachPlanCtx)html+='<button onclick="exportPlanPDF()" style="width:100%;padding:16px;border-radius:14px;border:none;background:var(--card);border:0.5px solid var(--border);color:var(--text);font-size:15px;font-weight:600;cursor:pointer;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px"><span style="color:var(--accent);font-weight:800">PDF</span> Trainingsplan exportieren</button>';
@@ -1837,7 +1848,7 @@ function renderPlanEdit(){
     }
     attachSwipeActions(card,{
       left:{color:"#ff5050",icon:"del",noIcon:true,run:function(tag){deleteDayNow(tag);},slide:-1},
-      right:{color:"#F5A623",icon:"archive",iconColor:"#111",run:function(tag){archiveDay(tag);},slide:1},
+      right:{color:"#F5A623",icon:"archive",noIcon:true,full:true,label:"Archivieren",run:function(tag){archiveDay(tag);},slide:1},
       openW:100
     });
   });
@@ -2087,7 +2098,7 @@ function attachSwipeActions(card,cfg){
     if(actionBtn)actionBtn.remove();
     actionBtn=document.createElement("button");
     actionBtn.style.cssText="position:absolute;top:0;bottom:0;"+(dir<0?"right:0":"left:0")+";width:"+(OW-4)+"px;border:none;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3;padding:0";
-    if(action.noIcon)actionBtn.setAttribute("aria-label","L\u00f6schen");else actionBtn.innerHTML='<span style="width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,0.18);display:flex;align-items:center;justify-content:center;pointer-events:none">'+iconSvg(action.icon,action.iconColor||"#fff")+'</span>';
+    if(action.noIcon)actionBtn.setAttribute("aria-label",action.label||"L\u00f6schen");else actionBtn.innerHTML='<span style="width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,0.18);display:flex;align-items:center;justify-content:center;pointer-events:none">'+iconSvg(action.icon,action.iconColor||"#fff")+'</span>';
     var tag=card.getAttribute("data-tag")||card.getAttribute("data-key");
     var fired=false;
     function runAction(ev){
@@ -2103,6 +2114,16 @@ function attachSwipeActions(card,cfg){
     actionBtn.addEventListener("click",runAction);
     wrapEl.appendChild(actionBtn);
   }
+  function fullFire(dir){
+    var action=dir<0?cfg.left:cfg.right;if(!action)return;
+    resolveWrap();
+    if(actionBtn){actionBtn.remove();actionBtn=null;}
+    var tag=card.getAttribute("data-tag")||card.getAttribute("data-key");
+    card.style.transition="transform 0.22s ease";
+    card.style.transform="translateX("+(dir<0?"-110%":"110%")+")";
+    if(wrapEl){wrapEl.style.transition="opacity 0.22s ease 0.06s,max-height 0.25s ease 0.18s,margin 0.25s ease 0.18s";wrapEl.style.maxHeight=wrapEl.offsetHeight+"px";setTimeout(function(){wrapEl.style.opacity="0";wrapEl.style.maxHeight="0";wrapEl.style.marginBottom="0";},10);}
+    setTimeout(function(){action.run(tag);},430);
+  }
   card.addEventListener("touchstart",function(ev){
     if(ev.target.tagName==="BUTTON"||ev.target.tagName==="INPUT")return;
     if(ev.target.closest&&ev.target.closest(".pe-drag-handle"))return;
@@ -2116,12 +2137,14 @@ function attachSwipeActions(card,cfg){
     if(!swiping&&Math.abs(mx)>14&&Math.abs(mx)>Math.abs(my)*1.4)swiping=true;
     if(swiping){
       var base=openDir<0?-OW:(openDir>0?OW:0);
-      dx=Math.max(-140,Math.min(140,mx));
+      var fullW=card.offsetWidth||360;
+      dx=Math.max((cfg.left&&cfg.left.full)?-fullW:-140,Math.min((cfg.right&&cfg.right.full)?fullW:140,mx));
       var target=base+dx;
       if(!cfg.left&&target<0)target=Math.max(target,-20);
       if(!cfg.right&&target>0)target=Math.min(target,20);
       card.style.transform="translateX("+target+"px)";
       swipeBgSet(card,Math.abs(target)>6);
+      try{var sbg=card.previousElementSibling;if(sbg&&sbg.children.length===2){sbg.children[0].style.display=target>=0?"flex":"none";sbg.children[1].style.display=target<0?"flex":"none";}}catch(e){}
     }
   },{passive:true});
   card.addEventListener("touchend",function(){
@@ -2131,6 +2154,9 @@ function attachSwipeActions(card,cfg){
     }
     var base=openDir<0?-OW:(openDir>0?OW:0);
     var pos=base+dx;
+    var fw=(card.offsetWidth||360)*0.42;
+    if(pos>fw&&cfg.right&&cfg.right.full){fullFire(1);dx=0;swiping=false;return;}
+    if(pos<-fw&&cfg.left&&cfg.left.full){fullFire(-1);dx=0;swiping=false;return;}
     if(pos<-55&&cfg.left)openTo(-1);
     else if(pos>55&&cfg.right)openTo(1);
     else closeCard();
@@ -2148,53 +2174,106 @@ function renderArchiveScreen(){
   var el=document.getElementById("plan-edit-content");
   if(!el)return;
   var archive=getArchive();
-  var archKeys=Object.keys(archive);
+  var archKeys=Object.keys(archive).sort(function(a,b){return (archive[b].archivedAt||0)-(archive[a].archivedAt||0);});
+  var MON=["Jan","Feb","März","Apr","Mai","Juni","Juli","Aug","Sep","Okt","Nov","Dez"];
   var html='';
   if(archKeys.length===0){
-    html+='<div style="text-align:center;padding:40px;color:var(--muted)">Archiv ist leer.<br><span style="font-size:12px">Wische einen Trainingstag nach rechts um ihn zu archivieren.</span></div>';
+    html+='<div style="text-align:center;padding:56px 24px;color:var(--muted);font-size:14px;line-height:1.5">Noch nichts im Archiv.<br><span style="font-size:12.5px;color:var(--muted2)">Wische einen Trainingstag nach rechts, dann landet er hier.</span></div>';
   } else {
-    html+='<div style="font-size:11px;color:var(--muted2);margin-bottom:10px">Antippen zum Öffnen &nbsp;&#183;&nbsp; wischen für Aktionen</div>';
     archKeys.forEach(function(tag){
       var p=archive[tag];
-      var grad=p.gradient||p.strip;
+      var grad=p.strip||p.gradient;
       var isOpen=archExpandedTag===tag;
-      html+='<div style="margin-bottom:10px;border-radius:14px;overflow:hidden;position:relative">';
+      var when=p.archivedAt?(function(d){return MON[d.getMonth()]+" "+d.getFullYear();})(new Date(p.archivedAt)):"Früher";
+      var ek=cAttr(tag);
+      html+='<div style="margin-bottom:8px;border-radius:14px;overflow:hidden;position:relative">';
       html+='<div style="position:absolute;inset:0;display:flex;border-radius:14px;overflow:hidden">';
-      html+='<div class="arch-bg-rest" style="flex:1;background:var(--accent);display:flex;align-items:center;padding-left:18px;font-size:13px;font-weight:800;color:#111;letter-spacing:0.5px">WIEDERHERSTELLEN</div>';
-      html+='<div class="arch-bg-del" style="flex:1;background:#ff5050;display:flex;align-items:center;justify-content:flex-end;padding-right:18px;font-size:13px;font-weight:800;color:#fff;letter-spacing:0.5px">LÖSCHEN</div>';
+      html+='<div class="arch-bg-del" style="flex:1;background:#ff5050;display:flex;align-items:center;justify-content:flex-end;padding-right:20px;font-size:13px;font-weight:800;color:#fff;letter-spacing:0.5px">Löschen</div>';
       html+='</div>';
-      html+='<div class="arch-card" data-tag="'+tag+'" style="position:relative;border-radius:14px;background:var(--card);border:0.5px solid var(--border)">';
-      html+='<div style="display:flex;align-items:center;gap:10px;padding:16px 14px">';
-      html+='<div style="width:4px;height:40px;border-radius:4px;background:'+grad+';flex-shrink:0"></div>';
-      html+='<div style="flex:1"><div style="font-size:15px;font-weight:700">'+p.title+'</div><div style="font-size:12px;color:var(--muted);margin-top:2px">'+p.exercises.length+' Übungen</div></div>';
-      html+='<div style="font-size:13px;color:var(--muted2);transform:rotate('+(isOpen?'90':'0')+'deg);transition:transform 0.2s">&#8250;</div>';
+      html+='<div class="arch-card" data-tag="'+ek+'" style="position:relative;border-radius:14px;background:var(--card);border:0.5px solid var(--border)">';
+      html+='<div style="display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer">';
+      html+='<div style="width:4px;height:36px;border-radius:3px;background:'+grad+';flex-shrink:0"></div>';
+      html+='<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+gtEsc(p.title)+'</div><div style="font-size:12px;color:var(--muted);margin-top:2px">'+when+' · '+p.exercises.length+(p.exercises.length===1?' Übung':' Übungen')+'</div></div>';
+      html+='<div style="font-size:18px;color:var(--muted2);transform:rotate('+(isOpen?'90':'0')+'deg);transition:transform 0.2s">&#8250;</div>';
       html+='</div>';
       if(isOpen){
-        html+='<div style="padding:0 14px 12px">';
+        html+='<div style="padding:0 14px 4px">';
         p.exercises.forEach(function(ex,ei){
-          html+='<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:var(--card2);margin-bottom:5px">';
-          html+='<div style="font-size:10px;font-weight:700;color:var(--muted2);width:18px">'+String(ei+1).padStart(2,"0")+'</div>';
-          html+='<div style="flex:1;font-size:13px;font-weight:600">'+ex.name+'</div>';
-          html+='<div style="font-size:12px;color:var(--muted)">'+ex.sets+'&#215;'+ex.reps+'</div>';
+          html+='<div style="display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:0.5px solid var(--border)">';
+          html+='<div style="flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+gtEsc(ex.name)+'</div>';
+          html+='<div style="font-size:12px;color:var(--muted);white-space:nowrap">'+ex.sets+'×'+gtEsc(String(ex.reps))+'</div>';
+          html+='<button onclick="event.stopPropagation();peArchTakeEx(this.getAttribute(\'data-k\'),'+ei+')" data-k="'+ek+'" aria-label="Übung übernehmen" style="width:30px;height:30px;border-radius:50%;border:none;background:rgba(200,241,53,0.12);color:var(--accent);font-size:19px;font-weight:700;line-height:1;cursor:pointer;flex-shrink:0;font-family:inherit">+</button>';
           html+='</div>';
         });
-        if(p.exercises.length===0)html+='<div style="font-size:12px;color:var(--muted);padding:6px 12px">Keine Übungen</div>';
+        if(p.exercises.length===0)html+='<div style="font-size:12.5px;color:var(--muted);padding:10px 2px;border-top:0.5px solid var(--border)">Keine Übungen</div>';
+        html+='<button onclick="event.stopPropagation();restoreDay(this.getAttribute(\'data-k\'))" data-k="'+ek+'" style="width:100%;padding:13px 0 11px;border:none;border-top:0.5px solid var(--border);background:transparent;color:var(--accent);font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit">Ganzen Tag zurückholen</button>';
         html+='</div>';
       }
-      html+='</div>';
-      html+='</div>';
+      html+='</div></div>';
     });
+    html+='<div style="text-align:center;font-size:11.5px;color:var(--muted2);margin-top:14px">Nach links wischen zum Löschen</div>';
   }
   el.innerHTML=html;
-  // Swipe left on archived day = restore to plan (with confirmation)
   el.querySelectorAll(".arch-card").forEach(function(card){
     attachSwipeActions(card,{
       left:{color:"#ff5050",icon:"del",noIcon:true,run:function(tag){deleteArchivedNow(tag);},slide:-1},
-      right:{color:"var(--accent)",icon:"restore",iconColor:"#111",run:function(tag){restoreDay(tag);},slide:1},
       onTap:function(tag){archExpandedTag=archExpandedTag===tag?null:tag;renderArchiveScreen();},
       openW:100
     });
   });
+}
+function peArchTakeEx(key,idx){
+  var a=getArchive();var p=a[key];if(!p||!p.exercises[idx])return;
+  var ex=JSON.parse(JSON.stringify(p.exercises[idx]));
+  var days=Object.keys(PLAN);
+  if(!days.length){gtToast("Lege zuerst einen Trainingstag an");return;}
+  if(days.length===1){peArchAddTo(days[0],ex);return;}
+  window.__peTakeEx=ex;
+  var h='<div style="font-size:17px;font-weight:800;margin-bottom:4px">'+gtEsc(ex.name)+'</div><div style="font-size:12.5px;color:var(--muted);margin-bottom:14px">Zu welchem Trainingstag hinzufügen?</div>';
+  days.forEach(function(t){var d=PLAN[t];h+='<div onclick="peArchAddTo(this.getAttribute(\'data-t\'))" data-t="'+cAttr(t)+'" style="display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:13px;background:var(--card2);margin-bottom:7px;cursor:pointer"><div style="width:4px;height:28px;border-radius:3px;background:'+(d.strip||d.gradient)+'"></div><div style="flex:1;font-size:14.5px;font-weight:700">'+gtEsc(d.title)+'</div><div style="color:var(--muted2);font-size:18px">&#8250;</div></div>';});
+  peSheet(h);
+}
+function peArchAddTo(t,ex){
+  ex=ex||window.__peTakeEx;if(!ex||!PLAN[t])return;
+  PLAN[t].exercises.push(ex);savePlan();window.__peTakeEx=null;peSheetClose();
+  gtToast(ex.name+" → "+PLAN[t].title);
+}
+function peSheet(inner){
+  peSheetClose();
+  var o=document.createElement("div");o.id="pe-sheet";
+  o.style.cssText="position:fixed;inset:0;z-index:400;background:rgba(0,0,0,0.5);display:flex;align-items:flex-end;opacity:0;transition:opacity 0.2s";
+  o.onclick=function(e){if(e.target===o)peSheetClose();};
+  o.innerHTML='<div style="width:100%;max-height:85vh;overflow-y:auto;box-sizing:border-box;background:var(--card);border-radius:22px 22px 0 0;border-top:0.5px solid var(--border);padding:10px 16px calc(var(--safe-bottom) + 24px);transform:translateY(30px);transition:transform 0.22s ease"><div style="width:38px;height:5px;border-radius:3px;background:var(--border);margin:0 auto 16px"></div>'+inner+'</div>';
+  document.body.appendChild(o);
+  requestAnimationFrame(function(){o.style.opacity="1";o.firstChild.style.transform="translateY(0)";});
+}
+function peSheetClose(){var o=document.getElementById("pe-sheet");if(o)o.remove();}
+function pePlanName(){return localStorage.getItem("planName")||"Mein Trainingsplan";}
+function peRenamePlan(){
+  var el=document.getElementById("pe-plan-name");if(!el||el.querySelector("input"))return;
+  el.innerHTML='<input id="pe-plan-name-in" value="'+cAttr(pePlanName())+'" maxlength="40" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:800;letter-spacing:-0.3px;padding:4px 8px;border-radius:9px;border:1px solid var(--accent);background:var(--card2);color:var(--text);outline:none;font-family:inherit">';
+  var inp=document.getElementById("pe-plan-name-in");inp.focus();inp.select();
+  function done(){var v=(inp.value||"").trim();if(v)localStorage.setItem("planName",v);renderPlanEdit();}
+  inp.addEventListener("blur",done);
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter")inp.blur();});
+}
+function peRestOff(){return localStorage.getItem("restTimerOff")==="1";}
+function peSettingsOpen(){
+  var off=peRestOff();
+  function row(icon,title,sub,onc,right){return '<div onclick="'+onc+'" style="display:flex;align-items:center;gap:13px;padding:14px;border-radius:14px;background:var(--card2);margin-bottom:8px;cursor:pointer"><div style="width:32px;height:32px;border-radius:9px;background:rgba(200,241,53,0.12);color:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:800;font-size:12px">'+icon+'</div><div style="flex:1;min-width:0"><div style="font-size:14.5px;font-weight:700">'+title+'</div>'+(sub?'<div style="font-size:12px;color:var(--muted);margin-top:2px">'+sub+'</div>':'')+'</div>'+(right||'<div style="color:var(--muted2);font-size:18px">&#8250;</div>')+'</div>';}
+  var tg='<div style="width:46px;height:28px;border-radius:14px;background:'+(off?'var(--border)':'var(--accent)')+';position:relative;flex-shrink:0;transition:background 0.2s"><div style="position:absolute;top:3px;'+(off?'left:3px':'left:21px')+';width:22px;height:22px;border-radius:50%;background:'+(off?'#888':'#111')+';transition:left 0.2s"></div></div>';
+  var h='<div style="font-size:18px;font-weight:800;margin-bottom:14px">Plan-Einstellungen</div>';
+  h+=row('<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg>','Pausen-Timer',off?'Aus · nach einem Satz startet keine Pause':'An · startet nach jedem Satz','peToggleRest()',tg);
+  h+=row('&#8635;','Trainingszyklus festlegen','Welcher Tag wann dran ist','peSheetClose();openCycleEditor()');
+  h+=row('PDF','Als PDF speichern','Plan zum Ausdrucken oder Teilen','peSheetClose();exportPlanPDF()');
+  var pn=0;try{pn=JSON.parse(localStorage.getItem("pdfArchive")||"[]").length;}catch(e){}
+  if(pn)h+=row('<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>','Gespeicherte PDFs',pn+(pn===1?' Datei':' Dateien'),'peSheetClose();planTab(\'pdfs\')');
+  peSheet(h);
+}
+function peToggleRest(){localStorage.setItem("restTimerOff",peRestOff()?"0":"1");peSettingsOpen();if(!window.__planTabMode||window.__planTabMode==="plan")renderPlanEdit();}
+function peBack(){
+  if(window.__planTabMode&&window.__planTabMode!=="plan"&&!window.__coachPlanCtx){planTab("plan");return;}
+  openSettingsPage();
 }
 
 function planTab(mode){
@@ -2207,11 +2286,12 @@ function planTab(mode){
 function setPlanHeaderMode(mode){
   window.__planTabMode=mode;
   try{var psIc0=document.getElementById("ps-icon");if(psIc0&&mode!=="plan")psIc0.style.display="none";}catch(e){}
+  try{var peG=document.getElementById("pe-gear");if(peG)peG.style.display=(mode==="plan"&&!window.__coachPlanCtx)?"flex":"none";}catch(e){}
   var titleEl=document.getElementById("plan-edit-title");
   var subEl=document.getElementById("plan-edit-sub");
   var tabs=document.getElementById("plan-edit-tabs");
   if(tabs){
-    tabs.style.display=window.__coachPlanCtx?"none":"flex";
+    tabs.style.display="none";
     tabs.querySelectorAll("button").forEach(function(bt){var on=bt.getAttribute("data-ptab")===mode;bt.style.display="";bt.style.background=on?"var(--accent)":"transparent";bt.style.color=on?"#111":"var(--muted)";});
   }
   if(window.__coachPlanCtx&&mode==="plan"){
@@ -2220,7 +2300,7 @@ function setPlanHeaderMode(mode){
     return;
   }
   if(subEl)subEl.style.display="none";
-  if(titleEl)titleEl.textContent="Plan bearbeiten";
+  if(titleEl)titleEl.textContent=mode==="archive"?"Archiv":(mode==="pdfs"?"Gespeicherte PDFs":"Trainingspl\u00e4ne");
 }
 
 function getArchive(){
@@ -2232,7 +2312,9 @@ function saveArchive(a){
 function archiveDay(tag){
   if(!PLAN[tag])return;
   var archive=getArchive();
-  archive[tag]=PLAN[tag];
+  var aKey=archive[tag]?tag+"~"+Date.now():tag;
+  var aCopy=JSON.parse(JSON.stringify(PLAN[tag]));aCopy.archivedAt=Date.now();aCopy.origTag=tag;
+  archive[aKey]=aCopy;
   saveArchive(archive);
   delete PLAN[tag];
   savePlan();
@@ -2299,13 +2381,14 @@ function showConfirm(title,message,confirmLabel,onConfirm){
 function restoreDay(tag){
   var archive=getArchive();
   if(!archive[tag])return;
-  var key=tag;
+  var key=archive[tag].origTag||String(tag).split("~")[0];
   if(PLAN[key]){
     var i=2;
     while(PLAN[key+" ("+i+")"])i++;
     key=key+" ("+i+")";
   }
   PLAN[key]=archive[tag];
+  try{delete PLAN[key].archivedAt;delete PLAN[key].origTag;}catch(e){}
   delete archive[tag];
   saveArchive(archive);
   savePlan();
@@ -4633,7 +4716,7 @@ function updSet(exIdx,setIdx,field,value,pauseSecs,exName,isReps){
   var row=document.getElementById("sr-"+exIdx+"-"+setIdx);var chk=document.getElementById("chk-"+exIdx+"-"+setIdx);
   if(row)row.classList.toggle("done",done);
   if(chk){chk.style.background=done?"var(--accent)":"";chk.style.borderColor=done?"var(--accent)":"";chk.style.color=done?"#111":"";chk.innerHTML=done?"✓":"";}
-  if(isReps&&done&&selDate>=today())startTimer(pauseSecs,"Nächster Satz: "+exName,(PLAN[curTag]||{}).strip||"var(--accent)");
+  if(isReps&&done&&selDate>=today()&&!peRestOff())startTimer(pauseSecs,"Nächster Satz: "+exName,(PLAN[curTag]||{}).strip||"var(--accent)");
   updateProgress();
 }
 
@@ -6231,7 +6314,7 @@ function coachEditPlanDone(){
   var nav=document.getElementById("nav-plan");if(nav&&nav.parentElement)nav.parentElement.style.display="";
   var hd=document.getElementById("screen-plan-edit").children[0];
   hd.querySelectorAll("button").forEach(function(b){b.style.display="";});
-  document.getElementById("plan-edit-title").textContent="Plan bearbeiten";
+  document.getElementById("plan-edit-title").textContent="Trainingspl\u00e4ne";
   document.getElementById("plan-edit-sub").textContent="\u00dcbungen hinzuf\u00fcgen oder entfernen";
   showScreen("cal");
   document.getElementById("coach-overlay").style.display="flex";
@@ -8978,7 +9061,7 @@ window.__striveReady=true;
       var nav=document.getElementById("nav-plan");if(nav&&nav.parentElement)nav.parentElement.style.display="";
       var hd=document.getElementById("screen-plan-edit").children[0];
       hd.querySelectorAll("button").forEach(function(b){b.style.display="";});
-      document.getElementById("plan-edit-title").textContent="Plan bearbeiten";
+      document.getElementById("plan-edit-title").textContent="Trainingspl\u00e4ne";
       document.getElementById("plan-edit-sub").textContent="\u00dcbungen hinzuf\u00fcgen oder entfernen";
     }
     return __origShowScreen(id);
