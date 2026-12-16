@@ -20,7 +20,7 @@
 <link rel="manifest" href="demo.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="application-name" content="Strive">
-<script>/* Heller Modus */(function(){try{window.__themeLS=localStorage;var p=localStorage.getItem("appTheme")||"dark";var t=localStorage.getItem("appThemeLast")==="coach"?(localStorage.getItem("appThemeCoach")||p):p;if(t==="auto")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#f3f3f6":"#0f0f12");}catch(e){}})();</script>
+<script>/* Heller Modus */(function(){try{window.__themeLS=localStorage;var p=localStorage.getItem("appTheme")||"dark";var t=localStorage.getItem("appThemeLast")==="coach"?(localStorage.getItem("appThemeCoach")||p):p;if(t==="auto")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#f3f3f6":"#0f0f12");document.documentElement.style.backgroundColor=t==="light"?"#f3f3f6":"#0f0f12";}catch(e){}})();</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
@@ -13848,7 +13848,16 @@ function themeStore(){return window.__themeLS||window.__rawStorage||localStorage
 function themeIsCoach(){var co=document.getElementById("coach-overlay");return !!(co&&co.style.display&&co.style.display!=="none");}
 function themeKey(){return themeIsCoach()?"appThemeCoach":"appTheme";}
 function themeGet(){try{var st=themeStore(),p=st.getItem("appTheme")||"dark";return themeIsCoach()?(st.getItem("appThemeCoach")||p):p;}catch(e){return "dark";}}
-function themeApply(){try{themeStore().setItem("appThemeLast",themeIsCoach()?"coach":"privat");}catch(e){}var t=themeGet();if(t==="auto")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#f3f3f6":"#0f0f12");}
+function themeApply(){try{themeStore().setItem("appThemeLast",themeIsCoach()?"coach":"privat");}catch(e){}var t=themeGet();if(t==="auto")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";document.documentElement.setAttribute("data-theme",t);themePaint(t);}
+/* iPhone (Safari) übernimmt die Farbe am unteren/oberen Rand nicht zuverlässig, wenn sich nur Variablen ändern:
+   Farb-Hinweis neu einsetzen und Hintergrund fest setzen, damit kein heller Balken stehen bleibt */
+function themePaint(t){
+  var col=t==="light"?"#f3f3f6":"#0f0f12";
+  try{document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.parentNode.removeChild(m);});var m=document.createElement("meta");m.name="theme-color";m.content=col;document.head.appendChild(m);}catch(e){}
+  try{document.documentElement.style.backgroundColor=col;if(document.body)document.body.style.backgroundColor=col;document.documentElement.style.colorScheme=t;}catch(e){}
+  try{var n=document.querySelector(".bottom-nav");if(n&&n.style.display!=="none"){var d=n.style.display;n.style.transform="translateZ(0)";void n.offsetHeight;n.style.transform="";n.style.display=d;}}catch(e){}
+  try{var y=window.scrollY;window.scrollTo(0,y+1);window.scrollTo(0,y);}catch(e){}
+}
 function themeSet(t){try{themeStore().setItem(themeKey(),t);}catch(e){}themeApply();try{if(document.getElementById("screen-prefs").classList.contains("active"))renderSettingsPage();}catch(e){}try{var co=document.getElementById("coach-overlay");if(co&&co.style.display!=="none"&&typeof renderCoach==="function")renderCoach();}catch(e){}try{renderCalendar();}catch(e){}}
 function themeRowHTML(){
   var t=themeGet();
