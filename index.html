@@ -11108,7 +11108,7 @@ function renderSettingsPage(){
   var kontoH=me?'<div onclick="openAccountPage(\'prefs\')" style="display:flex;align-items:center;gap:12px;background:var(--card);border:0.5px solid var(--border);border-radius:16px;padding:12px 14px;margin-bottom:18px;cursor:pointer">'+stRing("friends","me",40,function(sz){return myPhoto()?avatarImg(myPhoto(),sz,'border:1.5px solid #4a4a52;box-sizing:border-box'):'<div style="width:'+sz+'px;height:'+sz+'px;box-sizing:border-box;border-radius:50%;background:linear-gradient(160deg,#3b3b44,#26262c);border:1.5px solid #4a4a52;display:flex;align-items:center;justify-content:center;font-size:'+Math.round(sz*0.36)+'px;font-weight:800;color:#a8a8b0;flex-shrink:0">'+coachEsc(ini)+'</div>';},'var(--card)')+'<div style="flex:1;min-width:0"><div style="font-size:14.5px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+coachEsc(nm)+'</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(me.email?coachEsc(me.email)+' \u00b7 ':'')+'Name, E-Mail, Abmelden</div></div>'+chev+'</div>':'';
   // Kacheln
   var live=0;try{live=Object.keys((window.__gt&&window.__gt.live)||{}).length;}catch(e){}
-  h+='<div style="display:flex;flex-direction:column;gap:10px;height:calc(100vh - var(--safe-top) - var(--safe-bottom) - 160px);height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 160px);min-height:450px;margin-bottom:'+(window.__settingsConnect&&!c?'12':'24')+'px">';
+  h+='<div style="display:flex;flex-direction:column;gap:10px;height:calc(100vh - var(--safe-top) - var(--safe-bottom) - 160px);height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 160px);min-height:450px;margin-bottom:24px">';
   var psn=psList().length;
   var plH=tile("plan","Trainingspläne",psn?(psn===1?"1 Trainingsplan geschickt":psn+" Trainingspl\u00e4ne geschickt"):"Bearbeiten & erstellen","planExpandedDay=null;window.__psView=null;showScreen(\'plan-edit\');renderPlanEdit();setPlanHeaderMode(\'plan\');setNav(\'settings\')",false,false,psn||"");
   var frq=frReqCount();var frm=0;try{frm=fcUnreadTotal();}catch(e){}
@@ -11125,12 +11125,9 @@ function renderSettingsPage(){
   h+=plH;
   var mcN=c?mcNewCount(c):0;
   if(c)h+=tile("chat","Mein Coach",u?(u===1?"1 neue Nachricht":u+" neue Nachrichten"):mcN?(mcN===1?"1 neuer Plan":mcN+" neue Pl\u00e4ne"):"Chat, Pl\u00e4ne & Termine","window.__mcView=null;renderMyCoach();showScreen(\'mycoach\')",false,true,(u+mcN)||"","#FFB547");
-  else h+=tile("link","Mein Coach","Mit Code verbinden","settingsConnectToggle()",!!window.__settingsConnect,true);
+  else h+=tile("link","Mein Coach","Mit Code verbinden","window.__mcView=null;renderMyCoach();showScreen(\'mycoach\')",false,true);
   h+='</div>';
-  // Code-Eingabe Mein Coach (aufgeklappt über die Kachel)
-  if(window.__settingsConnect&&!c){
-    h+='<div style="background:var(--card);border:1.5px solid var(--accent);border-radius:14px;padding:14px 16px;margin-bottom:24px"><div style="font-size:13.5px;font-weight:700">Mit deinem Coach verbinden</div><div style="font-size:10.5px;color:var(--muted);margin:2px 0 9px">Dein Coach erstellt und pflegt deine Pläne.</div>'+qrScanBtn("qrScanCoach()")+'<div style="display:flex;gap:7px"><input type="text" id="mc-code" placeholder="Code vom Coach" style="flex:1;min-width:0;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12.5px;outline:none;text-transform:uppercase"><button onclick="myCoachConnect()" style="padding:11px 15px;border-radius:10px;border:none;background:var(--accent);color:#111;font-size:12.5px;font-weight:800;cursor:pointer">Verbinden</button></div><div id="mc-err" style="font-size:10.5px;color:#ff5050;min-height:13px;margin-top:5px"></div></div>';
-  }
+
   // Einstellungen: eigene Seite hinter dem Zahnrad oben rechts
   var mainH=h;h='';
   var plab='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:0 4px 8px">';
@@ -11365,10 +11362,25 @@ function mcInbodyCard(){
   if(c.inbody&&c.inbody.length){var lb=c.inbody[c.inbody.length-1];h+='<div style="font-size:10.5px;color:var(--muted2);margin-top:7px">Zuletzt gesendet: '+String(lb.date||lb.d||"").split("-").reverse().join(".")+' · '+lb.w+' kg</div>';}
   return h+'</div>';
 }
+function mcConnectPage(){
+  var CO=MC_CO;
+  var I={chat:'<path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 19.5l1.4-4.6A7.5 7.5 0 1 1 20 11.5Z"/>',plan:'<path d="M6.5 6.5v11M17.5 6.5v11M4 9v6M20 9v6M6.5 12h11"/>',food:'<path d="M12 7c-3-3-8-1-8 4 0 4 4 9 8 9s8-5 8-9c0-5-5-7-8-4z"/><path d="M12 7c0-2 1-3 3-4"/>',cal:'<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
+  function sv(k,s){return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">'+I[k]+'</svg>';}
+  function ban(k,t,s){return '<div style="min-height:76px;background:var(--card);border:0.5px solid var(--border);border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:14px;box-sizing:border-box;opacity:0.45"><div style="width:46px;height:46px;border-radius:14px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--text);flex-shrink:0">'+sv(k,23)+'</div><div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:800">'+t+'</div><div style="font-size:12px;color:var(--muted);margin-top:3px">'+s+'</div></div><div style="color:var(--muted);display:flex">'+sv("lock",17)+'</div></div>';}
+  var h='<div class="heading" style="margin-bottom:4px">Mein Coach</div><div style="font-size:12.5px;color:var(--muted);margin:0 0 16px;line-height:1.45">Noch nicht verbunden</div>';
+  h+='<div style="background:var(--card);border:1.5px solid '+CO+';border-radius:20px;padding:16px;margin-bottom:22px">';
+  h+='<div style="font-size:15px;font-weight:800">Mit deinem Coach verbinden</div><div style="font-size:12px;color:var(--muted);margin:3px 0 12px">Den Code bekommst du von deinem Coach.</div>';
+  h+='<button onclick="qrScanCoach()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:12px;border:none;background:'+CO+';color:#111;font-size:14px;font-weight:800;cursor:pointer;margin-bottom:10px">'+QR_SCAN_ICON+'Code scannen</button>';
+  h+='<div style="display:flex;gap:8px"><input type="text" id="mc-code" placeholder="Code vom Coach" autocomplete="off" onkeydown="if(event.key===\'Enter\')myCoachConnect()" style="flex:1;min-width:0;box-sizing:border-box;padding:13px 14px;border-radius:12px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:14px;outline:none;text-transform:uppercase"><button onclick="myCoachConnect()" style="padding:13px 16px;border-radius:12px;border:none;background:'+CO+';color:#111;font-size:13.5px;font-weight:800;cursor:pointer">Verbinden</button></div>';
+  h+='<div id="mc-err" style="font-size:11px;color:#ff5050;min-height:14px;margin-top:6px"></div></div>';
+  h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:0 4px 8px">Das wartet hier auf dich</div><div style="display:flex;flex-direction:column;gap:8px;margin-bottom:24px">';
+  h+=ban("chat","Chat","Direkt mit deinem Coach schreiben")+ban("plan","Trainingspläne","Pläne von deinem Coach")+ban("food","Ernährungspläne","Mahlzeiten & Kalorien")+ban("cal","Termine","Treffen mit deinem Coach");
+  return h+'</div>';
+}
 function renderMyCoach(){
   var el=document.getElementById("mycoach-content");if(!el)return;
   var c=myCoachClient();
-  if(!c){el.innerHTML='<div style="background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:16px;font-size:12.5px;color:var(--muted)">Noch nicht verbunden – gib unter Mehr den Code von deinem Coach ein.</div>';return;}
+  if(!c){el.innerHTML=mcConnectPage();return;}
   var st=mcStore();c=st.c;
   var T="255,181,71";
   var first=mcFirst(c);
@@ -11946,7 +11958,7 @@ function qrScanBtn(fn,blue){return '<button onclick="'+fn+'" style="width:100%;d
     }
     clearInterval(iv);try{sessionStorage.removeItem("qrPending");}catch(e){}
     if(myCoachClient())return;
-    openSettingsPage();window.__settingsConnect=true;renderSettingsPage();
+    window.__mcView=null;renderMyCoach();showScreen("mycoach");try{setNav("settings");}catch(e){}
     var mi=document.getElementById("mc-code");if(mi){mi.value=p.code;myCoachConnect();}
   },500);
 })();
