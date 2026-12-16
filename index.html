@@ -1773,7 +1773,7 @@ function renderPlanEdit(){
       plan.exercises.forEach(function(ex,ei){
         var exPauseP=ex.pause||90;
         html+='<div class="pe-ex-wrap" data-tag="'+tag+'" data-idx="'+ei+'" style="position:relative;border-radius:12px;overflow:hidden;margin-bottom:6px">';
-        html+='<div style="position:absolute;inset:0;border-radius:var(--radius);opacity:0;transition:opacity 0.12s;background:#ff5050;border-radius:12px"></div>';
+        html+='<div style="position:absolute;inset:0;border-radius:var(--radius);opacity:0;transition:opacity 0.12s;background:#ff5050;border-radius:12px;display:flex;align-items:center;justify-content:flex-end;padding-right:18px;font-size:13px;font-weight:800;color:#fff;letter-spacing:0.5px">LÖSCHEN</div>';
         html+='<div class="pe-ex-row" data-key="'+tag+'||'+ei+'" style="position:relative;padding:11px 14px;border-radius:12px;background:var(--card2)">';
         html+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">';
         html+='<div class="pe-drag-handle" data-tag="'+tag+'" data-idx="'+ei+'" style="width:26px;height:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex-shrink:0;cursor:grab;touch-action:none;border-radius:7px">'
@@ -1822,17 +1822,19 @@ function renderPlanEdit(){
       return;
     }
     attachSwipeActions(card,{
-      left:{color:"#ff5050",icon:"del",run:function(tag){deleteDayNow(tag);},slide:-1},
-      right:{color:"#F5A623",icon:"archive",iconColor:"#111",run:function(tag){archiveDay(tag);},slide:1}
+      left:{color:"#ff5050",icon:"del",noIcon:true,run:function(tag){deleteDayNow(tag);},slide:-1},
+      right:{color:"#F5A623",icon:"archive",iconColor:"#111",run:function(tag){archiveDay(tag);},slide:1},
+      openW:100
     });
   });
   // Exercise rows: swipe left to remove (in expanded day)
   el.querySelectorAll(".pe-ex-row").forEach(function(row){
     attachSwipeActions(row,{
-      left:{color:"#ff5050",icon:"del",run:function(key){
+      left:{color:"#ff5050",icon:"del",noIcon:true,run:function(key){
         var parts=key.split("||");
         removePlanExercise(parts[0],parseInt(parts[1]));
-      },slide:-1}
+      },slide:-1},
+      openW:100
     });
   });
   el.querySelectorAll(".pe-drag-handle").forEach(function(hd){attachExDrag(hd);});
@@ -2173,9 +2175,10 @@ function renderArchiveScreen(){
   // Swipe left on archived day = restore to plan (with confirmation)
   el.querySelectorAll(".arch-card").forEach(function(card){
     attachSwipeActions(card,{
-      left:{color:"#ff5050",icon:"del",run:function(tag){deleteArchivedNow(tag);},slide:-1},
+      left:{color:"#ff5050",icon:"del",noIcon:true,run:function(tag){deleteArchivedNow(tag);},slide:-1},
       right:{color:"var(--accent)",icon:"restore",iconColor:"#111",run:function(tag){restoreDay(tag);},slide:1},
-      onTap:function(tag){archExpandedTag=archExpandedTag===tag?null:tag;renderArchiveScreen();}
+      onTap:function(tag){archExpandedTag=archExpandedTag===tag?null:tag;renderArchiveScreen();},
+      openW:100
     });
   });
 }
