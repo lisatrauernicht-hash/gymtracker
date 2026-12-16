@@ -420,7 +420,8 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
     </div>
   </div>
   <div id="coach-cal-list"></div>
-  <div id="break-mode-btn" style="display:flex;justify-content:center;font-size:11.5px;color:var(--muted2);margin:4px 0 10px">Lange auf einen Tag drücken für Pause oder Krankheit</div>
+  <div id="today-card"></div>
+  <div id="break-mode-btn" style="display:flex;justify-content:center;font-size:11.5px;color:var(--muted2);margin:12px 0 10px">Lange auf einen Tag drücken für Pause oder Krankheit</div>
   <div id="break-list"></div>
   <div id="kreatin-reminder" style="display:none"></div>
 
@@ -3104,6 +3105,67 @@ function yearLpInit(grid){
     function up(){document.removeEventListener("mousemove",mv);document.removeEventListener("mouseup",up);cancelTimer();finish();}
     document.addEventListener("mousemove",mv);document.addEventListener("mouseup",up);});
 }
+/* ===== Kalender: Heute-Karte (Entwurf A) ===== */
+function tcDs(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function tcShort(title){return String(title||"").split(/\s*(?:&|\+|,| und )\s*/)[0];}
+function tcAlpha(hex,a){return /^#[0-9a-f]{6}$/i.test(hex||"")?hex+a:"rgba(200,241,53,0.3)";}
+function renderTodayCard(){
+  var box=document.getElementById("today-card");if(!box)return;
+  if(breakSelectMode||!getCycle().length){box.innerHTML="";return;}
+  var t=today();var now=new Date();
+  var wd=["SONNTAG","MONTAG","DIENSTAG","MITTWOCH","DONNERSTAG","FREITAG","SAMSTAG"][now.getDay()];
+  var head='<div style="font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.6px;margin:6px 2px 8px">HEUTE · '+wd+'</div>';
+  var daySess=getDaySessions(t);
+  var done=daySess.filter(function(s){return s.tag&&PLAN[s.tag]&&!s.rest&&!s.aborted;});
+  var bk=getBreaks().find(function(b){return t>=b.from&&t<=b.to;});
+  var h=head;
+  function small(col,title,sub,btn,act){
+    return '<div onclick="'+act+'" style="cursor:pointer;border-radius:20px;padding:16px 18px;background:linear-gradient(150deg,'+tcAlpha(col,"40")+','+tcAlpha(col,"10")+' 70%),var(--card);border:1px solid '+tcAlpha(col,"80")+';display:flex;align-items:center;gap:12px"><div style="flex:1;min-width:0"><div style="font-size:18px;font-weight:800">'+title+'</div><div style="font-size:12.5px;color:var(--muted);margin-top:3px">'+sub+'</div></div>'+(btn?'<div style="font-size:13px;font-weight:800;color:'+col+'">'+btn+' ›</div>':'')+'</div>';
+  }
+  if(bk){
+    var sick=bk.type==="sick";
+    h+=small(sick?"#E07B39":"#5B9BF0",sick?"Gute Besserung":"Genieß deine Auszeit",sick?"Heute ist als krank eingetragen. Erhol dich gut.":"Heute ist Urlaub eingetragen. Dein Plan wartet auf dich.","","openDay('"+t+"')");
+  } else if(done.length){
+    var dp=PLAN[done[0].tag];
+    h+=small(dp.strip,"Geschafft: "+gtEscT(dp.title),"Dein Training von heute ist eingetragen. Stark!","Ansehen","openDay('"+t+"')");
+  } else if(daySess.some(function(s){return s.rest;})){
+    h+=small("#2E9E8F","Restday","Heute ist Erholung angesagt.","","openDay('"+t+"')");
+  } else {
+    var tag=nextCycleTag(0);var pl=PLAN[tag];if(!pl){box.innerHTML="";return;}
+    var exs=pl.exercises||[];var sets=0,sec=0;
+    exs.forEach(function(e){var n=+e.sets||0;sets+=n;sec+=n*(45+(+e.pause||60));});
+    var mins=Math.max(5,Math.round(sec/60/5)*5);
+    var last="";
+    var ls=Object.values(sessions).filter(function(s){return s.tag===tag&&s.data&&!s.rest&&!s.aborted;}).sort(function(a,b){return b.date.localeCompare(a.date);})[0];
+    if(ls&&exs[0]&&ls.data[0]){var kg=Math.max.apply(null,(ls.data[0]||[]).map(function(x){return parseFloat(x.kg)||0;}));if(kg>0)last='<div style="font-size:11px;color:var(--muted);text-align:right;flex-shrink:0;max-width:40%">Letztes Mal<br><b style="color:var(--text);font-size:13px">'+String(kg).replace(".",",")+' kg</b><br><span style="display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+gtEscT(tcShort(exs[0].name.split(" ")[0]))+'</span></div>';}
+    var col=pl.strip;
+    h+='<div style="border-radius:20px;padding:18px;background:linear-gradient(150deg,'+tcAlpha(col,"60")+','+tcAlpha(col,"14")+' 70%),var(--card);border:1px solid '+tcAlpha(col,"80")+'">'
+      +'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0"><div style="font-size:12px;font-weight:800;color:'+col+'">'+(pl.guest?"Gemeinsam":"Tag "+gtEscT(tag))+'</div><div style="font-size:22px;font-weight:800;margin-top:2px;line-height:1.2">'+gtEscT(pl.title)+'</div>'
+      +'<div style="font-size:12.5px;color:var(--muted);margin-top:4px">'+exs.length+' Übung'+(exs.length===1?'':'en')+' · '+sets+' Sätze · ca. '+mins+' Min.</div></div>'+last+'</div>'
+      +'<button onclick="tcStart(\''+tag+'\')" style="margin-top:16px;width:100%;padding:14px;border:none;border-radius:14px;background:'+col+';color:'+mgTextOn(col)+';font-size:15px;font-weight:800;cursor:pointer">Training starten</button></div>';
+  }
+  /* die nächsten drei Tage */
+  var tiles=[];
+  for(var i=1;i<=3;i++){
+    var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);var ds=tcDs(d);
+    var lbl=DAYS_SHORT[(d.getDay()+6)%7],name,c;
+    var bk2=getBreaks().find(function(b){return ds>=b.from&&ds<=b.to;});
+    var ex2=getDaySessions(ds);
+    var ex2t=ex2.filter(function(s){return s.tag&&PLAN[s.tag];});
+    if(bk2){name=bk2.type==="sick"?"Krank":"Urlaub";c=bk2.type==="sick"?"#E07B39":"#5B9BF0";}
+    else if(ex2t.length){name=tcShort(PLAN[ex2t[0].tag].title);c=PLAN[ex2t[0].tag].strip;}
+    else if(ex2.some(function(s){return s.rest;})){name="Restday";c="#2E9E8F";}
+    else{var off=projOffsetForDate(ds);var ft=off===null?null:nextCycleTag(Math.max(0,off));if(!ft||!PLAN[ft])continue;name=tcShort(PLAN[ft].title);c=PLAN[ft].strip;}
+    tiles.push('<div onclick="openDay(\''+ds+'\')" style="flex:1;min-width:0;cursor:pointer;background:var(--card);border:0.5px solid var(--border);border-radius:16px;padding:10px 11px"><div style="font-size:11px;color:var(--muted);font-weight:700">'+lbl+'</div><div style="display:flex;align-items:center;gap:6px;margin-top:3px"><span style="width:7px;height:7px;border-radius:50%;background:'+c+';flex-shrink:0"></span><span style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+gtEscT(name)+'</span></div></div>');
+  }
+  if(tiles.length)h+='<div style="display:flex;gap:8px;margin-top:10px">'+tiles.join("")+'</div>';
+  box.innerHTML=h;
+}
+function gtEscT(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function tcStart(tag){
+  openDay(today());startSession(tag);
+  var b=document.getElementById("sess-back");if(b)b.onclick=function(){showScreen("cal");setNav("cal");renderCalendar();};
+}
 function isPlannedBreak(ds){
   return getBreaks().some(function(b){return ds>=b.from&&ds<=b.to;});
 }
@@ -3441,6 +3503,7 @@ function renderCalendar(){
     grid.appendChild(el);
   }
   try{mcCalListRender();}catch(e){}
+  try{renderTodayCard();}catch(e){}
   // Kreatin reminder
   var kreatinBox=document.getElementById("kreatin-reminder");
   if(kreatinBox){
