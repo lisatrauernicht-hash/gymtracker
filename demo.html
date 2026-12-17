@@ -3008,6 +3008,7 @@ function renderPdfArchiveScreen(){
 
 // ===== iOS-style swipe: swipe reveals icon button, tap executes =====
 function attachSwipeActions(card,cfg){
+  try{card.setAttribute("data-swipe-card","1");}catch(e){}
   var OW=(cfg&&cfg.openW)||76;
   var wrapEl=null;
   function resolveWrap(){wrapEl=card.parentElement||wrapEl;return wrapEl;}
@@ -12657,10 +12658,8 @@ function chooseProfile(w){
 <script>
 /* Android: Zurueck-Taste / Zurueck-Wischgeste verhaelt sich wie die Zurueck-Pfeile in der App (wie auf dem iPhone, App schliesst sich nicht) */
 (function(){
-  if(!/Android/i.test(navigator.userAgent||""))return;
   var guards=0,busy=false;
   function topUp(){try{while(guards<3){history.pushState({striveBack:1},"");guards++;}}catch(e){}}
-  ["pointerdown","touchstart","keydown","click"].forEach(function(t){document.addEventListener(t,topUp,{capture:true,passive:true});});
   function src(el){var f="";try{if(typeof el.onclick==="function")f=el.onclick.toString();}catch(e){}return (el.getAttribute("onclick")||"")+" "+f;}
   function isBackish(el){
     if(el.classList&&el.classList.contains("nav-back"))return true;
@@ -12690,6 +12689,9 @@ function chooseProfile(w){
     return pool[0].el;
   }
   window.__striveFindBack=findBack;
+  window.__striveIsBackish=isBackish;window.__striveLayer=layer;
+  if(!/Android/i.test(navigator.userAgent||""))return;
+  ["pointerdown","touchstart","keydown","click"].forEach(function(t){document.addEventListener(t,topUp,{capture:true,passive:true});});
   window.addEventListener("popstate",function(){
     if(guards>0)guards--;
     if(busy)return;busy=true;
@@ -12735,31 +12737,68 @@ function chatSwipeOwns(x,y){
   document.addEventListener("touchend",end,{passive:true});
   document.addEventListener("touchcancel",function(e){if(on&&moving){on=false;moving=false;el.style.transition="transform .18s";el.style.transform="translateX(0)";setTimeout(reset,190);}on=false;},{passive:true});
 })();
-// ===== Zurueck-Wischen vom linken Rand (wie iPhone) =====
+// ===== Zurueck-Wischen vom linken Rand: ueberall auf Unterseiten, die Seite folgt dem Finger (wie im Chat) =====
 (function(){
-  var sx=0,sy=0,on=false,ind=null,target=null;
+  var sx=0,sy=0,st=0,on=false,moving=false,target=null,pane=null,shade=null,W=0;
   function vis(el){var r=el.getBoundingClientRect();if(r.width<2||r.height<2)return false;var n=el;while(n&&n!==document){var cs=getComputedStyle(n);if(cs.display==="none"||cs.visibility==="hidden"||parseFloat(cs.opacity)===0)return false;n=n.parentNode;}
     var x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>innerWidth||y>innerHeight)return true;var h=document.elementFromPoint(x,y);return !!(h&&(h===el||el.contains(h)));}
-  function findTarget(){var l=document.querySelectorAll(".nav-back,.nav-back-x,.sess-back:not(#sess-back)");for(var i=l.length-1;i>=0;i--){if(vis(l[i]))return l[i];}return null;}
-  function indicator(){if(ind)return ind;ind=document.createElement("div");ind.style.cssText="position:fixed;left:0;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;background:var(--accent);color:#111;display:flex;align-items:center;justify-content:center;z-index:99999;pointer-events:none;opacity:0;transform:translateX(-44px);transition:none";ind.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';document.body.appendChild(ind);return ind;}
-  function hide(){if(!ind)return;ind.style.transition="transform .18s,opacity .18s";ind.style.opacity="0";ind.style.transform="translateX(-44px)";}
+  function fixedAnc(el){var n=el;while(n&&n!==document.body){if(getComputedStyle(n).position==="fixed")return n;n=n.parentElement;}return null;}
+  function findTarget(){
+    var l=document.querySelectorAll(".nav-back,.nav-back-x,.sess-back:not(#sess-back)");
+    for(var i=l.length-1;i>=0;i--){if(vis(l[i]))return l[i];}
+    /* sonst: Zurueck-Pfeil ohne Klasse, oder Schliessen/Abbrechen in einem Fenster */
+    try{var b=window.__striveFindBack&&window.__striveFindBack();
+      if(b&&b.id!=="sess-back"){var t=(b.textContent||"").trim();if(/^[‹❮<]/.test(t)||b.classList.contains("nav-back"))return b;if(fixedAnc(b))return b;}}catch(e){}
+    return null;
+  }
+  function paneFor(el){
+    var f=fixedAnc(el);
+    if(f){if(f.id==="coach-overlay"){var cb=document.getElementById("coach-body");if(cb)return cb;}if(f.id==="gb-map")return null;return f;}
+    return document.querySelector(".screen.active");
+  }
+  function under(z){if(!shade){shade=document.createElement("div");shade.style.cssText="position:fixed;inset:0;background:#000;pointer-events:none;opacity:0;display:none";document.body.appendChild(shade);}shade.style.zIndex=String(z);return shade;}
+  function reset(){if(pane){pane.style.transition="";pane.style.transform="";pane.style.boxShadow="";pane.style.willChange="";}if(shade){shade.style.display="none";shade.style.opacity="0";shade.style.transition="";}}
   document.addEventListener("touchstart",function(e){
-    on=false;target=null;if(!e.touches||e.touches.length!==1)return;
-    var t=e.touches[0];if(t.clientX>24)return;
-    if(chatSwipeOwns(t.clientX,t.clientY))return;
+    on=false;moving=false;target=null;if(!e.touches||e.touches.length!==1)return;
+    var t=e.touches[0];if(t.clientX>22)return;
+    if(typeof chatSwipeOwns==="function"&&chatSwipeOwns(t.clientX,t.clientY))return;
+    /* Startet der Finger auf einer Karte mit eigener Wisch-Geste (Loeschen/Archiv), gehoert die Geste der Karte */
+    try{var hit=document.elementFromPoint(Math.max(1,t.clientX),t.clientY);if(hit&&hit.closest&&hit.closest("[data-swipe-card]"))return;}catch(err){}
     target=findTarget();if(!target)return;
-    sx=t.clientX;sy=t.clientY;on=true;var i=indicator();i.style.transition="none";i.style.top=sy+"px";
-  },{passive:true});
+    pane=paneFor(target);
+    sx=t.clientX;sy=t.clientY;st=Date.now();W=window.innerWidth||360;on=true;
+    /* Wischen am Rand gehoert dem Zurueck: Karten darunter (Loeschen/Archiv) nicht mitziehen */
+    e.stopPropagation();
+  },{passive:true,capture:true});
   document.addEventListener("touchmove",function(e){
     if(!on)return;var t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
-    if(Math.abs(dy)>60&&Math.abs(dy)>dx){on=false;hide();return;}
-    var p=Math.max(0,Math.min(1,dx/90));ind.style.opacity=String(p);ind.style.transform="translateX("+(-44+p*58)+"px)";
-  },{passive:true});
-  document.addEventListener("touchend",function(e){
-    if(!on)return;on=false;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;hide();
-    if(dx>80&&Math.abs(dy)<70&&target&&vis(target)){try{target.click();}catch(err){}}
-  },{passive:true});
-  document.addEventListener("touchcancel",function(){on=false;hide();},{passive:true});
+    if(!moving){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){on=false;return;}if(dx<8)return;moving=true;
+      try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}catch(err){}
+      if(pane){var zi=parseInt(getComputedStyle(pane).zIndex,10);pane.style.transition="none";pane.style.willChange="transform";pane.style.boxShadow="-10px 0 30px rgba(0,0,0,0.45)";if(fixedAnc(pane)===pane){var s=under(isNaN(zi)?0:zi-1);s.style.display="block";}}}
+    e.stopPropagation();
+    var x=Math.max(0,dx);if(pane)pane.style.transform="translateX("+x+"px)";if(shade&&shade.style.display==="block")shade.style.opacity=String(0.35*(1-x/W));
+  },{passive:true,capture:true});
+  function end(e){
+    if(!on)return;on=false;if(!moving)return;moving=false;e.stopPropagation();
+    var t=e.changedTouches&&e.changedTouches[0];var dx=t?t.clientX-sx:0,dy=t?t.clientY-sy:0;var v=dx/Math.max(1,Date.now()-st);
+    var go=(dx>W*0.33||(v>0.5&&dx>40))&&Math.abs(dy)<120;
+    var tg=target,pn=pane;
+    if(go){
+      if(pn){pn.style.transition="transform .18s ease-out";pn.style.transform="translateX("+W+"px)";}
+      if(shade){shade.style.transition="opacity .18s";shade.style.opacity="0";}
+      setTimeout(function(){
+        try{if(tg&&document.body.contains(tg))tg.click();}catch(err){}
+        if(pn){pn.style.transition="none";pn.style.transform="";pn.style.boxShadow="";pn.style.willChange="";pn.style.opacity="0";
+          requestAnimationFrame(function(){pn.style.transition="opacity .14s";pn.style.opacity="";setTimeout(function(){pn.style.transition="";},160);});}
+        if(shade){shade.style.display="none";shade.style.transition="";}
+      },180);
+    }else{
+      if(pn){pn.style.transition="transform .18s ease-out";pn.style.transform="translateX(0)";}
+      setTimeout(reset,190);
+    }
+  }
+  document.addEventListener("touchend",end,{passive:true,capture:true});
+  document.addEventListener("touchcancel",function(){if(on&&moving){if(pane){pane.style.transition="transform .18s";pane.style.transform="translateX(0)";}setTimeout(reset,190);}on=false;moving=false;},{passive:true,capture:true});
 })();
 </script>
 <script>/* qrcode-generator (c) Kazuhiko Arase, MIT */
