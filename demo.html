@@ -454,6 +454,7 @@ html[data-theme=light] #analyse-overview>div{box-shadow:0 1px 3px rgba(20,20,40,
   </div>
   <div class="cal-grid" id="cal-days-header"></div>
   <div class="cal-grid" id="cal-grid" style="margin-bottom:10px"></div>
+  <div id="cal-past-day"></div>
   <div id="break-select-bar" style="display:none;background:var(--card);border:1.5px solid var(--accent);border-radius:14px;padding:14px;margin-bottom:10px">
     <div id="break-select-text" style="font-size:13px;font-weight:600;margin-bottom:10px;text-align:center">Tippe auf den ersten Tag der Pause</div>
     <div style="display:flex;gap:8px">
@@ -842,6 +843,7 @@ try{(function(){
     var src=last[tg],data={};
     var fac=0.78+0.32*prog+(rnd()-0.5)*0.03;
     Object.keys(src.data).forEach(function(i){var baseR;data[i]=src.data[i].map(function(sx,j){var kg=parseFloat(sx.kg)||0,r=parseInt(sx.reps,10)||8;
+      if(kg<=1&&!((tg==="B"&&i==="0")||(tg==="A"&&i==="3")))return{kg:String(sx.kg||""),reps:sx.reps};
       if(kg<=1){r=Math.max(4,Math.round(r*(0.75+0.35*prog)))-(j>1&&rnd()<0.5?1:0);return{kg:String(Math.round(prog*12.5/2.5)*2.5),reps:String(r)};}
       var v=Math.round(kg*fac/2.5)*2.5;if(v<2.5)v=Math.round(kg*fac);return{kg:String(v),reps:String(Math.max(4,r-(j>1&&rnd()<0.4?1:0)))};});});
     var key=ds+"_"+tg,o={date:ds,tag:tg,data:data,bauch:rnd()>0.3,wasser:[2,2.5,3,3.5][Math.floor(rnd()*4)],periode:false,gewicht:wl[ds]||null,mood:[3,4,4,5,5][Math.floor(rnd()*5)],dauer:58+Math.floor(rnd()*30),exNotes:null,exRir:src.exRir||null,key:key};
@@ -4697,6 +4699,60 @@ function openMonthPicker(){
   ov.onclick=function(e){if(e.target===ov)ov.remove();};
   draw();document.body.appendChild(ov);
 }
+
+/* Kalender: Tippen auf vergangenen Tag klappt unten auf, was an dem Tag war (Lisa, 17.12.2026) */
+function calPastToggle(ds){window.__calSel=window.__calSel===ds?null:ds;renderCalendar();
+  if(window.__calSel){var el=document.getElementById("cal-past-day");if(el&&el.scrollIntoView){try{el.scrollIntoView({behavior:"smooth",block:"nearest"});}catch(e){}}}}
+function calPastOpenFull(ds){selDate=ds;openDayReview(ds);}
+function calPastBackfill(ds){selDate=ds;document.getElementById("day-title").textContent=fmtLong(ds);var p=ds.split("-");document.getElementById("day-sub").textContent=p[2]+". "+MONTHS[p[1]-1]+" "+p[0];backfillTraining();}
+function calPastRender(){
+  var box=document.getElementById("cal-past-day");if(!box)return;
+  var ds=window.__calSel;
+  if(!ds||ds>=today()||ds.slice(0,7)!==curYear+"-"+String(curMonth).padStart(2,"0")){box.innerHTML="";return;}
+  function E(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  var wd=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"],pp=ds.split("-"),dt=new Date(+pp[0],+pp[1]-1,+pp[2]);
+  var ss=getDaySessions(ds),tr=ss.filter(function(s){return s.tag&&!s.rest;}),rest=ss.some(function(s){return s.rest;});
+  var ap=[];try{ap=mcCalAppts().filter(function(a){return a.date===ds;});}catch(e){}
+  var h='<div style="background:var(--card);border:0.5px solid var(--border);border-radius:18px;padding:14px 14px 12px;margin-bottom:10px;animation:confirmpop 0.22s ease both">';
+  h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div><div style="font-size:10px;font-weight:800;letter-spacing:1.6px;color:var(--muted);text-transform:uppercase">An diesem Tag</div><div style="font-size:16px;font-weight:800;margin-top:2px">'+wd[dt.getDay()]+', '+(+pp[2])+'. '+MONTHS[+pp[1]-1]+'</div></div>';
+  h+='<button onclick="calPastToggle(\''+ds+'\')" aria-label="Schließen" style="width:30px;height:30px;border-radius:50%;border:0.5px solid var(--border);background:var(--card2);color:var(--muted);font-size:14px;cursor:pointer;padding:0">\u2715</button></div>';
+  if(!tr.length&&!rest&&!ap.length){
+    h+='<div style="font-size:13.5px;color:var(--muted);padding:4px 0 12px">Kein Training eingetragen.</div>';
+    h+='<button onclick="calPastBackfill(\''+ds+'\')" style="width:100%;padding:12px;border-radius:12px;border:none;background:var(--accent);color:#111;font-size:14px;font-weight:700;cursor:pointer">+ Training nachtragen</button></div>';
+    box.innerHTML=h;return;
+  }
+  if(rest&&!tr.length)h+='<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(46,158,143,0.14);margin-bottom:8px"><div style="width:4px;height:22px;border-radius:3px;background:#2E9E8F"></div><div style="font-size:14px;font-weight:700;color:var(--lm-teal,#3FCDB9)">Ruhetag</div></div>';
+  tr.forEach(function(s){
+    var pl=PLAN[s.tag];
+    if(!pl){h+='<div style="font-size:13px;color:var(--muted);margin-bottom:8px">'+E(s.tag)+' \u2014 Trainingstag nicht mehr im Plan</div>';return;}
+    var col=s.aborted?"#E24B4A":pl.strip;
+    h+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div style="width:4px;height:34px;border-radius:3px;background:'+col+'"></div><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:800">'+(s.aborted?'<span style="font-size:9px;font-weight:800;letter-spacing:1px;padding:3px 7px;border-radius:6px;background:rgba(226,75,74,0.15);color:#E24B4A;vertical-align:2px;margin-right:6px">ABBRUCH</span>':'')+E(pl.title)+'</div>';
+    var cap=[];if(s.aborted&&s.abortReason)cap.push("Grund: "+s.abortReason);if(s.dauer)cap.push(s.dauer+" Min");if(s.mood)cap.push("Stimmung: "+["","Müde","Schlecht","Okay","Gut","Energiegeladen"][s.mood]);
+    h+='<div style="font-size:12px;color:'+(s.aborted?"#E24B4A":"var(--muted)")+';margin-top:1px">'+E(cap.join(" \u00b7 "))+'</div></div></div>';
+    h+='<div style="border-radius:12px;background:var(--card2);padding:2px 12px;margin-bottom:8px">';
+    pl.exercises.forEach(function(ex,i){
+      var sets=((s.data&&s.data[i])||[]).filter(function(x){return x&&(x.kg||x.reps);});
+      var val;
+      if(!sets.length)val='<span style="color:var(--muted2)">nicht gemacht</span>';
+      else{var kgs=sets.map(function(x){return x.kg||"0";}),same=kgs.every(function(k){return k===kgs[0];});
+        val=same?E((+kgs[0]>0?kgs[0]+" kg \u00d7 ":"")+sets.map(function(x){return x.reps||"–";}).join(", ")):E(sets.map(function(x){return (x.kg||"0")+"\u00d7"+(x.reps||"–");}).join(" \u00b7 "));}
+      h+='<div style="display:flex;align-items:baseline;gap:10px;padding:8px 0;'+(i?'border-top:0.5px solid var(--border)':'')+'"><div style="flex:1;min-width:0;font-size:13px;font-weight:600">'+E(ex.name)+'</div><div style="font-size:12.5px;font-weight:700;text-align:right;white-space:nowrap">'+val+'</div></div>';
+    });
+    h+='</div>';
+  });
+  // Extras: Periode Ja/Nein, Bauch, Wasser, Gewicht
+  var ch=[];
+  function chip(lbl,v,c){return '<div style="flex:1;min-width:70px;padding:8px 10px;border-radius:10px;background:var(--card2)"><div style="font-size:10.5px;color:var(--muted)">'+lbl+'</div><div style="font-size:13.5px;font-weight:700;margin-top:1px'+(c?';color:'+c:'')+'">'+v+'</div></div>';}
+  var per=tr.some(function(s){return s.periode;})||(typeof periodLog!=="undefined"&&!!periodLog[ds]);
+  try{if(cycleEnabled())ch.push(chip("Periode",per?"Ja":"Nein",per?"#d77fa1":""));}catch(e){}
+  if(tr.length){var s0=tr[0];ch.push(chip("Bauch",s0.bauch?"\u2713 Ja":"Nein"));if(s0.wasser)ch.push(chip("Wasser",String(s0.wasser).replace(".",",")+" L"));}
+  try{if(weightLog[ds])ch.push(chip("Gewicht",String(weightLog[ds]).replace(".",",")+" kg"));}catch(e){}
+  if(ch.length)h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">'+ch.join("")+'</div>';
+  ap.forEach(function(a){var cn="";try{cn=mcCoachName(myCoachClient())||"";}catch(e){}
+    h+='<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(255,181,71,0.12);margin-bottom:8px"><div style="width:4px;height:22px;border-radius:3px;background:#FFB547"></div><div style="font-size:13px"><b style="color:#FFB547">'+E(a.type||"Termin")+'</b>'+(cn?' mit '+E(cn.split(" ")[0]):'')+(a.time?' \u00b7 '+E(a.time)+' Uhr':'')+(a.note?' \u00b7 '+E(a.note):'')+'</div></div>';});
+  if(tr.length)h+='<button onclick="calPastOpenFull(\''+ds+'\')" style="width:100%;padding:11px;border-radius:12px;border:0.5px solid var(--border);background:none;color:var(--text);font-size:13.5px;font-weight:700;cursor:pointer">Alle Sätze ansehen und bearbeiten \u203a</button>';
+  h+='</div>';box.innerHTML=h;
+}
 function calGoToday(){var d=new Date();curYear=d.getFullYear();curMonth=d.getMonth()+1;renderCalendar();}
 function prevMonth(){curMonth--;if(curMonth<1){curMonth=12;curYear--;}renderCalendar();}
 function nextMonth(){curMonth++;if(curMonth>12){curMonth=1;curYear++;}renderCalendar();}
@@ -4725,7 +4781,8 @@ function renderCalendar(){
     if(month!==curMonth)el.classList.add("other-month");
     var daySess=getDaySessions(ds);var isToday=ds===t;
     var abRing=null;
-    if(daySess.some(function(s){return s.aborted;})){abRing=document.createElement("div");abRing.style.cssText="position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;box-sizing:border-box;border:1.5px solid rgba(226,75,74,0.85);border-radius:10px;z-index:-1;pointer-events:none";el.style.isolation="isolate";el.appendChild(abRing);}
+    if(daySess.some(function(s){return s.aborted;})&&ds<t&&!isToday){el.style.color="#E24B4A";el.style.fontWeight="700";}
+    else if(daySess.some(function(s){return s.aborted;})){abRing=document.createElement("div");abRing.style.cssText="position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;box-sizing:border-box;border:1.5px solid rgba(226,75,74,0.85);border-radius:10px;z-index:-1;pointer-events:none";el.style.isolation="isolate";el.appendChild(abRing);}
     if(isToday){var ts2=daySess.filter(function(s){return s.tag&&PLAN[s.tag];});var todayBg;if(ts2.length>0){var tp=PLAN[ts2[0].tag];todayBg=tp.gradient||tp.strip;}else if(daySess.some(function(s){return s.rest;})){todayBg="linear-gradient(150deg,#2E9E8F,#3FCDB9)";}else{todayBg="var(--lm-today,rgba(255,255,255,0.15))";}if(abRing)abRing.style.background=todayBg;else el.style.background=todayBg;el.style.color="#fff";el.style.fontWeight="700";}
     if(daySess.length>0&&!isToday){
       var ts3=daySess.filter(function(s){return s.tag&&PLAN[s.tag];});
@@ -4734,13 +4791,13 @@ function renderCalendar(){
         el.style.fontWeight="600";
         var rDot=document.createElement("div");
         rDot.style.cssText="position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#2E9E8F";
-        el.appendChild(rDot);
+        if(ds>t)el.appendChild(rDot);
       }
       if(ts3.length>0){
         var p0=PLAN[ts3[0].tag];
         var cols=p0.mgCols||[p0.strip];
         // Show colored dot(s) below date
-        el.style.color=cols[0];
+        el.style.color=ts3.every(function(s){return s.aborted;})&&ds<t?"#E24B4A":cols[0];
         el.style.fontWeight="600";
         var dotWrap=document.createElement("div");
         dotWrap.style.cssText="position:absolute;bottom:3px;left:50%;transform:translateX(-50%);display:flex;gap:2px";
@@ -4749,7 +4806,7 @@ function renderCalendar(){
           d.style.cssText="width:5px;height:5px;border-radius:50%;background:"+c;
           dotWrap.appendChild(d);
         });
-        el.appendChild(dotWrap);
+        if(ds>t)el.appendChild(dotWrap);
       }
     }
     // Future projection from cycle (dimmed hollow dots)
@@ -4813,13 +4870,14 @@ function renderCalendar(){
         el.style.borderRadius="10px";
       }
     }
-    if(mcCalDs[ds]&&ds>t){el.style.color="#FFB547";el.style.fontWeight="800";}
-    else if(mcCalDs[ds]){var mcDot=document.createElement("div");mcDot.style.cssText="position:absolute;top:3px;right:4px;width:7px;height:7px;border-radius:50%;background:#FFB547;pointer-events:none";el.appendChild(mcDot);}
+    if(mcCalDs[ds]&&!isToday&&!(daySess.length>0&&ds<t)){el.style.color="#FFB547";el.style.fontWeight="800";}
+    if(ds<t&&window.__calSel===ds){el.style.boxShadow="inset 0 0 0 1.5px var(--text)";}
     el.dataset.ds=ds;
-    if(month===curMonth){(function(d){el.onclick=function(){if(breakSelectMode)handleBreakTap(d);else openDay(d);};})(ds);}
+    if(month===curMonth){(function(d){el.onclick=function(){if(breakSelectMode)handleBreakTap(d);else if(d<today())calPastToggle(d);else openDay(d);};})(ds);}
     else {(function(d){el.onclick=function(){if(breakSelectMode)handleBreakTap(d);};})(ds);el.style.cursor=breakSelectMode?"pointer":"";}
     grid.appendChild(el);
   }
+  try{calPastRender();}catch(e){}
   try{mcCalListRender();}catch(e){}
   try{renderTodayCard();}catch(e){}
   // Kreatin reminder
