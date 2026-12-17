@@ -4466,6 +4466,7 @@ function openMonthPicker(){
 /* Kalender: Tippen auf vergangenen Tag klappt unten auf, was an dem Tag war (Lisa, 17.12.2026) */
 function calPastToggle(ds){window.__calSel=window.__calSel===ds?null:ds;renderCalendar();
   if(window.__calSel){var el=document.getElementById("cal-past-day");if(el&&el.scrollIntoView){try{el.scrollIntoView({behavior:"smooth",block:"nearest"});}catch(e){}}}}
+function calPastOnlyAppt(ds){try{if(getDaySessions(ds).some(function(s){return s.tag&&!s.rest;}))return false;return mcCalAppts().some(function(a){return a.date===ds;});}catch(e){return false;}}
 function calPastOpenFull(ds){selDate=ds;openDayReview(ds);}
 function calPastBackfill(ds){selDate=ds;document.getElementById("day-title").textContent=fmtLong(ds);var p=ds.split("-");document.getElementById("day-sub").textContent=p[2]+". "+MONTHS[p[1]-1]+" "+p[0];backfillTraining();}
 function calPastRender(){
@@ -4507,9 +4508,9 @@ function calPastRender(){
   var ch=[];
   function chip(lbl,v,c){return '<div style="flex:1;min-width:70px;padding:8px 10px;border-radius:10px;background:var(--card2)"><div style="font-size:10.5px;color:var(--muted)">'+lbl+'</div><div style="font-size:13.5px;font-weight:700;margin-top:1px'+(c?';color:'+c:'')+'">'+v+'</div></div>';}
   var per=tr.some(function(s){return s.periode;})||(typeof periodLog!=="undefined"&&!!periodLog[ds]);
-  try{if(cycleEnabled())ch.push(chip("Periode",per?"Ja":"Nein",per?"#d77fa1":""));}catch(e){}
+  try{if(tr.length&&cycleEnabled())ch.push(chip("Periode",per?"Ja":"Nein",per?"#d77fa1":""));}catch(e){}
   if(tr.length){var s0=tr[0];ch.push(chip("Bauch",s0.bauch?"\u2713 Ja":"Nein"));if(s0.wasser)ch.push(chip("Wasser",String(s0.wasser).replace(".",",")+" L"));}
-  try{if(weightLog[ds])ch.push(chip("Gewicht",String(weightLog[ds]).replace(".",",")+" kg"));}catch(e){}
+  try{if(tr.length&&weightLog[ds])ch.push(chip("Gewicht",String(weightLog[ds]).replace(".",",")+" kg"));}catch(e){}
   if(ch.length)h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">'+ch.join("")+'</div>';
   ap.forEach(function(a){var cn="";try{cn=mcCoachName(myCoachClient())||"";}catch(e){}
     h+='<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(255,181,71,0.12);margin-bottom:8px"><div style="width:4px;height:22px;border-radius:3px;background:#FFB547"></div><div style="font-size:13px"><b style="color:#FFB547">'+E(a.type||"Termin")+'</b>'+(cn?' mit '+E(cn.split(" ")[0]):'')+(a.time?' \u00b7 '+E(a.time)+' Uhr':'')+(a.note?' \u00b7 '+E(a.note):'')+'</div></div>';});
@@ -4636,7 +4637,7 @@ function renderCalendar(){
     if(mcCalDs[ds]&&!isToday&&!(daySess.length>0&&ds<t)){el.style.color="#FFB547";el.style.fontWeight="800";}
     if(ds<t&&window.__calSel===ds){el.style.boxShadow="inset 0 0 0 1.5px var(--text)";}
     el.dataset.ds=ds;
-    if(month===curMonth){(function(d){el.onclick=function(){if(breakSelectMode)handleBreakTap(d);else if(d<today())calPastToggle(d);else openDay(d);};})(ds);}
+    if(month===curMonth){(function(d){el.onclick=function(){if(breakSelectMode)handleBreakTap(d);else if(d<today()&&calPastOnlyAppt(d))calPastToggle(d);else{window.__calSel=null;openDay(d);}};})(ds);}
     else {(function(d){el.onclick=function(){if(breakSelectMode)handleBreakTap(d);};})(ds);el.style.cursor=breakSelectMode?"pointer":"";}
     grid.appendChild(el);
   }
@@ -5793,7 +5794,7 @@ function openDayReview(date){
   var tracking=document.getElementById("dr-tracking");var items=[];
   if(weightLog[date])items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:11px;font-weight:700;color:var(--muted)">kg</span><div><div style="font-size:11px;color:var(--muted)">Gewicht</div><div style="font-size:14px;font-weight:700">'+parseFloat(weightLog[date]).toFixed(1)+' kg</div></div></div>');
   var ds=getDaySessions(date).filter(function(s){return s.tag&&!s.rest;});
-  if(ds.length>0){var s0=ds[0];if(s0.mood)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:20px">'+["","&#128564;","&#128533;","&#128528;","&#128522;","&#128293;"][s0.mood]+'</span><div><div style="font-size:11px;color:var(--muted)">Stimmung</div><div style="font-size:13px;font-weight:600">'+["","Müde","Schlecht","Okay","Gut","Energiegeladen"][s0.mood]+'</div></div></div>');if(s0.periode)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:rgba(155,74,106,0.1);border-radius:10px"><span style="font-size:12px;font-weight:700;color:#9b4a6a">P</span><div><div style="font-size:11px;color:var(--muted)">Periode</div><div style="font-size:13px;font-weight:600;color:#9b4a6a">Ja</div></div></div>');if(s0.dauer)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:12px;font-weight:700;color:var(--muted)">Zeit</span><div><div style="font-size:11px;color:var(--muted)">Dauer</div><div style="font-size:14px;font-weight:700">'+s0.dauer+' Min</div></div></div>');}
+  if(ds.length>0){var s0=ds[0];if(s0.mood)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:20px">'+["","&#128564;","&#128533;","&#128528;","&#128522;","&#128293;"][s0.mood]+'</span><div><div style="font-size:11px;color:var(--muted)">Stimmung</div><div style="font-size:13px;font-weight:600">'+["","Müde","Schlecht","Okay","Gut","Energiegeladen"][s0.mood]+'</div></div></div>');var perY=!!s0.periode||(typeof periodLog!=="undefined"&&!!periodLog[date]);var perOn=false;try{perOn=cycleEnabled();}catch(e){}if(perOn||perY)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:'+(perY?'rgba(155,74,106,0.1)':'var(--card2)')+';border-radius:10px"><span style="font-size:12px;font-weight:700;color:'+(perY?'#9b4a6a':'var(--muted)')+'">P</span><div><div style="font-size:11px;color:var(--muted)">Periode</div><div style="font-size:13px;font-weight:600;color:'+(perY?'#9b4a6a':'var(--text)')+'">'+(perY?'Ja':'Nein')+'</div></div></div>');if(s0.dauer)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:12px;font-weight:700;color:var(--muted)">Zeit</span><div><div style="font-size:11px;color:var(--muted)">Dauer</div><div style="font-size:14px;font-weight:700">'+s0.dauer+' Min</div></div></div>');}
   tracking.innerHTML=items.length>0?items.join(""):'<div style="font-size:13px;color:var(--muted)">Keine Daten</div>';
   var container=document.getElementById("dr-session-container");container.innerHTML="";
   if(ds.length===0){
