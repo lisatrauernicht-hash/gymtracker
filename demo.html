@@ -4922,7 +4922,7 @@ function renderCalendar(){
     if(mcCalDs[ds]&&!isToday&&!(daySess.length>0&&ds<t)){var apR=document.createElement("div");apR.style.cssText="position:absolute;top:50%;left:50%;width:28px;height:28px;margin:-14px 0 0 -14px;box-sizing:border-box;border-radius:50%;z-index:-1;pointer-events:none;border:1.5px solid #FFB547;background:rgba(255,181,71,0.16)";el.style.isolation="isolate";el.appendChild(apR);}
     if(ds!==t&&window.__calSel===ds){el.style.boxShadow="inset 0 0 0 1.5px var(--text)";}
     el.dataset.ds=ds;
-    if(month===curMonth){(function(d){el.onclick=function(){if(breakSelectMode)handleBreakTap(d);else if(d!==today()&&calPastOnlyAppt(d))calPastToggle(d);else{window.__calSel=null;openDay(d);}};})(ds);}
+    if(month===curMonth){(function(d){el.onclick=function(){if(breakSelectMode)handleBreakTap(d);else{window.__calSel=null;openDay(d);}};})(ds);}
     else {(function(d){el.onclick=function(){if(breakSelectMode)handleBreakTap(d);};})(ds);el.style.cursor=breakSelectMode?"pointer":"";}
     grid.appendChild(el);
   }
@@ -12621,7 +12621,7 @@ function mcCalSwipe(el){
 function mcDayCoachRender(ds){
   var el=document.getElementById("day-coach");if(!el)return;
   var a=[];try{a=mcCalAppts().filter(function(x){return x.date===ds;});}catch(e){}
-  el.innerHTML=a.map(function(x){return mcCalCard(x,x.date===today());}).join("");mcCalSwipe(el);
+  el.innerHTML=a.map(function(x){return mcCalCard(x,x.date===today());}).join("");Array.prototype.slice.call(el.querySelectorAll("[data-akey]")).forEach(function(c){c.removeAttribute("onclick");c.style.cursor="default";var lc=c.lastElementChild;if(lc&&lc.textContent==="\u203a")lc.remove();});mcCalSwipe(el);
 }
 function mcBack(){if(window.__mcView==="day"||window.__mcView==="mealday"){window.__mcView=window.__mcView==="day"?"plans":"meal";renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}return;}var nf=window.__navFrom&&window.__navFrom.mycoach;if(window.__mcView&&nf&&nf.direct===window.__mcView&&nf.scr&&nf.scr!=="settings"){window.__mcView=null;navBackFrom("mycoach",openSettingsPage);return;}if(window.__mcView){window.__mcView=null;renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}}else navBackFrom("mycoach",openSettingsPage);}
 function mcOpen(v){window.__mcView=v;renderMyCoach();try{scrollScreenTop("mycoach");}catch(e){}}
