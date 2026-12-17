@@ -2019,7 +2019,7 @@ function renderPlanBuilder(){
   // "Erst mal überspringen" nur beim ersten Einrichten zeigen, nicht beim Plan-Erstellen aus der App
   var _obSkip=document.getElementById("ob-plan-skip");if(_obSkip)_obSkip.style.display=(planEditMode||localStorage.getItem("onboardingDone")==="1")?"none":"";
   var day=obPlan[obCurrentDayIdx];
-  document.getElementById("ob-plan-step-label").textContent="TAG "+(obCurrentDayIdx+1)+" VON "+obNumDays;
+  document.getElementById("ob-plan-step-label").textContent=(planEditMode&&window.__peEditTag)?"TRAININGSTAG BEARBEITEN":"TAG "+(obCurrentDayIdx+1)+" VON "+obNumDays;
   var content=document.getElementById("ob-plan-content");
 
   if(obPlanSubStep==="muscles"){
@@ -2124,6 +2124,9 @@ function renderPlanBuilder(){
         var arr=(mgAreas[k]||[]).filter(function(ex){if(seen[ex.n])return false;seen[ex.n]=true;return true;});
         if(arr.length)groups.push({name:k,items:arr});
       });
+      var ext=(window.__peEditTag&&window.__peEditExtra&&window.__peEditExtra[obCurrentMuscle])||[];
+      ext=ext.filter(function(n){return !seen[n];});
+      if(ext.length)groups.unshift({name:"Im Plan",items:ext.map(function(n){return {n:n,e:""};})});
       return groups;
     }
     function selArr(){return obSelectedExercises[selKey]||[];}
@@ -2251,7 +2254,7 @@ function renderPlanBuilder(){
         +'</div></div></div>';
       html+='</div>';
     });
-    document.getElementById("ob-plan-next-btn").textContent=obCurrentDayIdx<obNumDays-1?"Nächster Tag":"Weiter zu Pausen";
+    document.getElementById("ob-plan-next-btn").textContent=(planEditMode&&window.__peEditTag)?"Änderungen speichern":obCurrentDayIdx<obNumDays-1?"Nächster Tag":"Weiter zu Pausen";
     content.innerHTML=html;
     // Swipe left to remove exercise
     content.querySelectorAll(".sets-swipe").forEach(function(card){
@@ -2440,7 +2443,10 @@ function obPlanNext(){
       day.muscles=[];
       obSelectedMuscles.forEach(function(mg){
         var sk=obCurrentDayIdx+"_"+mg+"_all";
-        var exList=(obSelectedExercises[sk]||[]).map(function(n){return{name:n,sets:3,reps:"10-12",pause:obDefaultPause,type:"iso",muscle:mg};});
+        var exList=(obSelectedExercises[sk]||[]).map(function(n){
+          var pv=window.__peEditTag&&window.__peEditPrev&&window.__peEditPrev[n];
+          if(pv)return{name:n,sets:parseInt(pv.sets,10)||3,reps:pv.reps||"10-12",pause:pv.pause||obDefaultPause,type:pv.type||"iso",muscle:mg};
+          return{name:n,sets:3,reps:"10-12",pause:obDefaultPause,type:"iso",muscle:mg};});
         if(exList.length>0)day.muscles.push({name:mg,exercises:exList});
       });
       obPlanSubStep="sets";renderPlanBuilder();
@@ -2462,6 +2468,7 @@ function obPlanNext(){
 }
 
 function finishNewDay(){
+  if(window.__peEditTag){finishEditDay();return;}
   planEditMode=false;
   var day=obPlan[0];
   var exercises=[];
@@ -2517,7 +2524,7 @@ function obPlanBack(){
     renderPlanBuilder();
   }
   else if(planEditMode){
-    planEditMode=false;
+    planEditMode=false;window.__peEditTag=null;window.__peEditPrev=null;window.__peEditExtra=null;
     document.querySelectorAll(".screen-full").forEach(function(s){s.classList.remove("active");s.style.display="none";});
     var nav=document.getElementById("bottom-nav");if(nav)nav.style.display="flex";
     showScreen("plan-edit");setNav("settings");renderPlanEdit();
@@ -2761,8 +2768,9 @@ function renderPlanEdit(){
     html+='</div>';
     html+='<div class="pe-card" data-tag="'+tag+'" style="position:relative;border-radius:16px;overflow:hidden;border:0.5px solid var(--border);background:var(--card)">';
     // Collapsed header - tap to expand
-    html+='<div'+(peDetail?'':' onclick="togglePlanDay(this.getAttribute(\'data-tag\'))"')+' data-tag="'+tag+'" style="display:flex;align-items:center;gap:12px;padding:'+(peDetail?'20px 16px':'16px')+';'+(peDetail?'':'cursor:pointer;')+'background:'+grad+'">';
+    html+='<div'+(peDetail?'':' onclick="openEditDay(this.getAttribute(\'data-tag\'))"')+' data-tag="'+tag+'" style="display:flex;align-items:center;gap:12px;padding:'+(peDetail?'20px 16px':'16px')+';'+(peDetail?'':'cursor:pointer;')+'background:'+grad+'">';
     html+='<div style="flex:1"><div style="font-size:16px;font-weight:700;color:#fff;letter-spacing:-0.3px">'+plan.title+'</div><div style="font-size:12px;color:rgba(255,255,255,0.75);margin-top:2px">'+plan.exercises.length+' Übungen</div></div>';
+    if(!peDetail&&!window.__coachPlanCtx&&plan.exercises.length)html+='<div onclick="event.stopPropagation();planShareOpen({tag:this.getAttribute(\'data-tag\')})" data-tag="'+cAttr(tag)+'" aria-label="An Freunde schicken" style="width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,0.22);display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;flex-shrink:0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/></svg></div>';
     if(!peDetail)html+='<div style="font-size:16px;color:rgba(255,255,255,0.85)">&#8250;</div>';
     html+='</div>';
     // Expanded content
@@ -3598,7 +3606,7 @@ function openPlanEditDay(tag){
 
 function openNewDay(){
   // Use the same configuration flow as onboarding, for a single new day
-  planEditMode=true;
+  planEditMode=true;window.__peEditTag=null;window.__peEditPrev=null;window.__peEditExtra=null;
   obPlan=[{name:"Neuer Tag",selectedMuscles:[],muscles:[],exercises:{}}];
   obNumDays=1;
   obCurrentDayIdx=0;
@@ -3612,6 +3620,74 @@ function openNewDay(){
   var nav=document.getElementById("bottom-nav");if(nav)nav.style.display="none";
   showObScreen("screen-ob-plan");
   renderPlanBuilder();
+}
+// Bestehenden Trainingstag bearbeiten: gleicher Ablauf wie beim Erstellen, vorhandene Übungen sind abgehakt
+function openEditDay(tag){
+  var plan=PLAN[tag];if(!plan)return;
+  var ALIAS={"Beine":"Po/Beine","Po":"Po/Beine","Gesäß":"Po/Beine"};
+  var mgs=[];
+  peDayMuscles(plan).forEach(function(m){m=ALIAS[m]||m;if(EXERCISES[m]&&mgs.indexOf(m)<0)mgs.push(m);});
+  var byMg={},prev={},allMg=Object.keys(EXERCISES);
+  (plan.exercises||[]).forEach(function(ex){
+    if(!ex||!ex.name)return;
+    var mg=peExMuscle(ex,mgs);
+    if(!mg){var o=peExMuscle(ex,allMg);if(o){mg=o;if(mgs.indexOf(o)<0)mgs.push(o);}}
+    if(!mg)mg=mgs[0];
+    if(!mg)return;
+    if(!prev[ex.name])prev[ex.name]=ex;
+    (byMg[mg]=byMg[mg]||[]);if(byMg[mg].indexOf(ex.name)<0)byMg[mg].push(ex.name);
+  });
+  if(!mgs.length){togglePlanDay(tag);return;}
+  var sel={},extra={};
+  mgs.forEach(function(mg){
+    var names=byMg[mg]||[];sel["0_"+mg+"_all"]=names.slice();
+    var inCat={};Object.keys(EXERCISES[mg].areas).forEach(function(a){EXERCISES[mg].areas[a].forEach(function(x){inCat[x.n]=1;});});
+    extra[mg]=names.filter(function(n){return !inCat[n];});
+  });
+  planEditMode=true;
+  window.__peEditTag=tag;window.__peEditPrev=prev;window.__peEditExtra=extra;window.__peEditMgs=mgs.slice();
+  obPlan=[{name:plan.title,selectedMuscles:mgs.slice(),muscles:[],exercises:{}}];
+  obNumDays=1;obCurrentDayIdx=0;
+  obSelectedMuscles=mgs.slice();
+  obSelectedExercises=sel;
+  obAreaQueue=[];obAreaQueueIdx=0;
+  obPlanSubStep="muscles";
+  document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("active");s.style.display="none";});
+  var nav=document.getElementById("bottom-nav");if(nav)nav.style.display="none";
+  showObScreen("screen-ob-plan");
+  renderPlanBuilder();
+}
+function finishEditDay(){
+  var tag=window.__peEditTag,prev=window.__peEditPrev||{};
+  window.__peEditTag=null;window.__peEditPrev=null;window.__peEditExtra=null;planEditMode=false;
+  var plan=PLAN[tag],day=obPlan[0];
+  if(plan&&day){
+    var oldIdx={};(plan.exercises||[]).forEach(function(ex,i){if(ex&&!(ex.name in oldIdx))oldIdx[ex.name]=i;});
+    var exs=[];
+    (day.muscles||[]).forEach(function(m){m.exercises.forEach(function(ex){
+      var b=prev[ex.name]?JSON.parse(JSON.stringify(prev[ex.name])):{};
+      b.name=ex.name;b.sets=ex.sets||3;b.reps=ex.reps||"10-12";b.pause=ex.pause||obDefaultPause;b.type=ex.type||b.type||"iso";b.muscle=ex.muscle;
+      exs.push(b);
+    });});
+    // Bisherige Reihenfolge behalten, neue Übungen hinten anhängen
+    exs=exs.map(function(e,i){return {e:e,i:i};}).sort(function(a,b){
+      var oa=(a.e.name in oldIdx)?oldIdx[a.e.name]:1e6+a.i,ob=(b.e.name in oldIdx)?oldIdx[b.e.name]:1e6+b.i;return oa-ob;
+    }).map(function(x){return x.e;});
+    plan.exercises=exs;
+    var mgs=(day.selectedMuscles||[]).slice();
+    var oldMgs=window.__peEditMgs||peDayMuscles(plan);window.__peEditMgs=null;
+    if(mgs.length&&mgs.join("|")!==oldMgs.join("|")){
+      var cols=mgs.map(function(m){return MG_COLORS[m]||"#C8F135";});
+      plan.title=mgs.join(" & ");plan.strip=cols[0];plan.strip2=cols[1]||cols[0];plan.mgCols=cols;
+      plan.gradient=cols.length===1?"linear-gradient(135deg,"+cols[0]+","+cols[0]+")":"linear-gradient(135deg,"+cols.join(",")+")";
+    }
+    // Schlüssel bleibt gleich, damit Zyklus und alte Trainings weiter passen
+    try{save();}catch(e){}
+    savePlan();
+  }
+  document.querySelectorAll(".screen-full").forEach(function(s){s.classList.remove("active");s.style.display="none";});
+  var nav=document.getElementById("bottom-nav");if(nav)nav.style.display="flex";
+  planExpandedDay=null;showScreen("plan-edit");setNav("settings");renderPlanEdit();
 }
 // Muskelgruppen eines Trainingstags (aus dem Titel, z. B. "Brust & Trizeps")
 function peDayMuscles(plan){
