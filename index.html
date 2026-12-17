@@ -859,12 +859,12 @@ window.onerror=function(msg,src,line,col){
 };
 
 var MG_COLORS={
-  "Bauch":"#E8833A","Brust":"#D9A520","Bizeps":"#A27FEA",
+  "Bauch":"#E8833A","Brust":"#B8B36A","Bizeps":"#A27FEA",
   "Trizeps":"#1F9D6E","Rücken":"#2F67C8","Unterarme":"#8A5A32",
   "Nacken":"#6B7A8C","Schultern":"#22A6B3","Po/Beine":"#B0457A","Gesäß":"#B0457A"
 };
 // Alte Muskelgruppen-Farben in gespeicherten Plänen auf die neue Palette umstellen
-var MG_COLOR_MIGRATE={"#C74B50":"#D9A520","#3A6598":"#2F67C8","#7D6BC8":"#A27FEA","#1D9E75":"#1F9D6E","#3BA0B5":"#22A6B3","#E07B39":"#E8833A","#B85C8A":"#B0457A","#A07850":"#8A5A32","#6B8A99":"#6B7A8C","#9B4A6A":"#B0457A","#C8A24B":"#22A6B3"};
+var MG_COLOR_MIGRATE={"#C74B50":"#B8B36A","#D9A520":"#B8B36A","#3A6598":"#2F67C8","#7D6BC8":"#A27FEA","#1D9E75":"#1F9D6E","#3BA0B5":"#22A6B3","#E07B39":"#E8833A","#B85C8A":"#B0457A","#A07850":"#8A5A32","#6B8A99":"#6B7A8C","#9B4A6A":"#B0457A","#C8A24B":"#22A6B3"};
 // Schriftfarbe auf einer Trainingsfarbe: dunkel auf hellen Farben, weiß auf dunklen
 function mgTextOn(hex){
   try{var m=/^#([0-9a-f]{6})$/i.exec(hex||"");if(!m)return "#fff";
