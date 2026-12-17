@@ -147,6 +147,13 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
 @keyframes splashpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 #analyse-seg-content .card,#analyse-insights .card{border-radius:20px;border:0.5px solid rgba(var(--lm-w,255,255,255),0.07);background:linear-gradient(180deg,#1b1b21,#141418);box-shadow:0 8px 28px rgba(0,0,0,0.35);margin-bottom:14px}
 #analyse-seg-content canvas{border-radius:12px}
+#analyse-seg-content .cc-list{padding:0 16px;overflow:hidden}
+.cc-row{display:flex;align-items:center;gap:12px;padding:15px 0;cursor:pointer;box-shadow:0 -0.5px 0 rgba(var(--lm-w,255,255,255),0.07)}
+.cc-pill{flex-shrink:0;font-size:11px;font-weight:700;padding:4px 9px;border-radius:20px;background:var(--card2);color:var(--muted);white-space:nowrap}
+.cc-pill-warn{color:var(--lm-or,#F5A623);background:rgba(245,166,35,0.13)}
+.cc-pill-bad{color:#ff6b6b;background:rgba(255,80,80,0.13)}
+.cc-pill-na{opacity:0.75}
+.ana-stat{flex:1;background:var(--card);border:0.5px solid var(--border);border-radius:18px;padding:12px 14px;min-width:0}
 #analyse-seg-content select{appearance:none;-webkit-appearance:none;background:var(--card2);border:0.5px solid var(--border);color:var(--text);padding:11px 14px;border-radius:12px;font-size:14px;font-weight:600;outline:none;width:100%}
 #analyse-segments{display:flex;gap:8px;overflow-x:auto;flex-wrap:wrap;padding:2px}
 
@@ -674,13 +681,13 @@ html[data-theme=light] #analyse-overview>div{box-shadow:0 1px 3px rgba(20,20,40,
 <div class="screen" id="screen-analyse">
   <div style="margin-bottom:16px;display:flex;align-items:flex-start;justify-content:space-between">
     <div><div class="heading">Analyse</div><div style="font-size:13px;color:var(--muted);margin-top:4px" id="analyse-sub"></div></div>
-    <button onclick="openGoals()" style="padding:9px 14px;border-radius:11px;border:1px solid var(--accent);background:transparent;color:var(--acc-t);font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0">Ziele</button>
+    <button onclick="openGoals()" style="padding:9px 14px;border-radius:11px;border:0.5px solid var(--border);background:var(--card);color:var(--text);font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0">Ziele</button>
   </div>
   <div id="ana-seg" style="display:flex;gap:5px;background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:5px;margin-bottom:14px">
-    <button id="ana-seg-training" onclick="anaSetTab('training')" style="flex:1;padding:9px 2px;border-radius:10px;border:none;background:var(--accent);color:#111;font-size:11px;font-weight:800;cursor:pointer">Training</button>
+    <button id="ana-seg-training" onclick="anaSetTab('training')" style="flex:1;padding:9px 2px;border-radius:10px;border:none;background:var(--card2);color:var(--text);font-size:11px;font-weight:800;cursor:pointer">Training</button>
     <button id="ana-seg-fortschritt" onclick="anaSetTab('fortschritt')" style="flex:1;padding:9px 2px;border-radius:10px;border:none;background:transparent;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer">Fortschritt</button>
     <button id="ana-seg-koerper" onclick="anaSetTab('koerper')" style="flex:1;padding:9px 2px;border-radius:10px;border:none;background:transparent;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer">Körper</button>
-    <button id="ana-seg-ernaehrung" onclick="anaSetTab('ernaehrung')" style="flex:1;padding:9px 2px;border-radius:10px;border:none;background:transparent;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer">Ernährung</button>
+    <button id="ana-seg-ernaehrung" onclick="anaSetTab('ernaehrung')" style="flex:1;padding:9px 2px;border-radius:10px;border:none;background:transparent;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer">Essen</button>
   </div>
   <div id="analyse-overview" style="display:flex;gap:8px;margin-bottom:12px"></div>
   <div id="analyse-insights"></div>
@@ -5912,14 +5919,14 @@ function anaSetTab(t){
   ["training","fortschritt","koerper","ernaehrung"].forEach(function(k){
     var b=document.getElementById("ana-seg-"+k);if(!b)return;
     var act=k===t;
-    b.style.background=act?"var(--accent)":"transparent";
-    b.style.color=act?"#111":"var(--muted)";
+    b.style.background=act?"var(--card2)":"transparent";
+    b.style.color=act?"var(--text)":"var(--muted)";
     b.style.fontWeight=act?"800":"700";
   });
   var ov=document.getElementById("analyse-overview");if(ov)ov.style.display=t==="training"?"flex":"none";
   var ins=document.getElementById("analyse-insights");if(ins)ins.style.display=t==="training"?"block":"none";
   document.querySelectorAll("[data-ccgroup]").forEach(function(c){
-    c.style.display=c.getAttribute("data-ccgroup")===t?"block":"none";
+    c.style.display=c.getAttribute("data-ccgroup")===t?(c.classList.contains("cc-row")?"flex":"block"):"none";
   });
 }
 function renderAnalyse(){
@@ -5939,15 +5946,10 @@ function renderAnalyse(){
   var durations=ts.filter(function(s){return s.dauer&&s.dauer>0;}).map(function(s){return s.dauer;});
   var avgDur=durations.length>0?Math.round(durations.reduce(function(a,b){return a+b;},0)/durations.length):0;
   var ov=document.getElementById("analyse-overview");
-  function ovStat(val,label,color){return '<div style="flex:1;text-align:center;padding:2px 4px"><div style="font-size:24px;font-weight:800;letter-spacing:-0.5px;color:'+(color||"var(--lm-tx,#fff)")+'">'+val+'</div><div style="font-size:8.5px;color:var(--lm-mu,rgba(255,255,255,0.5));margin-top:3px;letter-spacing:1.5px;text-transform:uppercase">'+label+'</div></div>';}
-  var consCol=consistency>=80?"var(--accent)":consistency>=50?"#F5A623":"#ff7070";
-  ov.innerHTML='<div style="flex:1;display:flex;align-items:center;background:var(--lm-hero,linear-gradient(135deg,#1a1a20,#111114));border-radius:18px;border:0.5px solid var(--border);padding:16px 8px;box-shadow:0 6px 24px rgba(0,0,0,0.35)">'
-    +ovStat(thisWeek,"Diese Woche")
-    +'<div style="width:0.5px;height:34px;background:rgba(var(--lm-w,255,255,255),0.1)"></div>'
-    +ovStat(consistency+"%","Konsistenz",consCol)
-    +'<div style="width:0.5px;height:34px;background:rgba(var(--lm-w,255,255,255),0.1)"></div>'
-    +ovStat(avgDur>0?avgDur+" m":"–","Ø Dauer")
-    +'</div>';
+  function ovStat(label,val,unit){return '<div class="ana-stat"><div style="font-size:12px;color:var(--muted)">'+label+'</div><div style="font-size:22px;font-weight:800;margin-top:2px;letter-spacing:-0.3px;white-space:nowrap">'+val+(unit?' <span style="font-size:13px;color:var(--muted);font-weight:600">'+unit+'</span>':'')+'</div></div>';}
+  ov.innerHTML=ovStat("Diese Woche",thisWeek,plannedPerWeek>0?"/ "+plannedPerWeek:"")
+    +ovStat("Dranbleiben",consistency+" %","")
+    +ovStat("\u00d8 Dauer",avgDur>0?avgDur:"\u2013",avgDur>0?"Min":"");
   // ===== SMART INSIGHTS (nur Relevantes, antippbar mit Verbesserungstipps) =====
   var insights=[];
   function addIns(sev,title,finding,tips,area,areaLabel){insights.push({sev:sev,title:title,finding:finding,tips:tips,area:area,areaLabel:areaLabel});}
@@ -6015,7 +6017,7 @@ function renderAnalyse(){
     insights=insights.slice(0,4);
   }
   var insEl=document.getElementById("analyse-insights");
-  if(insights.length>0){
+  if(false&&insights.length>0){
     var insHtml='<div style="display:flex;align-items:center;gap:8px;margin:2px 0 8px"><div style="width:18px;height:3px;border-radius:3px;background:var(--accent)"></div><div style="font-size:11px;font-weight:800;letter-spacing:2.5px;color:var(--acc-t)">INSIGHTS</div></div>';
     insights.forEach(function(ins,i){
       var col=ins.sev===2?"#F5A623":ins.sev===1?"#e0c46a":"var(--accent)";
@@ -6774,27 +6776,34 @@ function renderMgDetail(){
   document.getElementById("mg-detail-body").innerHTML=h;
 }
 var CC_GROUPS={1:"training",2:"training",3:"training",4:"training",13:"training",5:"fortschritt",8:"fortschritt",9:"fortschritt",10:"fortschritt",12:"fortschritt",6:"koerper",11:"koerper",14:"koerper",7:"ernaehrung"};
-function coachSection(num,id,title,status,inner){
+var CC_LABELS={1:"Trainings-Menge",2:"Anstrengung",3:"\u00dcbungsauswahl",4:"Technik",5:"Kraftentwicklung",6:"Erholung",7:"Ern\u00e4hrung",8:"Schwachstellen",9:"Symmetrie",10:"Balance im Muskel",11:"K\u00f6rperfett & Form",12:"Verletzungsschutz",13:"Dranbleiben",14:"Zyklus"};
+function ccSpark(arr){
+  if(!arr||arr.length<2)return '';
+  var mn=Math.min.apply(null,arr),mx=Math.max.apply(null,arr),w=54,h=22;
+  var d=arr.map(function(v,i){var x=Math.round(i*(w-2)/(arr.length-1))+1;var y=Math.round(h-3-(mx>mn?(v-mn)/(mx-mn):0.5)*(h-6));return (i?"L":"M")+x+" "+y;}).join(" ");
+  return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" style="flex-shrink:0;opacity:0.85"><path d="'+d+'" stroke="var(--muted)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+function ccPill(status){
+  if(status==="ok")return '<span class="cc-pill">L\u00e4uft gut</span>';
+  if(status==="warn")return '<span class="cc-pill cc-pill-warn">Hinschauen</span>';
+  if(status==="bad")return '<span class="cc-pill cc-pill-bad">Wichtig</span>';
+  return '<span class="cc-pill cc-pill-na">Keine Daten</span>';
+}
+function coachSection(num,id,title,status,inner,summary,spark){
   window.__coachSections=window.__coachSections||{};
-  window.__coachSections[num]={num:num,title:title,status:status,inner:inner};
-  var stCol=status==="ok"?"var(--accent)":status==="warn"?"#F5A623":status==="bad"?"#ff5050":"var(--muted)";
-  var stTxt=status==="ok"?"&#10003;":status==="warn"?"!":status==="bad"?"!!":"&#8211;";
-  var h='<div class="card" data-ccgroup="'+(CC_GROUPS[num]||"training")+'" onclick="openCoachDetail('+num+')" style="padding:0;margin-bottom:8px;overflow:hidden;cursor:pointer">';
-  h+='<div style="display:flex;align-items:center;gap:11px;padding:13px 14px">';
-  h+='<div style="width:26px;height:26px;border-radius:9px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--muted);flex-shrink:0">'+num+'</div>';
-  h+='<div style="flex:1;font-size:13.5px;font-weight:700">'+title+'</div>';
-  h+='<div style="width:20px;height:20px;border-radius:7px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:'+stCol+';flex-shrink:0">'+stTxt+'</div>';
-  h+='<div style="font-size:15px;color:var(--muted)">&#8250;</div>';
-  h+='</div></div>';
+  var label=CC_LABELS[num]||title;
+  window.__coachSections[num]={num:num,title:label,status:status,inner:inner};
+  var h='<div class="cc-row" data-ccgroup="'+(CC_GROUPS[num]||"training")+'" onclick="openCoachDetail('+num+')">';
+  h+='<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">'+label+'</div>';
+  if(summary)h+='<div style="font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.35">'+summary+'</div>';
+  h+='</div>'+ccSpark(spark)+ccPill(status)+'</div>';
   return h;
 }
 function openCoachDetail(num){
   var sec=window.__coachSections&&window.__coachSections[num];if(!sec)return;
-  var stCol=sec.status==="ok"?"var(--accent)":sec.status==="warn"?"#F5A623":sec.status==="bad"?"#ff5050":"var(--muted)";
-  var stTxt=sec.status==="ok"?"&#10003;":sec.status==="warn"?"!":sec.status==="bad"?"!!":"&#8211;";
-  document.getElementById("coach-detail-num").textContent="COACH-CHECK "+sec.num+" / "+Object.keys(window.__coachSections).length;
+  document.getElementById("coach-detail-num").textContent="ANALYSE";
   document.getElementById("coach-detail-title").textContent=sec.title;
-  var st=document.getElementById("coach-detail-status");st.innerHTML=stTxt;st.style.color=stCol;
+  var st=document.getElementById("coach-detail-status");st.innerHTML=ccPill(sec.status);st.style.background="transparent";st.style.width="auto";st.style.border="none";
   document.getElementById("coach-detail-body").innerHTML='<div class="card" style="padding:16px">'+sec.inner+'</div>';
   if(sec.num===5)drawProgChart();
   var d=document.getElementById("coach-detail");
@@ -9288,7 +9297,7 @@ function renderCoachCheck(ts){
   var pullV=(mgSets["R\u00fccken"]||0)+(mgSets["Bizeps"]||0);
   var ratio=pullV>0?pushV/pullV:(pushV>0?99:1);
 
-  var html='<div style="display:flex;align-items:center;gap:8px;margin:4px 0 10px"><div style="width:16px;height:3px;border-radius:3px;background:var(--accent)"></div><div style="font-size:11px;font-weight:800;letter-spacing:2px;color:var(--lm-t1,rgba(255,255,255,0.85));text-transform:uppercase">Coach-Check</div></div>';
+  var html='';
 
   // 1. Trainingsvolumen \u2013 Plan vs. Realit\u00e4t, \u00dcbungs-Aufschl\u00fcsselung, Tonnage
   var mgExercises={}; // welche \u00dcbungen liefern das Volumen
@@ -9381,7 +9390,7 @@ function renderCoachCheck(ts){
     volInner+='<div style="font-size:11.5px;color:'+(tonTrend>=0?"var(--accent)":"#F5A623")+';margin-top:5px">'+(tonTrend>=0?"Steigende":"Sinkende")+' Gesamtbelastung \u00fcber die letzten Wochen ('+(tonTrend>=0?"+":"")+(Math.abs(tonTrend)>=1000?(tonTrend/1000).toFixed(1)+" t":Math.round(tonTrend)+" kg")+').</div>';
   }
   volInner+='<div style="font-size:10.5px;color:var(--muted);margin-top:12px;line-height:1.5">Zonen: unter 8 S\u00e4tzen zu wenig Reiz \u00b7 8\u201311 solide \u00b7 12\u201320 optimal \u00b7 \u00fcber 20 selten sinnvoll. Grundlage: Schoenfeld, Ogborn &amp; Krieger (2017); Baz-Valle et al. (2022).</div>';
-  html+=coachSection(1,"cc-1","Trainingsvolumen",(low.length+high.length)===0?"ok":"warn",volInner);
+  html+=coachSection(1,"cc-1","Trainingsvolumen",(low.length+high.length)===0?"ok":"warn",volInner,(function(){var lw=low.map(function(e){return e[0];});var hg=high.map(function(e){return e[0];});if(lw.length)return lw.slice(0,2).join(" & ")+(lw.length>2?" u. a.":"")+" bekommen zu wenig S\u00e4tze";if(hg.length)return hg[0]+" bekommt sehr viele S\u00e4tze";return Object.keys(mgSets).length?"Alle Muskeln gut versorgt":"Noch kein Plan angelegt";})(),wkKeysT.slice(-6).map(function(k){return weekTon[k];}));
 
   // 2. Trainingsintensit\u00e4t \u2013 RIR-Auswertung
   var rirC={1:0,2:0,3:0},rirTotal=0;
@@ -9406,7 +9415,7 @@ function renderCoachCheck(ts){
   } else {
     intInner=coachNote("Beantworte im Training bei deinen \u00dcbungen kurz \u201eWie viel war noch drin?\u201c \u2013 ein Tipp gen\u00fcgt. Ab 5 Angaben bewertet dieser Bereich, ob du hart genug (aber nicht zu hart) trainierst.");
   }
-  html+=coachSection(2,"cc-2","Trainingsintensit\u00e4t",intStatus,intInner);
+  html+=coachSection(2,"cc-2","Trainingsintensit\u00e4t",intStatus,intInner,(intStatus==="na"?"Noch keine Angaben im Training":(rirTotal>=5&&rirC[1]/rirTotal>0.4)?"Oft zu locker trainiert":(rirTotal>=5&&rirC[3]/rirTotal>0.5)?"Sehr oft am absoluten Limit":"Du gehst nah genug ans Limit"),null);
 
   // 3. \u00dcbungsauswahl \u2013 Grund\u00fcbungs-Anteil, Reihenfolge, Ger\u00e4te-Mix, \u00c4hnlichkeit
   var areaOf={};
@@ -9476,14 +9485,14 @@ function renderCoachCheck(ts){
   similar.forEach(function(si){exInner+='<div style="font-size:11.5px;color:var(--muted);padding:5px 0;line-height:1.5">Tag '+si.tag+': <b>'+si.names.join("</b> + <b>")+'</b> ('+si.area+')</div>';});
   exInner+='<div style="font-size:10px;color:var(--muted);margin-top:8px;line-height:1.5">Faustregeln aus der Trainingspraxis (Heuristik).</div>';
   exInner+='</div>';
-  html+=coachSection(3,"cc-3","\u00dcbungsauswahl",exWarn?"warn":"ok",exInner);
+  html+=coachSection(3,"cc-3","\u00dcbungsauswahl",exWarn?"warn":"ok",exInner,(dupes.length?dupes.length+"\u00d7 doppelte \u00dcbung im Plan":orderIssues.length?"Leichte \u00dcbungen vor schweren":(typedSets>0&&compShare<40)?"Zu wenig Grund\u00fcbungen":"Gute Mischung im Plan"),null);
 
   // 4. Technik \u2013 Bibliothek mit Merkbildern
   var techInner='';
   techInner+=coachNote("Ob deine Ausf\u00fchrung sauber ist, kann die App ohne Video nicht bewerten \u2013 das behaupten wir auch nicht. Daf\u00fcr bekommst du hier zu jeder \u00dcbung die richtige Technik: wie du dich richtig positionierst, die wichtigsten Punkte und ein Merkbild, das h\u00e4ngen bleibt.");
   techInner+='<button onclick="openTechLib()" style="width:100%;margin-top:12px;padding:13px;border-radius:12px;border:none;background:var(--accent);color:#111;font-size:13.5px;font-weight:800;cursor:pointer">Technik-Bibliothek \u00f6ffnen</button>';
   techInner+='<div style="font-size:10.5px;color:var(--muted);margin-top:8px;text-align:center">Alle \u00dcbungen \u00b7 Position, Merkbild &amp; wichtigste Punkte</div>';
-  html+=coachSection(4,"cc-4","Technik","na",techInner);
+  html+=coachSection(4,"cc-4","Technik","na",techInner,"Tipps zur Ausf\u00fchrung jeder \u00dcbung",null);
 
   // 5. Progression \u2013 Kraftverlauf, e1RM, Steigerungsrate, Empfehlung
   window.__progHist=exHist;
@@ -9591,7 +9600,7 @@ function renderCoachCheck(ts){
   } else {
     progInner=coachNote("Noch zu wenig Verlauf \u2013 ab 3 Einheiten pro \u00dcbung wird hier deine Steigerung bewertet.");
   }
-  html+=coachSection(5,"cc-5","Progression",progEntries.length?(plateaus.length?"warn":"ok"):"na",progInner);
+  html+=coachSection(5,"cc-5","Progression",progEntries.length?(plateaus.length?"warn":"ok"):"na",progInner,(progEntries.length?(plateaus.length?plateaus[0][0]+" steht still":progEntries.filter(function(e){return e[1].pct>0;}).length+" von "+progEntries.length+" \u00dcbungen werden st\u00e4rker"):"Ab 3 Einheiten pro \u00dcbung sichtbar"),null);
 
   // 6. Regeneration \u2013 Schlaf + Stimmung
   var d14=new Date();d14.setDate(d14.getDate()-14);
@@ -9616,7 +9625,7 @@ function renderCoachCheck(ts){
   } else {
     regInner+=coachNote("Trage deine Schlafzeiten im K\u00f6rper-Tab unter \u201eSchlaf\u201c ein (untere Leiste) und beantworte vor dem Training die Stimmungsfrage \u2013 dann bewertet dieser Bereich deine Erholung.");
   }
-  html+=coachSection(6,"cc-6","Regeneration",regStatus,regInner);
+  html+=coachSection(6,"cc-6","Regeneration",regStatus,regInner,(slH.length>=3?"\u00d8 "+String(Math.round(avgSleep*10)/10).replace(".",",")+" Std Schlaf":"Noch zu wenig Schlafdaten"),(function(){var a=[];for(var q=6;q>=0;q--){var dq=new Date();dq.setDate(dq.getDate()-q);var kq=dq.getFullYear()+"-"+String(dq.getMonth()+1).padStart(2,"0")+"-"+String(dq.getDate()).padStart(2,"0");if(sleepLog[kq]&&sleepLog[kq].h>0)a.push(sleepLog[kq].h);}return a;})());
 
   // 7. Ern\u00e4hrung \u2013 aus der Ern\u00e4hrungs-Welt
   var ernInner='';
@@ -9645,7 +9654,7 @@ function renderCoachCheck(ts){
   } else {
     ernInner+=coachNote("Tracke deine Mahlzeiten im Ern\u00e4hrungs-Tab (untere Leiste) \u2013 ab 3 getrackten Tagen bewertet dieser Bereich Kalorien und Protein gegen deine Ziele.");
   }
-  html+=coachSection(7,"cc-7","Ern\u00e4hrung",ernStatus,ernInner);
+  html+=coachSection(7,"cc-7","Ern\u00e4hrung",ernStatus,ernInner,(fdDays>=3?(avgP>=foodGoals.p*0.85?"Protein passt":"Etwas mehr Protein essen"):"Ab 3 getrackten Tagen sichtbar"),null);
 
   // 8. Schwachstellenanalyse
   var weakInner='';var mgProgE=Object.entries(mgProg).sort(function(a,b){return a[1]-b[1];});
@@ -9654,7 +9663,7 @@ function renderCoachCheck(ts){
     mgProgE.forEach(function(e){var col=e[0]===weakest[0]?"#F5A623":"var(--accent)";weakInner+=coachRow(e[0],(e[1]>=0?"+":"")+e[1]+"% Kraftzuwachs",col);});
     weakInner+='<div style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5"><b style="color:var(--lm-or,#F5A623)">'+weakest[0]+'</b> entwickelt sich am langsamsten \u2013 hier zuerst ansetzen: Priorit\u00e4t im Training (an den Anfang der Einheit) oder +1 Satz.</div>';
   } else weakInner=coachNote("Sobald mehrere Muskelgruppen genug Verlauf haben, siehst du hier, welche hinterherh\u00e4ngt.");
-  html+=coachSection(8,"cc-8","Schwachstellenanalyse",mgProgE.length>=2?"warn":"na",weakInner);
+  html+=coachSection(8,"cc-8","Schwachstellenanalyse",mgProgE.length>=2?"warn":"na",weakInner,(mgProgE.length>=2?mgProgE[0][0]+" entwickelt sich am langsamsten":"Braucht noch mehr Verlauf"),null);
 
   // 9. Symmetrie & Proportionen
   var missing=BIG.filter(function(mg){return !mgSets[mg];});
@@ -9664,7 +9673,7 @@ function renderCoachCheck(ts){
   else symInner+=coachRow("Gro\u00dfe Muskelgruppen","alle abgedeckt","var(--accent)");
   var freqTxt=BIG.filter(function(mg){return mgSets[mg];}).map(function(mg){return mg+" "+(mgFreq[mg]||0)+"\u00d7";}).join(" \u00b7 ");
   if(freqTxt)symInner+=coachRow("Frequenz/Woche",freqTxt);
-html+=coachSection(9,"cc-9","Symmetrie & Proportionen",(missing.length||ratio>1.3||ratio<0.8)?"warn":"ok",symInner);
+html+=coachSection(9,"cc-9","Symmetrie & Proportionen",(missing.length||ratio>1.3||ratio<0.8)?"warn":"ok",symInner,(missing.length?"Fehlt im Plan: "+missing.join(", "):ratio>1.3?"Mehr Dr\u00fccken als Ziehen":ratio<0.8?"Mehr Ziehen als Dr\u00fccken":"Ausgewogen verteilt"),null);
 
   // 10. Balance innerhalb der Muskelgruppen (eigener Bereich)
   var balInner='';
@@ -9717,7 +9726,7 @@ html+=coachSection(9,"cc-9","Symmetrie & Proportionen",(missing.length||ratio>1.
   });
   if(anySub)balInner+='<div style="font-size:10.5px;color:var(--muted);margin-top:8px;line-height:1.5">Zuordnung nach praxis\u00fcblichen Schwerpunkten der \u00dcbungen (N\u00e4herung). Tippe eine Gruppe an, um sie zu bearbeiten.</div>';
     if(!anySub)balInner=coachNote("Sobald dein Plan Muskelgruppen mit bekannten Teilmuskeln enth\u00e4lt, siehst du hier deren Verteilung.");
-  html+=coachSection(10,"cc-bal","Balance innerhalb der Muskelgruppen",anySub?(subWarns.length?"warn":"ok"):"na",balInner);
+  html+=coachSection(10,"cc-bal","Balance innerhalb der Muskelgruppen",anySub?(subWarns.length?"warn":"ok"):"na",balInner,(!anySub?"Noch keine Daten":subWarns.length?"Bei "+subWarns.slice(0,2).join(" & ")+" fehlt etwas":"Alle Teilmuskeln abgedeckt"),null);
   // 11. K\u00f6rperfett & Form \u2013 mit Studio-K\u00f6rperanalysen (z.B. InBody)
   var kfInner='';var scans=bodyScans.slice().sort(function(a,b){return a.date.localeCompare(b.date);});
   var kfStatus="na";
@@ -9767,7 +9776,7 @@ html+=coachSection(9,"cc-9","Symmetrie & Proportionen",(missing.length||ratio>1.
   kfInner+='<div id="bs-err" style="font-size:11.5px;color:#ff5050;margin-top:6px;min-height:14px"></div>';
   kfInner+='<button onclick="bsAdd()" style="width:100%;margin-top:4px;padding:12px;border-radius:12px;border:none;background:var(--accent);color:#111;font-size:13.5px;font-weight:800;cursor:pointer">Analyse speichern</button>';
   kfInner+='<div style="font-size:10.5px;color:var(--muted);margin-top:8px;line-height:1.5">Die Werte findest du auf dem Ausdruck deiner Studio-Analyse: Gewicht, K\u00f6rperfettanteil (PBF, %) und Skelettmuskelmasse (SMM, kg).</div>';
-  html+=coachSection(11,"cc-11","K\u00f6rperfett & Form",kfStatus,kfInner);
+  html+=coachSection(11,"cc-11","K\u00f6rperfett & Form",kfStatus,kfInner,(scans.length>=2?(kfStatus==="ok"?"Entwicklung passt":"Werte ansehen"):scans.length===1?"Erste Messung gespeichert":"Studio-Messung eintragen"),null);
 
   // 12. Verletzungspr\u00e4vention
   var injInner='';
@@ -9775,13 +9784,13 @@ html+=coachSection(9,"cc-9","Symmetrie & Proportionen",(missing.length||ratio>1.
     jumps.slice(-3).forEach(function(j){injInner+=coachRow(j.ex,j.from+"\u2192"+j.to+" kg","#F5A623");});
     injInner+='<div style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5">Gewichtsspr\u00fcnge \u00fcber 10% erh\u00f6hen das Verletzungsrisiko \u2013 lieber in kleineren Schritten (2,5 kg) steigern.</div>';
   } else injInner=coachNote("Keine riskanten Gewichtsspr\u00fcnge (>10%) in deinen Einheiten gefunden. Steigere weiter in kleinen Schritten und w\u00e4rm dich vor schweren S\u00e4tzen auf.");
-  html+=coachSection(12,"cc-12","Verletzungspr\u00e4vention",jumps.length?"warn":"ok",injInner);
+  html+=coachSection(12,"cc-12","Verletzungspr\u00e4vention",jumps.length?"warn":"ok",injInner,(jumps.length?"Zu gro\u00dfe Gewichtsspr\u00fcnge":"Keine riskanten Spr\u00fcnge"),null);
 
   // 13. Konstanz
   var konInner=coachRow("Konsistenz (4 Wochen)",consistency+" %",consistency>=80?"var(--accent)":consistency>=50?"#F5A623":"#ff5050");
   konInner+=coachRow("Aktuelle Serie",streak+" Tage");
   konInner+=coachRow("Abgebrochene Trainings",aborted,aborted>0?"#F5A623":"var(--accent)");
-  html+=coachSection(13,"cc-13","Konstanz",consistency>=80?"ok":consistency>=50?"warn":"bad",konInner);
+  html+=coachSection(13,"cc-13","Konstanz",consistency>=80?"ok":consistency>=50?"warn":"bad",konInner,(consistency+" % deiner Einheiten geschafft"),(function(){var a=[];for(var q=5;q>=0;q--){var a0=new Date();a0.setDate(a0.getDate()-q*7-6);var a1=new Date();a1.setDate(a1.getDate()-q*7);var f=function(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};var s0=f(a0),s1=f(a1);a.push(ts.filter(function(x){return x.date>=s0&&x.date<=s1;}).length);}return a;})());
   // 14. Zyklus (nur weiblich, mit Zustimmung)
   var gender14=localStorage.getItem("userGender")||"female";
   var ct14=localStorage.getItem("cycleTrack");
@@ -9809,11 +9818,11 @@ html+=coachSection(9,"cc-9","Symmetrie & Proportionen",(missing.length||ratio>1.
         cycInner+=coachNote("Markiere den ersten Tag deiner Periode im K\u00f6rper-Tab unter \u201eZyklus\u201c (untere Leiste) \u2013 daraus berechnet die App Zyklustag, Phase und die Prognose f\u00fcr die n\u00e4chste Periode.");
       }
     }
-    html+=coachSection(14,"cc-14","Zyklus",cycStatus,cycInner);
+    html+=coachSection(14,"cc-14","Zyklus",cycStatus,cycInner,(ct14!=="1"?"Mitbetreuen?":(cycStatus==="ok"&&cycleInfo()?cycleInfo().phase:"Periode eintragen")),null);
   }
 
 
-  el.innerHTML=html;
+  el.innerHTML='<div class="card cc-list">'+html+'</div>';
   anaSetTab(anaTab);
 }
 function bsSave(){try{localStorage.setItem("bodyScans",JSON.stringify(bodyScans));}catch(e){}}
