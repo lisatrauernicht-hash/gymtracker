@@ -5837,8 +5837,11 @@ function backfillTraining(){
 }
 function openDayReview(date){
   var p=date.split("-");
-  document.getElementById("dr-title").textContent=fmtLong(date);
-  document.getElementById("dr-sub").textContent=p[2]+". "+MONTHS[p[1]-1]+" "+p[0];
+  (function(){var wdN=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][new Date(+p[0],+p[1]-1,+p[2]).getDay()];
+    var tt=document.getElementById("dr-title"),sb=document.getElementById("dr-sub");
+    tt.innerHTML='<div style="font-size:12px;color:var(--muted);font-weight:600">'+wdN+(+p[0]!==new Date().getFullYear()?" \u00b7 "+p[0]:"")+'</div><div style="font-size:20px;font-weight:800;letter-spacing:-0.3px">'+(+p[2])+'. '+MONTHS[p[1]-1]+'</div>';
+    sb.textContent="";sb.style.display="none";
+    var tb=document.getElementById("dr-tracking");if(tb&&tb.parentNode)tb.parentNode.style.display="";})();
   var tracking=document.getElementById("dr-tracking");var items=[];
   if(weightLog[date])items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:11px;font-weight:700;color:var(--muted)">kg</span><div><div style="font-size:11px;color:var(--muted)">Gewicht</div><div style="font-size:14px;font-weight:700">'+parseFloat(weightLog[date]).toFixed(1)+' kg</div></div></div>');
   var ds=getDaySessions(date).filter(function(s){return s.tag&&!s.rest;});
@@ -5850,6 +5853,7 @@ function openDayReview(date){
       +'<button onclick="backfillTraining()" style="width:100%;padding:16px;border-radius:16px;border:none;background:var(--accent);color:#111;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 18px rgba(200,241,53,0.3)">+ Training nachtragen</button>';
     showScreen("day-review");return;
   }
+  drRenderA(date,ds,container,tracking);showScreen("day-review");scrollScreenTop("day-review");return;
   ds.forEach(function(s){
     var plan=PLAN[s.tag];
     if(!plan){
@@ -5927,6 +5931,39 @@ function openDayReview(date){
   showScreen("day-review");scrollScreenTop("day-review");
 }
 
+/* Seite vergangener Trainingstag, Entwurf A (Lisa, 18.12.2026): Kacheln + Tabelle je Übung */
+function drRenderA(date,ds,container,tracking){
+  try{tracking.parentNode.style.display="none";}catch(e){}
+  function E(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function num(v){return String(v).replace(".",",");}
+  function tile(l,v,c){v=String(v);return '<div style="background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:10px 6px;text-align:center;min-width:0"><div style="font-size:10px;font-weight:700;letter-spacing:0.8px;color:var(--muted);text-transform:uppercase">'+l+'</div><div style="font-size:'+(v.length>9?12.5:14)+'px;font-weight:800;margin-top:4px;line-height:1.2;hyphens:manual;-webkit-hyphens:manual;overflow-wrap:anywhere'+(c?';color:'+c:'')+'">'+E(v).replace("Energiegeladen","Energie&shy;geladen")+'</div></div>';}
+  var perOn=false;try{perOn=cycleEnabled();}catch(e){}
+  var h="";
+  ds.forEach(function(s,si){
+    var plan=PLAN[s.tag];
+    if(!plan){h+='<div style="margin-bottom:12px;background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:13px 14px;display:flex;align-items:center;gap:10px"><div style="flex:1;font-size:13.5px;font-weight:600;color:var(--muted)">'+E(s.tag)+' \u2014 Trainingstag nicht mehr im Plan</div><button onclick="delSession(\''+E(s.key)+'\');openDayReview(\''+date+'\')" style="background:var(--card2);border:0.5px solid var(--border);color:var(--muted);width:32px;height:32px;border-radius:10px;font-size:13px;cursor:pointer">\u2715</button></div>';return;}
+    var col=s.aborted?"#E24B4A":plan.strip;
+    h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:'+(si?"18px":"0")+' 0 12px"><div style="display:flex;align-items:center;gap:10px;min-width:0"><div style="width:4px;height:28px;border-radius:3px;background:'+col+';flex-shrink:0"></div><div style="min-width:0"><div style="font-size:17px;font-weight:800">'+(s.aborted?'<span style="display:inline-block;font-size:9px;font-weight:800;letter-spacing:1px;padding:3px 7px;border-radius:6px;background:rgba(226,75,74,0.15);color:#E24B4A;vertical-align:2px;margin-right:7px">ABBRUCH</span>':'')+E(plan.title)+'</div>'+(s.aborted&&s.abortReason?'<div style="font-size:12px;color:#E24B4A;margin-top:1px">Grund: '+E(s.abortReason)+'</div>':'')+'</div></div>';
+    h+='<button onclick="currentReviewKey=\''+E(s.key)+'\';editSession()" style="background:var(--card2);border:0.5px solid var(--border);color:var(--text);font-size:13px;font-weight:600;padding:7px 12px;border-radius:10px;cursor:pointer;flex-shrink:0">Bearbeiten</button></div>';
+    var per=!!s.periode||(typeof periodLog!=="undefined"&&!!periodLog[date]);
+    var tiles=[tile("Dauer",s.dauer?s.dauer+" Min":"\u2013"),tile("Stimmung",["","Müde","Schlecht","Okay","Gut","Energiegeladen"][s.mood]||"\u2013")];
+    var wv=null;try{wv=weightLog[date];}catch(e){}
+    tiles.push(tile("Gewicht",wv?num(wv)+" kg":"\u2013"));
+    if(perOn||per)tiles.push(tile("Periode",per?"Ja":"Nein",per?"#d77fa1":""));
+    h+='<div style="display:grid;grid-template-columns:repeat('+tiles.length+',1fr);gap:6px;margin-bottom:16px">'+tiles.join("")+'</div>';
+    plan.exercises.forEach(function(ex,i){
+      var sets=((s.data&&s.data[i])||[]);var done=sets.filter(function(x){return x&&(x.kg||x.reps);});
+      h+='<div style="background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px"><div style="font-size:14.5px;font-weight:700">'+E(ex.name)+'</div><div style="font-size:11px;color:var(--muted);white-space:nowrap">'+E(ex.muscle||"")+'</div></div>';
+      if(!done.length)h+='<div style="font-size:13px;color:var(--muted2);padding:3px 0">nicht gemacht</div>';
+      var j=0;sets.forEach(function(x){if(!x||!(x.kg||x.reps))return;
+        h+='<div style="display:grid;grid-template-columns:60px 1fr 1fr;padding:5px 0;'+(j?'border-top:0.5px solid var(--border);':'')+'font-size:13.5px"><div style="color:var(--muted);font-size:11.5px;font-weight:600;padding-top:1px">Satz '+(j+1)+'</div><div style="font-weight:700">'+(x.kg&&+x.kg>0?num(x.kg)+' kg':'\u2013')+'</div><div style="font-weight:700;text-align:right">'+(x.reps?E(x.reps)+' Wdh':'\u2013')+'</div></div>';
+        if(x.note)h+='<div style="font-size:12px;color:var(--muted);padding:0 0 5px 60px;font-style:italic">'+E(x.note)+'</div>';j++;});
+      if(s.exNotes&&s.exNotes[i])h+='<div style="font-size:12px;background:var(--card2);border-left:3px solid '+plan.strip+';padding:8px 10px;border-radius:8px;margin-top:6px;line-height:1.45">'+E(s.exNotes[i])+'</div>';
+      h+='</div>';
+    });
+  });
+  container.innerHTML=h;
+}
 function editSession(){
   var s=sessions[currentReviewKey];if(!s)return;
   var plan=PLAN[s.tag];
