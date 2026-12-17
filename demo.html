@@ -4367,10 +4367,17 @@ function yearRender(){
     var cells=yearZoom?['Mo','Di','Mi','Do','Fr','Sa','So'].map(function(w){return '<div style="text-align:center;font-size:11px;font-weight:700;color:var(--muted2);padding-bottom:2px">'+w+'</div>';}).join(''):'';for(var i=0;i<first;i++)cells+='<div></div>';
     for(var d=1;d<=dim;d++){
       var ds=y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");var b=inB(ds);
-      var st=(yearZoom?'height:40px;border-radius:9px;font-size:14px':'height:15px;border-radius:3px;font-size:7.5px')+';display:flex;align-items:center;justify-content:center;color:var(--muted)';
-      if(b){if(b.type==="sick"){krank++;st+=';background:#E07B39;color:#111;font-weight:700';}else{urlaub++;st+=';background:#5B9BF0;color:#0b1422;font-weight:700';}}
+      var st=(yearZoom?'height:40px;border-radius:9px;font-size:14px':'height:15px;border-radius:3px;font-size:7.5px')+';display:flex;align-items:center;justify-content:center;color:var(--muted);position:relative;isolation:isolate';
+      /* Urlaub / Krankheit: durchgehendes Band wie im Monatskalender */
+      var band='';
+      if(b){var sk=b.type==="sick",bc=sk?"#E07B39":"#5B9BF0";if(sk)krank++;else urlaub++;
+        var dw=(first+d-1)%7,bL=ds===b.from||dw===0||d===1,bR=ds===b.to||dw===6||d===dim;
+        var gp=yearZoom?4.5:2,rr=yearZoom?12:7,iv=yearZoom?5:0,ix=yearZoom?3:0;
+        if(ds!==t)st+=';color:'+bc+';font-weight:800';
+        band='<div style="position:absolute;top:'+iv+'px;bottom:'+iv+'px;z-index:-1;pointer-events:none;background:'+(sk?'#3a2618':'#1b2a3f')+';left:'+(bL?ix:-gp)+'px;right:'+(bR?ix:-gp)+'px;border-radius:'+(bL?rr:0)+'px '+(bR?rr:0)+'px '+(bR?rr:0)+'px '+(bL?rr:0)+'px"></div>';
+      }
       if(ds===t)st+=';outline:1.5px solid var(--accent);outline-offset:-1px';
-      cells+='<div data-yds="'+ds+'" style="'+st+'">'+d+'</div>';
+      cells+='<div data-yds="'+ds+'" style="'+st+'">'+band+'<span style="position:relative;z-index:1">'+d+'</span></div>';
     }
     var isCur=y===(new Date()).getFullYear()&&m===(new Date()).getMonth()+1;
     grid+='<div data-ym="'+m+'"><div onclick="yearGoMonth('+m+')" style="font-size:'+(yearZoom?'16px':'11px')+';font-weight:800;margin:0 0 '+(yearZoom?'8px':'4px')+' 1px;cursor:pointer;color:'+(isCur?'var(--accent)':'var(--text)')+'">'+M[m-1]+'</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:'+(yearZoom?'4px':'1.5px')+'">'+cells+'</div></div>';
@@ -4390,8 +4397,9 @@ function yearLpInit(grid){
   function cellAt(x,y){var el=document.elementFromPoint(x,y);while(el&&el!==document.body){if(el.dataset&&el.dataset.yds)return el.dataset.yds;el=el.parentElement;}return null;}
   function dd(a,b){var p=a.split("-"),q=b.split("-");return Math.abs(Math.round((new Date(+p[0],+p[1]-1,+p[2])-new Date(+q[0],+q[1]-1,+q[2]))/86400000));}
   function range(){var a=lp.hit?lp.anchor:lp.start,b=lp.end||lp.start;return a<=b?[a,b]:[b,a];}
-  function paint(){var r=range();grid.querySelectorAll("[data-yds]").forEach(function(c){var on=c.dataset.yds>=r[0]&&c.dataset.yds<=r[1];c.style.boxShadow=on?"inset 0 0 0 20px rgba(200,241,53,0.45)":"";});}
-  function clearPaint(){grid.querySelectorAll("[data-yds]").forEach(function(c){c.style.boxShadow="";});}
+  function mark(c,on){var o=c.querySelector(".yhl");if(on&&!o){o=document.createElement("div");o.className="yhl";o.style.cssText="position:absolute;inset:0;border-radius:inherit;background:rgba(200,241,53,0.45);pointer-events:none";c.appendChild(o);}else if(!on&&o)o.remove();}
+  function paint(){var r=range();grid.querySelectorAll("[data-yds]").forEach(function(c){mark(c,c.dataset.yds>=r[0]&&c.dataset.yds<=r[1]);});}
+  function clearPaint(){grid.querySelectorAll("[data-yds]").forEach(function(c){mark(c,false);});}
   function cancelTimer(){if(lp.timer){clearTimeout(lp.timer);lp.timer=null;}}
   function begin(ds){
     var hit=getBreaks().find(function(b){return ds>=b.from&&ds<=b.to;});
