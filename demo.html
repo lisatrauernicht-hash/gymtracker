@@ -6068,7 +6068,7 @@ function openDayReview(date){
   var tracking=document.getElementById("dr-tracking");var items=[];
   if(weightLog[date])items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:11px;font-weight:700;color:var(--muted)">kg</span><div><div style="font-size:11px;color:var(--muted)">Gewicht</div><div style="font-size:14px;font-weight:700">'+parseFloat(weightLog[date]).toFixed(1)+' kg</div></div></div>');
   var ds=getDaySessions(date).filter(function(s){return s.tag&&!s.rest;});
-  if(ds.length>0){var s0=ds[0];if(s0.mood)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:20px">'+["","&#128564;","&#128533;","&#128528;","&#128522;","&#128293;"][s0.mood]+'</span><div><div style="font-size:11px;color:var(--muted)">Stimmung</div><div style="font-size:13px;font-weight:600">'+["","Müde","Schlecht","Okay","Gut","Energiegeladen"][s0.mood]+'</div></div></div>');var perY=!!s0.periode||(typeof periodLog!=="undefined"&&!!periodLog[date]);var perOn=false;try{perOn=cycleEnabled();}catch(e){}if(perOn||perY)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:'+(perY?'rgba(155,74,106,0.1)':'var(--card2)')+';border-radius:10px"><span style="font-size:12px;font-weight:700;color:'+(perY?'#9b4a6a':'var(--muted)')+'">P</span><div><div style="font-size:11px;color:var(--muted)">Periode</div><div style="font-size:13px;font-weight:600;color:'+(perY?'#9b4a6a':'var(--text)')+'">'+(perY?'Ja':'Nein')+'</div></div></div>');if(s0.dauer)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:12px;font-weight:700;color:var(--muted)">Zeit</span><div><div style="font-size:11px;color:var(--muted)">Dauer</div><div style="font-size:14px;font-weight:700">'+s0.dauer+' Min</div></div></div>');}
+  if(ds.length>0){var s0=ds[0];if(s0.mood)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><div><div style="font-size:11px;color:var(--muted)">Stimmung</div><div style="font-size:13px;font-weight:600">'+["","Müde","Schlecht","Okay","Gut","Energiegeladen"][s0.mood]+'</div></div></div>');var perY=!!s0.periode||(typeof periodLog!=="undefined"&&!!periodLog[date]);var perOn=false;try{perOn=cycleEnabled();}catch(e){}if(perOn||perY)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:'+(perY?'rgba(155,74,106,0.1)':'var(--card2)')+';border-radius:10px"><span style="font-size:12px;font-weight:700;color:'+(perY?'#9b4a6a':'var(--muted)')+'">P</span><div><div style="font-size:11px;color:var(--muted)">Periode</div><div style="font-size:13px;font-weight:600;color:'+(perY?'#9b4a6a':'var(--text)')+'">'+(perY?'Ja':'Nein')+'</div></div></div>');if(s0.dauer)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:12px;font-weight:700;color:var(--muted)">Zeit</span><div><div style="font-size:11px;color:var(--muted)">Dauer</div><div style="font-size:14px;font-weight:700">'+s0.dauer+' Min</div></div></div>');}
   tracking.innerHTML=items.length>0?items.join(""):'<div style="font-size:13px;color:var(--muted)">Keine Daten</div>';
   var container=document.getElementById("dr-session-container");container.innerHTML="";
   if(ds.length===0){
@@ -6107,7 +6107,7 @@ function openDayReview(date){
       reasonEl.textContent="Grund: "+s.abortReason;
       titleDiv.appendChild(reasonEl);
     }
-    var editBtn=document.createElement("button");editBtn.innerHTML="&#9998; Bearbeiten";editBtn.style.cssText="background:var(--card2);border:0.5px solid var(--crb);color:var(--crt);font-size:13px;font-weight:600;padding:7px 12px;border-radius:10px;cursor:pointer";
+    var editBtn=document.createElement("button");editBtn.innerHTML="Bearbeiten";editBtn.style.cssText="background:var(--card2);border:0.5px solid var(--crb);color:var(--crt);font-size:13px;font-weight:600;padding:7px 12px;border-radius:10px;cursor:pointer";
     (function(k){editBtn.onclick=function(){currentReviewKey=k;editSession();};})(s.key);
     dayHead.appendChild(emoji2);dayHead.appendChild(titleDiv);dayHead.appendChild(editBtn);dayWrap.appendChild(dayHead);
     plan.exercises.forEach(function(ex,i){
@@ -6124,7 +6124,7 @@ function openDayReview(date){
       var ebody=document.createElement("div");ebody.className="ex-body";
       sets.forEach(function(set,j){
         var done=!!(set.kg||set.reps);
-        var srow=document.createElement("div");srow.style.cssText="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:"+(done?"#fff":"rgba(255,255,255,0.5)")+";border:0.5px solid var(--crb);margin-bottom:5px";
+        var srow=document.createElement("div");srow.style.cssText="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:"+(done?"var(--cr2)":"var(--cr3)")+";border:0.5px solid var(--crb);margin-bottom:5px";
         var slbl=document.createElement("div");slbl.style.cssText="font-size:11px;font-weight:600;color:var(--crm);width:46px";slbl.textContent="SATZ "+(j+1);
         var svals=document.createElement("div");svals.style.cssText="flex:1;display:flex;gap:8px";
         var skgv=document.createElement("div");skgv.style.cssText="flex:1;text-align:center;font-size:14px;font-weight:"+(set.kg?"600":"400")+";color:"+(set.kg?"var(--crt)":"var(--crm)");skgv.textContent=set.kg?set.kg+" kg":"–";
@@ -6134,7 +6134,7 @@ function openDayReview(date){
       });
       if(s.exNotes&&s.exNotes[i]){
         var exn=document.createElement("div");
-        exn.style.cssText="font-size:12px;color:var(--crt);background:rgba(255,255,255,0.65);border-left:3px solid "+plan.strip+";padding:8px 10px;border-radius:8px;margin-top:2px;line-height:1.45";
+        exn.style.cssText="font-size:12px;color:var(--crt);background:var(--cr2);border-left:3px solid "+plan.strip+";padding:8px 10px;border-radius:8px;margin-top:2px;line-height:1.45";
         exn.textContent=s.exNotes[i];
         ebody.appendChild(exn);
       }
