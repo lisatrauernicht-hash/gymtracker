@@ -4501,7 +4501,8 @@ function renderCalendar(){
         el.style.borderRadius="10px";
       }
     }
-    if(mcCalDs[ds]){var mcDot=document.createElement("div");mcDot.style.cssText="position:absolute;top:3px;right:4px;width:7px;height:7px;border-radius:50%;background:#FFB547;pointer-events:none";el.appendChild(mcDot);}
+    if(mcCalDs[ds]&&ds>t){el.style.color="#FFB547";el.style.fontWeight="800";}
+    else if(mcCalDs[ds]){var mcDot=document.createElement("div");mcDot.style.cssText="position:absolute;top:3px;right:4px;width:7px;height:7px;border-radius:50%;background:#FFB547;pointer-events:none";el.appendChild(mcDot);}
     el.dataset.ds=ds;
     if(month===curMonth){(function(d){el.onclick=function(){if(breakSelectMode)handleBreakTap(d);else openDay(d);};})(ds);}
     else {(function(d){el.onclick=function(){if(breakSelectMode)handleBreakTap(d);};})(ds);el.style.cursor=breakSelectMode?"pointer":"";}
