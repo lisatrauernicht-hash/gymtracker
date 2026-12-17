@@ -4744,7 +4744,7 @@ function calPastBackfill(ds){selDate=ds;document.getElementById("day-title").tex
 function calPastRender(){
   var box=document.getElementById("cal-past-day");if(!box)return;
   var ds=window.__calSel;
-  if(!ds||ds>=today()||ds.slice(0,7)!==curYear+"-"+String(curMonth).padStart(2,"0")){box.innerHTML="";return;}
+  if(!ds||ds===today()||ds.slice(0,7)!==curYear+"-"+String(curMonth).padStart(2,"0")){box.innerHTML="";return;}
   function E(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   var wd=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"],pp=ds.split("-"),dt=new Date(+pp[0],+pp[1]-1,+pp[2]);
   var ss=getDaySessions(ds),tr=ss.filter(function(s){return s.tag&&!s.rest;}),rest=ss.some(function(s){return s.rest;});
@@ -4920,9 +4920,9 @@ function renderCalendar(){
       }
     }
     if(mcCalDs[ds]&&!isToday&&!(daySess.length>0&&ds<t)){var apR=document.createElement("div");apR.style.cssText="position:absolute;top:50%;left:50%;width:28px;height:28px;margin:-14px 0 0 -14px;box-sizing:border-box;border-radius:50%;z-index:-1;pointer-events:none;border:1.5px solid #FFB547;background:rgba(255,181,71,0.16)";el.style.isolation="isolate";el.appendChild(apR);}
-    if(ds<t&&window.__calSel===ds){el.style.boxShadow="inset 0 0 0 1.5px var(--text)";}
+    if(ds!==t&&window.__calSel===ds){el.style.boxShadow="inset 0 0 0 1.5px var(--text)";}
     el.dataset.ds=ds;
-    if(month===curMonth){(function(d){el.onclick=function(){if(breakSelectMode)handleBreakTap(d);else if(d<today()&&calPastOnlyAppt(d))calPastToggle(d);else{window.__calSel=null;openDay(d);}};})(ds);}
+    if(month===curMonth){(function(d){el.onclick=function(){if(breakSelectMode)handleBreakTap(d);else if(d!==today()&&calPastOnlyAppt(d))calPastToggle(d);else{window.__calSel=null;openDay(d);}};})(ds);}
     else {(function(d){el.onclick=function(){if(breakSelectMode)handleBreakTap(d);};})(ds);el.style.cursor=breakSelectMode?"pointer":"";}
     grid.appendChild(el);
   }
