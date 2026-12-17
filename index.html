@@ -3899,11 +3899,19 @@ function showBreakEditDialog(hit,opt){
   var box=document.createElement("div");
   box.style.cssText="background:var(--card);border:0.5px solid var(--border);border-radius:18px;padding:14px 14px 12px;min-width:210px;text-align:center;box-shadow:0 18px 44px rgba(0,0,0,0.5);animation:confirmpop 0.22s cubic-bezier(0.34,1.56,0.64,1) both";
   box.innerHTML='<div style="font-size:12px;font-weight:700;color:'+col+';margin-bottom:10px">'+(hit.from===hit.to?f(hit.from):f(hit.from)+' – '+f(hit.to))+' · '+(isSick?'Krank':'Urlaub')+'</div>';
+  if(!isSick){
+    var di=document.createElement("input");di.type="text";di.maxLength=40;di.placeholder="Wohin geht's? (freiwillig)";di.value=hit.dest||"";di.autocomplete="off";
+    di.style.cssText="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:11px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:14px;margin-bottom:8px;outline:none;text-align:center";
+    var saveDest=function(){var v=di.value.trim().slice(0,40);if(v===(hit.dest||""))return;saveBreaks(getBreaks().map(function(x){if(x.from===hit.from&&x.to===hit.to){if(v)x.dest=v;else delete x.dest;}return x;}));if(v)hit.dest=v;else delete hit.dest;renderCalendar();};
+    di.onchange=saveDest;di.onkeydown=function(e){if(e.key==="Enter"){di.blur();}};
+    box.appendChild(di);
+    box.style.minWidth="240px";
+  }
   var del=document.createElement("button");del.textContent="L\u00f6schen";
   del.style.cssText="width:100%;padding:11px 18px;border-radius:12px;border:none;background:rgba(255,90,90,0.16);color:#ff5a5a;font-size:14px;font-weight:700;cursor:pointer";
   del.onclick=function(){saveBreaks(getBreaks().filter(function(x){return !(x.from===hit.from&&x.to===hit.to);}));ov.remove();renderCalendar();try{gtToast("Auszeit gelöscht");}catch(e){}};
   box.appendChild(del);ov.appendChild(box);
-  ov.onclick=function(e){if(e.target===ov)ov.remove();};
+  ov.onclick=function(e){if(e.target===ov){var i=box.querySelector("input");if(i&&i.onchange)i.onchange();ov.remove();}};
   document.body.appendChild(ov);
 }
 // Lang auf einen Tag druecken: Zeitraum ziehen, dann Urlaub oder Krank waehlen
@@ -3989,9 +3997,10 @@ function lpBreakChooser(from,to){
   var box=document.createElement("div");
   box.style.cssText="background:var(--card);border:0.5px solid var(--border);border-radius:20px;padding:22px 18px;width:100%;max-width:340px";
   box.innerHTML='<div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:4px">Auszeit eintragen</div>'
-    +'<div style="font-size:13px;color:var(--muted);margin-bottom:18px">'+(days===1?f(from)+' · 1 Tag':f(from)+' – '+f(to)+' · '+days+' Tage')+'</div>';
+    +'<div style="font-size:13px;color:var(--muted);margin-bottom:14px">'+(days===1?f(from)+' · 1 Tag':f(from)+' – '+f(to)+' · '+days+' Tage')+'</div>'
+    +'<input id="lp-break-dest" type="text" maxlength="40" placeholder="Wohin geht\'s? (freiwillig)" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:0.5px solid var(--border);background:var(--card2);color:var(--text);font-size:15px;margin-bottom:12px;outline:none">';
   function btn(txt,bg,border,col,fn){var b=document.createElement("button");b.textContent=txt;b.style.cssText="width:100%;padding:14px;border-radius:14px;border:1px solid "+border+";background:"+bg+";color:"+col+";font-size:15px;font-weight:700;cursor:pointer;margin-bottom:8px";b.onclick=fn;return b;}
-  function save(type){var all=getBreaks();all.push({from:from,to:to,type:type});saveBreaks(all);ov.remove();renderCalendar();}
+  function save(type){var all=getBreaks();var e={from:from,to:to,type:type};var di=document.getElementById("lp-break-dest");var dv=di?di.value.trim():"";if(dv&&type!=="sick")e.dest=dv.slice(0,40);all.push(e);saveBreaks(all);ov.remove();renderCalendar();}
   box.appendChild(btn("Urlaub / Pause","#1b2a3f","rgba(91,155,240,0.6)","#5B9BF0",function(){save("pause");}));
   box.appendChild(btn("Krank / Verletzt","#3a2618","rgba(224,123,57,0.6)","#E07B39",function(){save("sick");}));
   var no=document.createElement("button");no.textContent="Abbrechen";
@@ -4126,7 +4135,7 @@ function yearRender(){
   var sum='<div style="display:flex;gap:8px;margin-bottom:16px"><div style="flex:1;background:var(--card);border:0.5px solid var(--border);border-left:4px solid #5B9BF0;border-radius:12px;padding:10px 12px"><div style="font-size:10px;font-weight:800;letter-spacing:1.2px;color:#5B9BF0">URLAUB / PAUSE</div><div style="font-size:17px;font-weight:800;margin-top:2px">'+urlaub+' '+(urlaub===1?'Tag':'Tage')+'</div></div><div style="flex:1;background:var(--card);border:0.5px solid var(--border);border-left:4px solid #E07B39;border-radius:12px;padding:10px 12px"><div style="font-size:10px;font-weight:800;letter-spacing:1.2px;color:#E07B39">KRANK / VERLETZT</div><div style="font-size:17px;font-weight:800;margin-top:2px">'+krank+' '+(krank===1?'Tag':'Tage')+'</div></div></div>';
   var yb=br.filter(function(b){return b.from.slice(0,4)<=String(y)&&b.to.slice(0,4)>=String(y);}).sort(function(a,b){return a.from.localeCompare(b.from);});
   function f(x){var q=x.split("-");return q[2]+"."+q[1]+".";}
-  var list='<div style="margin-top:18px">'+yb.map(function(b){var n=Math.round((new Date(b.to)-new Date(b.from))/86400000)+1;var c=b.type==="sick"?"#E07B39":"#5B9BF0";return '<div style="display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:0.5px solid var(--border);font-size:13px"><div style="width:8px;height:8px;border-radius:50%;background:'+c+'"></div><div style="flex:1;font-weight:600">'+f(b.from)+' – '+f(b.to)+'</div><div style="color:var(--muted);font-size:12px">'+n+' '+(n===1?'Tag':'Tage')+' · '+(b.type==="sick"?"Krank":"Urlaub")+'</div></div>';}).join("")+'</div>';
+  var list='<div style="margin-top:18px">'+yb.map(function(b){var n=Math.round((new Date(b.to)-new Date(b.from))/86400000)+1;var c=b.type==="sick"?"#E07B39":"#5B9BF0";return '<div style="display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:0.5px solid var(--border);font-size:13px"><div style="width:8px;height:8px;border-radius:50%;background:'+c+'"></div><div style="flex:1;font-weight:600">'+f(b.from)+' – '+f(b.to)+'</div><div style="color:var(--muted);font-size:12px">'+n+' '+(n===1?'Tag':'Tage')+' · '+(b.type==="sick"?"Krank":(b.dest?gtEscT(b.dest):"Urlaub"))+'</div></div>';}).join("")+'</div>';
   var hint='<div style="text-align:center;font-size:11.5px;color:var(--muted2);margin:14px 0 0">Lange auf einen Tag drücken und ziehen für Urlaub oder Krankheit'+(yearZoom?'<br>Mit zwei Fingern zusammenziehen: zurück zur Jahresübersicht':'<br>Mit zwei Fingern auf einen Monat aufziehen zum Vergrößern')+'</div>';
   ov.innerHTML=h+sum+grid+hint+list;
   yearLpInit(document.getElementById("year-grid"));
@@ -4190,7 +4199,7 @@ function renderTodayCard(){
   var h;
   if(bk){
     var sick=bk.type==="sick";
-    h=row(sick?"#E07B39":"#5B9BF0","HEUTE",sick?"Gute Besserung":"Genieß deine Auszeit",sick?"Heute ist als krank eingetragen.":"Heute ist Urlaub eingetragen.","","openDay('"+t+"')");
+    h=row(sick?"#E07B39":"#5B9BF0","HEUTE",sick?"Gute Besserung":"Genieß deine Auszeit",sick?"Heute ist als krank eingetragen.":(bk.dest?"Urlaub · "+gtEscT(bk.dest):"Heute ist Urlaub eingetragen."),"","openDay('"+t+"')");
   } else if(done.length){
     var dp=PLAN[done[0].tag];
     h=row(dp.strip,"HEUTE · GESCHAFFT ✓",gtEscT(dp.title),"Dein Training ist eingetragen. Stark!","","openDay('"+t+"')");
@@ -4611,8 +4620,15 @@ function renderCalendar(){
         el.appendChild(band);
         if(ds===bkA.from||day===1){
           var bLbl=document.createElement("div");
-          bLbl.textContent=bkSick?"KRANK":"URLAUB";
+          bLbl.textContent=bkSick?"KRANK":(bkA.dest?bkA.dest:"URLAUB");
           bLbl.style.cssText="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:7.5px;font-weight:800;letter-spacing:0.5px;pointer-events:none;color:"+bkCol;
+          if(!bkSick&&bkA.dest){
+            /* Ziel darf ueber die Urlaubstage der Zeile laufen */
+            var spanD=1,pd=ds.split("-"),nd=new Date(+pd[0],+pd[1]-1,+pd[2]);
+            while(dowA+spanD<=6&&day+spanD<=daysInMonth){var n2=new Date(nd);n2.setDate(nd.getDate()+spanD);var ns=n2.getFullYear()+"-"+String(n2.getMonth()+1).padStart(2,"0")+"-"+String(n2.getDate()).padStart(2,"0");if(ns>bkA.to)break;spanD++;}
+            el.style.zIndex="1";
+            bLbl.style.cssText+=";letter-spacing:0.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;font-size:8px;right:auto;width:calc("+(spanD*100)+"% + "+((spanD-1)*4)+"px)";
+          }
           el.appendChild(bLbl);
         }
       }
