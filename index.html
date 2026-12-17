@@ -3963,17 +3963,24 @@ function showBreakEditDialog(hit,opt){
     lp.x=x;lp.y=y;lp.suppress=false;cancelTimer();
     lp.timer=setTimeout(function(){lp.timer=null;begin(ds);},450);
   }
+  var calSw=null;
   function init(){
     var grid=document.getElementById("cal-grid");
     if(!grid||grid.__lpInit)return;grid.__lpInit=1;
-    grid.addEventListener("touchstart",function(ev){if(ev.touches.length!==1){cancelTimer();return;}arm(ev.touches[0].clientX,ev.touches[0].clientY);},{passive:true});
+    grid.addEventListener("touchstart",function(ev){if(ev.touches.length!==1){cancelTimer();calSw=null;return;}var t0=ev.touches[0];calSw=t0.clientX>22?{x:t0.clientX,y:t0.clientY,t:Date.now()}:null;arm(t0.clientX,t0.clientY);},{passive:true});
     grid.addEventListener("touchmove",function(ev){
       var t=ev.touches[0];
       if(lp.active){ev.preventDefault();var ds=cellAt(t.clientX,t.clientY);if(ds&&ds!==lp.end){lp.end=ds;paint();}return;}
       if(lp.timer&&(Math.abs(t.clientX-lp.x)>8||Math.abs(t.clientY-lp.y)>8))cancelTimer();
     },{passive:false});
-    grid.addEventListener("touchend",function(){cancelTimer();finish();},{passive:true});
-    grid.addEventListener("touchcancel",function(){cancelTimer();lp.hit=null;if(lp.active){lp.active=false;clearPaint();}},{passive:true});
+    grid.addEventListener("touchend",function(ev){cancelTimer();
+      /* Wischen nach links/rechts: Monat wechseln (nur wenn kein langes Druecken laeuft) */
+      if(!lp.active&&!lp.hit&&calSw&&ev.changedTouches&&ev.changedTouches[0]){
+        var t=ev.changedTouches[0],dx=t.clientX-calSw.x,dy=t.clientY-calSw.y,dt=Date.now()-calSw.t;calSw=null;
+        if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5&&dt<800){lp.swallow=Date.now()+350;calSwipeMonth(dx<0?1:-1);return;}
+      }
+      calSw=null;finish();},{passive:true});
+    grid.addEventListener("touchcancel",function(){cancelTimer();calSw=null;lp.hit=null;if(lp.active){lp.active=false;clearPaint();}},{passive:true});
     grid.addEventListener("contextmenu",function(ev){ev.preventDefault();});
     // Maus (Computer)
     grid.addEventListener("mousedown",function(ev){if(ev.button!==0||ev.sourceCapabilities&&ev.sourceCapabilities.firesTouchEvents)return;arm(ev.clientX,ev.clientY);});
@@ -4537,6 +4544,12 @@ function calPastRender(){
 function calGoToday(){var d=new Date();curYear=d.getFullYear();curMonth=d.getMonth()+1;renderCalendar();}
 function prevMonth(){curMonth--;if(curMonth<1){curMonth=12;curYear--;}renderCalendar();}
 function nextMonth(){curMonth++;if(curMonth>12){curMonth=1;curYear++;}renderCalendar();}
+/* Monat per Wischen wechseln, mit kurzem Hineingleiten */
+function calSwipeMonth(dir){
+  if(dir>0)nextMonth();else prevMonth();
+  var g=document.getElementById("cal-grid");if(!g||!g.animate)return;
+  try{g.animate([{transform:"translateX("+(dir>0?40:-40)+"px)",opacity:0.2},{transform:"translateX(0)",opacity:1}],{duration:220,easing:"ease-out"});}catch(e){}
+}
 function renderCalendar(){
   document.getElementById("cal-month").textContent=MONTHS[curMonth-1]+(curYear!==(new Date()).getFullYear()?" "+curYear:"");
   (function(){var cy=document.getElementById("cal-year"),nw=new Date();
