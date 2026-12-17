@@ -4626,8 +4626,6 @@ function renderCalendar(){
         });
         el.appendChild(dotWrap);
       }
-      var hasPer=daySess.some(function(s){return s.periode;});
-      if(hasPer){var pdot=document.createElement("div");pdot.style.cssText="position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:#9b4a6a";el.appendChild(pdot);}
     }
     // Future projection from cycle (dimmed hollow dots)
     if(ds>t&&daySess.length===0&&month===curMonth){
