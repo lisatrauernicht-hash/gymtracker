@@ -4682,7 +4682,7 @@ function renderCalendar(){
         el.style.borderRadius="10px";
       }
     }
-    if(mcCalDs[ds]&&!isToday&&!(daySess.length>0&&ds<t)){el.style.color="#FFB547";el.style.fontWeight="800";}
+    if(mcCalDs[ds]&&!isToday&&!(daySess.length>0&&ds<t)){var apR=document.createElement("div");apR.style.cssText="position:absolute;top:50%;left:50%;width:28px;height:28px;margin:-14px 0 0 -14px;box-sizing:border-box;border-radius:50%;z-index:-1;pointer-events:none;border:1.5px solid #FFB547;background:rgba(255,181,71,0.16)";el.style.isolation="isolate";el.appendChild(apR);}
     if(ds<t&&window.__calSel===ds){el.style.boxShadow="inset 0 0 0 1.5px var(--text)";}
     el.dataset.ds=ds;
     if(month===curMonth){(function(d){el.onclick=function(){if(breakSelectMode)handleBreakTap(d);else if(d<today()&&calPastOnlyAppt(d))calPastToggle(d);else{window.__calSel=null;openDay(d);}};})(ds);}
