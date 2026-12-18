@@ -1970,7 +1970,7 @@ function x2animate(svg,call,st){
   x2RafId=requestAnimationFrame(f);
 }
 function exPlayBtnHtml(){
-  return '<div class="ex-play" title="Ausführung ansehen" style="width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(200,241,53,0.12);border:0.5px solid rgba(200,241,53,0.45);color:var(--acc-t);cursor:pointer"><svg width="12" height="12" viewBox="0 0 24 24" style="pointer-events:none;margin-left:2px"><path d="M6 4.5v15l13-7.5z" fill="currentColor"/></svg></div>';
+  return '<div class="ex-play" title="Ausführung ansehen" style="width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(var(--lm-w,255,255,255),0.06);border:0.5px solid var(--border);color:var(--muted);cursor:pointer"><svg width="11" height="11" viewBox="0 0 24 24" style="pointer-events:none;margin-left:2px"><path d="M6 4.5v15l13-7.5z" fill="currentColor"/></svg></div>';
 }
 // name, Muskelgruppe, Gerät, schon ausgewählt?, Funktion zum Hinzufügen/Entfernen (optional), Text für den Knopf (optional)
 function openExInfo(name,mg,equip,isSel,onToggle,addLabel){
@@ -2140,7 +2140,7 @@ function renderPlanBuilder(){
         tray.innerHTML="";
         arr.forEach(function(n){
           var p=document.createElement("div");
-          p.style.cssText="flex-shrink:0;display:flex;align-items:center;gap:7px;padding:6px 8px 6px 11px;border-radius:999px;background:rgba(200,241,53,0.12);border:0.5px solid rgba(200,241,53,0.4);color:var(--acc-t);font-size:12px;font-weight:600;cursor:pointer;max-width:220px";
+          p.style.cssText="flex-shrink:0;display:flex;align-items:center;gap:7px;padding:6px 8px 6px 11px;border-radius:999px;background:var(--card2);border:0.5px solid var(--border);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;max-width:220px";
           p.innerHTML='<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+n+'</span><span style="opacity:0.75;font-size:11px">✕</span>';
           p.onclick=function(){var a=selArr();var i=a.indexOf(n);if(i>=0)a.splice(i,1);renderExList(searchIn.value);};
           tray.appendChild(p);
@@ -2185,7 +2185,7 @@ function renderPlanBuilder(){
           var sub=(ex.e&&["Keins","Maschine","Kabelturm","Eigene"].indexOf(ex.e)<0)?ex.e:"";
           var row=document.createElement("div");
           row.style.cssText="display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;"+(i?"border-top:0.5px solid var(--border)":"");
-          row.innerHTML=exPlayBtnHtml()+'<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;line-height:1.25;color:'+(isSel?"var(--accent)":"var(--text)")+'">'+ex.n+'</div>'+(sub?'<div style="font-size:11px;color:var(--muted);margin-top:1px">'+sub+'</div>':'')+'</div>'
+          row.innerHTML=exPlayBtnHtml()+'<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;line-height:1.25;color:var(--text)">'+ex.n+'</div>'+(sub?'<div style="font-size:11px;color:var(--muted);margin-top:1px">'+sub+'</div>':'')+'</div>'
             +(ex.e==="Eigene"?'<button class="del-custom-ex" style="width:28px;height:28px;border-radius:8px;border:none;background:rgba(255,80,80,0.12);color:#ff5050;font-size:15px;cursor:pointer;flex-shrink:0">✕</button>':'')
             +'<div style="width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#111;'+(isSel?"background:var(--accent);border:1.8px solid var(--accent)":"border:1.8px solid var(--lm-g5,#3a3a42)")+'">'+(isSel?"✓":"")+'</div>';
           (function(n,eqx,sel){
