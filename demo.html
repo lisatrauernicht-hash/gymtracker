@@ -6206,17 +6206,24 @@ function drRenderA(date,ds,container,tracking){
     var wv=null;try{wv=weightLog[date];}catch(e){}
     tiles.push(tile("Gewicht",wv?num(wv)+" kg":"\u2013"));
     if(perOn||per)tiles.push(tile("Periode",per?"Ja":"Nein",per?"#d77fa1":""));
-    h+='<div style="display:grid;grid-template-columns:repeat('+tiles.length+',1fr);gap:6px;margin-bottom:16px">'+tiles.join("")+'</div>';
+    h+='<div style="display:grid;grid-template-columns:repeat('+tiles.length+',1fr);gap:6px;margin-bottom:12px">'+tiles.join("")+'</div>';
+    // Alle Übungen in einer Tabelle, damit alles ohne Wischen auf den Bildschirm passt (Lisa, 18.12.2026)
+    var setsA=plan.exercises.map(function(ex,i){return ((s.data&&s.data[i])||[]).filter(function(x){return x&&(x.kg||x.reps);});});
+    var mx=Math.max(1,Math.max.apply(null,setsA.map(function(x){return x.length;})));
+    var cols='minmax(0,1fr)'+' 48px'.repeat(mx);
+    h+='<div style="background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:4px 12px 2px">';
+    h+='<div style="display:grid;grid-template-columns:'+cols+';gap:0 4px;padding:7px 0 6px;font-size:10px;font-weight:700;letter-spacing:0.6px;color:var(--muted);text-transform:uppercase"><div>Übung</div>';
+    for(var cj=0;cj<mx;cj++)h+='<div style="text-align:center">Satz '+(cj+1)+'</div>';
+    h+='</div>';
     plan.exercises.forEach(function(ex,i){
-      var sets=((s.data&&s.data[i])||[]);var done=sets.filter(function(x){return x&&(x.kg||x.reps);});
-      h+='<div style="background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px"><div style="font-size:14.5px;font-weight:700">'+E(ex.name)+'</div><div style="font-size:11px;color:var(--muted);white-space:nowrap">'+E(ex.muscle||"")+'</div></div>';
-      if(!done.length)h+='<div style="font-size:13px;color:var(--muted2);padding:3px 0">nicht gemacht</div>';
-      var j=0;sets.forEach(function(x){if(!x||!(x.kg||x.reps))return;
-        h+='<div style="display:grid;grid-template-columns:60px 1fr 1fr;padding:5px 0;'+(j?'border-top:0.5px solid var(--border);':'')+'font-size:13.5px"><div style="color:var(--muted);font-size:11.5px;font-weight:600;padding-top:1px">Satz '+(j+1)+'</div><div style="font-weight:700">'+(x.kg&&+x.kg>0?num(x.kg)+' kg':'\u2013')+'</div><div style="font-weight:700;text-align:right">'+(x.reps?E(x.reps)+' Wdh':'\u2013')+'</div></div>';
-        if(x.note)h+='<div style="font-size:12px;color:var(--muted);padding:0 0 5px 60px;font-style:italic">'+E(x.note)+'</div>';j++;});
-      if(s.exNotes&&s.exNotes[i])h+='<div style="font-size:12px;background:var(--card2);border-left:3px solid '+plan.strip+';padding:8px 10px;border-radius:8px;margin-top:6px;line-height:1.45">'+E(s.exNotes[i])+'</div>';
+      var st=setsA[i];
+      h+='<div style="display:grid;grid-template-columns:'+cols+';gap:0 4px;align-items:center;padding:7px 0;border-top:0.5px solid var(--border)"><div style="min-width:0"><div style="font-size:13px;font-weight:700;line-height:1.2">'+E(ex.name)+'</div><div style="font-size:10.5px;color:var(--muted);margin-top:1px">'+(st.length?E(ex.muscle||""):'nicht gemacht')+'</div></div>';
+      for(var j=0;j<mx;j++){var x=st[j];h+='<div style="text-align:center;line-height:1.15">'+(x?'<div style="font-size:12.5px;font-weight:800">'+(x.kg&&+x.kg>0?num(x.kg):'\u2013')+'</div><div style="font-size:10.5px;color:var(--muted)">'+(x.reps?E(x.reps)+' Wdh':'\u2013')+'</div>':'<div style="color:var(--muted2);font-size:12px">\u00b7</div>')+'</div>';}
       h+='</div>';
+      var nts=st.filter(function(x){return x.note;}).map(function(x){return x.note;});if(s.exNotes&&s.exNotes[i])nts.unshift(s.exNotes[i]);
+      if(nts.length)h+='<div style="font-size:11.5px;color:var(--muted);font-style:italic;padding:0 0 7px;margin-top:-3px">'+E(nts.join(" \u00b7 "))+'</div>';
     });
+    h+='</div><div style="text-align:center;font-size:11px;color:var(--muted2);margin-top:8px">Gewicht in kg</div>';
   });
   container.innerHTML=h;
 }
