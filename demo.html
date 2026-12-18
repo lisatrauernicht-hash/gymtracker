@@ -14853,12 +14853,14 @@ function themeGet(){try{var st=themeStore(),p=st.getItem("appTheme")||"dark";ret
 function themeApply(){try{themeStore().setItem("appThemeLast",themeIsCoach()?"coach":"privat");}catch(e){}var t=themeGet();if(t==="auto")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";document.documentElement.setAttribute("data-theme",t);themePaint(t);}
 /* iPhone (Safari) übernimmt die Farbe am unteren/oberen Rand nicht zuverlässig, wenn sich nur Variablen ändern:
    Farb-Hinweis neu einsetzen und Hintergrund fest setzen, damit kein heller Balken stehen bleibt */
-function themePaint(t){
+function themePaint(t,again){
   var col=t==="light"?"#f3f3f6":"#0f0f12";
   try{document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.parentNode.removeChild(m);});var m=document.createElement("meta");m.name="theme-color";m.content=col;document.head.appendChild(m);}catch(e){}
   try{document.documentElement.style.backgroundColor=col;if(document.body)document.body.style.backgroundColor=col;document.documentElement.style.colorScheme=t;}catch(e){}
-  try{var n=document.querySelector(".bottom-nav");if(n&&n.style.display!=="none"){var d=n.style.display;n.style.transform="translateZ(0)";void n.offsetHeight;n.style.transform="";n.style.display=d;}}catch(e){}
-  try{var y=window.scrollY;window.scrollTo(0,y+1);window.scrollTo(0,y);}catch(e){}
+  /* Safari am iPhone färbt den unteren Rand nach der untersten festen Leiste ein und merkt sich die Farbe.
+     Leisten kurz aus der Seite nehmen und wieder einsetzen, damit es die neue Farbe übernimmt. */
+  try{["bottom-nav","coach-nav"].forEach(function(id){var n=document.getElementById(id);if(!n||!n.parentNode)return;var par=n.parentNode,nx=n.nextSibling;par.removeChild(n);void document.body.offsetHeight;par.insertBefore(n,nx);});}catch(e){}
+  if(!again){setTimeout(function(){themePaint(t,1);},120);setTimeout(function(){themePaint(t,1);},700);}
 }
 function themeSet(t){try{themeStore().setItem(themeKey(),t);}catch(e){}themeApply();try{if(document.getElementById("screen-prefs").classList.contains("active"))renderSettingsPage();}catch(e){}try{var co=document.getElementById("coach-overlay");if(co&&co.style.display!=="none"&&typeof renderCoach==="function")renderCoach();}catch(e){}try{renderCalendar();}catch(e){}}
 function themeRowHTML(){
