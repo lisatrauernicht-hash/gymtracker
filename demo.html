@@ -5011,6 +5011,26 @@ function openDay(date){
   else{document.getElementById("day-title").textContent=fmtLong(date);var p=date.split("-");document.getElementById("day-sub").textContent=p[2]+". "+MONTHS[p[1]-1]+" "+p[0];showScreen("day");try{mcDayCoachRender(date);}catch(e){}renderDayScreen();scrollScreenTop("day");}
 }
 
+/* Seite kommender Tag, Entwurf C "Tagesablauf" (Lisa, 18.12.2026): Training + Coach-Termine als Zeitleiste */
+function dayFutureTimeline(ds,fTag){
+  function E(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  var ap=[];try{ap=mcCalAppts().filter(function(a){return a.date===ds;}).sort(function(a,b){return String(a.time||"").localeCompare(String(b.time||""));});}catch(e){}
+  var fp=fTag&&PLAN[fTag]?PLAN[fTag]:null;
+  if(!fp&&!ap.length)return "";
+  try{var dc=document.getElementById("day-coach");if(dc)dc.innerHTML="";}catch(e){}
+  var cn="";try{cn=mcCoachName(myCoachClient())||"";}catch(e){}
+  var OR="#FFB547",items=[];
+  if(fp){
+    var dur=Math.round(fp.exercises.reduce(function(s,e){return s+(+e.sets||3)*(((+e.pause||90)/60)+1);},0)/5)*5;
+    var ex='<div style="margin-top:8px;border-top:0.5px solid var(--border)">'+fp.exercises.map(function(e){return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;font-size:13px;border-bottom:0.5px solid var(--border)"><span>'+E(e.name)+'</span><b style="white-space:nowrap">'+E(e.sets)+' \u00d7 '+E(e.reps)+'</b></div>';}).join("")+'</div>';
+    items.push({time:"Training",c:fp.strip,title:E(fp.title),sub:fp.exercises.length+' Übungen'+(dur?' \u00b7 ca. '+dur+' Min':''),extra:ex});
+  }
+  ap.forEach(function(a){items.push({time:a.time?E(a.time):"Termin",c:OR,title:'<span style="color:'+OR+'">'+E(a.type||"Termin")+'</span>'+(cn?' mit '+E(cn.split(" ")[0]):''),sub:E([cn,a.note].filter(function(x){return x;}).join(" \u00b7 ")),extra:""});});
+  var h='<div style="font-size:10.5px;font-weight:800;letter-spacing:1.4px;color:var(--muted);text-transform:uppercase;margin:0 2px 8px">Dein Tag</div>';
+  items.forEach(function(it,k){var last=k===items.length-1;
+    h+='<div style="display:grid;grid-template-columns:54px 18px 1fr;gap:0 8px"><div style="font-size:13px;font-weight:800;padding-top:12px;text-align:right;color:var(--muted)">'+it.time+'</div><div style="display:flex;flex-direction:column;align-items:center"><div style="width:2px;height:14px;background:'+(k?'var(--border)':'transparent')+'"></div><div style="width:12px;height:12px;border-radius:50%;background:'+it.c+';flex-shrink:0"></div><div style="flex:1;width:2px;background:'+(last?'transparent':'var(--border)')+'"></div></div><div style="padding:8px 0 '+(last?'6px':'14px')+';min-width:0"><div style="background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:11px 13px"><div style="font-size:15px;font-weight:800">'+it.title+'</div>'+(it.sub?'<div style="font-size:12px;color:var(--muted);margin-top:2px">'+it.sub+'</div>':'')+it.extra+'</div></div></div>';});
+  return h;
+}
 function renderDayScreen(){
   var t=today();var isPast=selDate<t;
   var existing=getDaySessions(selDate);
@@ -5082,6 +5102,9 @@ function renderDayScreen(){
   }
   var isFuture=selDate>t;
   if(isFuture){
+    try{var fpp=selDate.split("-"),fdt=new Date(+fpp[0],+fpp[1]-1,+fpp[2]),fin=Math.round((fdt-new Date(+t.split("-")[0],+t.split("-")[1]-1,+t.split("-")[2]))/86400000);
+      document.getElementById("day-title").innerHTML='<div style="font-size:12px;color:var(--muted);font-weight:600">'+["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][fdt.getDay()]+' \u00b7 '+(fin===1?"morgen":"in "+fin+" Tagen")+(+fpp[0]!==new Date().getFullYear()?" \u00b7 "+fpp[0]:"")+'</div><div style="font-size:20px;font-weight:800;letter-spacing:-0.3px">'+(+fpp[2])+'. '+MONTHS[+fpp[1]-1]+'</div>';
+      document.getElementById("day-sub").textContent="";}catch(e){}
     if(addLabel)addLabel.style.display="none";
     if(restBtn)restBtn.style.display="none";
     if(tagBtns){
@@ -5092,12 +5115,8 @@ function renderDayScreen(){
         var fBrk=getBreaks().find(function(b){return selDate>=b.from&&selDate<=b.to;});
         var fSick=fBrk&&fBrk.type==="sick";
         h+="<div style='border-radius:16px;margin-bottom:12px;padding:14px 16px;background:var(--card);border:0.5px solid var(--border)'><div style='font-size:10px;font-weight:800;letter-spacing:2px;color:"+(fSick?"#E07B39":"var(--muted)")+"'>"+(fSick?"KRANK / VERLETZT":"GEPLANTE PAUSE")+"</div><div style='font-size:15px;font-weight:700;color:var(--text);margin-top:4px'>"+(fSick?"Gute Besserung — kurier dich aus!":"An diesem Tag ist Trainingspause")+"</div><div onclick='editBreakFromDay()' style='font-size:12px;color:var(--acc-t);font-weight:600;margin-top:8px;cursor:pointer;text-decoration:underline'>Eintrag bearbeiten</div></div>";
-      } else if(getCycle().length>=1){
-        var fTag=nextCycleTag(Math.max(0,fOffRaw));
-        if(fTag&&PLAN[fTag]){
-          var fp=PLAN[fTag];
-          h+="<div style='border-radius:16px;margin-bottom:12px;padding:14px 16px;background:var(--card);border:0.5px solid var(--border);border-left:4px solid "+fp.strip+"'><div style='font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase'>Laut Plan an diesem Tag dran</div><div style='font-size:16px;font-weight:800;margin-top:4px'>"+fp.title+"</div><div style='font-size:12px;color:var(--muted);margin-top:2px'>"+fp.exercises.length+" Übungen</div></div>";
-        }
+      } else {
+        h+=dayFutureTimeline(selDate,getCycle().length>=1?nextCycleTag(Math.max(0,fOffRaw)):null);
       }
       if(!h&&!existing.length&&!(document.getElementById("day-coach")||{}).innerHTML)h+="<div style='text-align:center;padding:1.6rem 0 0.6rem;color:var(--muted);font-size:14px'>Für diesen Tag ist noch nichts geplant</div>";
       h+="<div style='text-align:center;font-size:11.5px;color:var(--muted2);margin:6px 0 10px'>Training eintragen geht erst am Tag selbst</div>";
