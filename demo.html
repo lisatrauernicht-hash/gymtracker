@@ -3652,8 +3652,9 @@ function openEditDay(tag){
   obNumDays=1;obCurrentDayIdx=0;
   obSelectedMuscles=mgs.slice();
   obSelectedExercises=sel;
-  obAreaQueue=[];obAreaQueueIdx=0;
-  obPlanSubStep="muscles";
+  // Muskelgruppen-Seite überspringen: direkt zu den Übungen (zurück führt noch zu den Muskelgruppen)
+  obAreaQueue=mgs.map(function(m){return {muscle:m,area:"all"};});obAreaQueueIdx=0;
+  obPlanSubStep="exercises";obCurrentMuscle=mgs[0];obCurrentArea="all";
   document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("active");s.style.display="none";});
   var nav=document.getElementById("bottom-nav");if(nav)nav.style.display="none";
   showObScreen("screen-ob-plan");
