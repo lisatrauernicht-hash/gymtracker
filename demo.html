@@ -5292,9 +5292,12 @@ function periodFill(){var r=periodRunGet();if(!r)return;var t=today();if(r>t)ret
   if(dateDiff(r,t)>=10){try{localStorage.removeItem("periodRun");}catch(e){}}/* nach 10 Tagen automatisch beendet */
   if(ch)savePeriodLog();}
 function periodRunDay(){var r=periodRunGet();return r?dateDiff(r,today())+1:0;}
+/* Aus Versehen beendet: nochmal Tippen laesst die Periode einfach weiterlaufen statt neu bei Tag 1 zu starten (Lisa, 19.12.2026) */
 function periodBannerTap(){var t=today();
-  if(periodRunGet()){try{localStorage.removeItem("periodRun");}catch(e){}}
-  else{try{localStorage.setItem("periodRun",t);}catch(e){}periodLog[t]=1;savePeriodLog();}
+  if(periodRunGet()){try{localStorage.removeItem("periodRun");}catch(e){}try{gtToast("Periode beendet \u00b7 Aus Versehen? Einfach nochmal tippen");}catch(e){}}
+  else{var st=t;if(periodLog[t]||periodLog[dateAdd(t,-1)]){if(!periodLog[t])st=dateAdd(t,-1);var g=0;while(periodLog[dateAdd(st,-1)]&&g<15){st=dateAdd(st,-1);g++;}}
+    try{localStorage.setItem("periodRun",st);}catch(e){}periodLog[t]=1;savePeriodLog();
+    if(st!==t){try{gtToast("Periode l\u00e4uft weiter \u00b7 Tag "+(dateDiff(st,t)+1));}catch(e){}}}
   try{renderCycleCard();}catch(e){}try{renderBodyOverview();}catch(e){}try{bodyRenderDetail();}catch(e){}}
 function cycleEnabled(){return (localStorage.getItem("userGender")||"female")==="female"&&localStorage.getItem("cycleTrack")==="1";}
 function dateAdd(ds,n){var p=ds.split("-").map(Number);var d=new Date(p[0],p[1]-1,p[2]);d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
