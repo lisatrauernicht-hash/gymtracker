@@ -1057,6 +1057,19 @@ try{Object.defineProperty(window,"localStorage",{value:fake,configurable:true});
 }catch(e){}}
 setInterval(go,800);})();
 </script>
+<script>/* Nur Demo: Periode laeuft gerade */
+(function(){var done={};function go(){try{
+  if(!window.__STRIVE_NO_CLOUD||window.__striveReady!==true||typeof periodLog==="undefined"||typeof cycleEnabled!=="function")return;
+  var acc=localStorage.getItem("session")||"x";if(done[acc])return;done[acc]=1;
+  if(!cycleEnabled()||localStorage.getItem("demoPeriodRun")==="1")return;
+  var t=today(),st=cycleStarts(),last=st.length?st[st.length-1]:null,off=last?dateDiff(last,dateAdd(t,-2)):0;
+  if(off){var old=periodLog,nw={};Object.keys(old).forEach(function(k){var n=dateAdd(k,off);if(n<=t)nw[n]=1;});Object.keys(old).forEach(function(k){delete old[k];});Object.keys(nw).forEach(function(k){old[k]=1;});}
+  periodLog[dateAdd(t,-2)]=1;periodLog[dateAdd(t,-1)]=1;periodLog[t]=1;savePeriodLog();
+  localStorage.setItem("periodRun",dateAdd(t,-2));localStorage.setItem("demoPeriodRun","1");
+  try{renderCycleCard();}catch(e){}try{renderBodyOverview();}catch(e){}try{bodyRenderDetail();}catch(e){}
+}catch(e){}}
+setInterval(go,800);})();
+</script>
 <script>(function(){
   try{
     var RAW=window.localStorage;
@@ -5672,7 +5685,7 @@ function bodyCyclePage(){
   h+='<div style="'+BODY_CARD+';text-align:center;padding:20px 16px"><div onclick="bodyOpenSheet(\'cycle\')" style="position:relative;width:'+S+'px;height:'+S+'px;margin:0 auto;cursor:pointer">'+svg+'<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="'+BODY_LAB+'">ZYKLUSTAG</div><div style="font-size:'+(day>99?46:56)+'px;font-weight:800;letter-spacing:-2px;line-height:1.05">'+day+'</div><div style="font-size:13px;color:var(--muted)">von ca. '+info.avg+'</div></div></div>';
   h+='<div style="font-size:19px;font-weight:800;margin-top:14px;color:'+pcol+'">'+title+'</div><div style="font-size:13px;color:var(--muted);margin-top:3px">'+sub+'</div>';
   var prun=periodRunDay();
-  h+='<button onclick="bodyOpenSheet(\'cycle\')" style="display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:8px 14px;border-radius:20px;border:1px solid rgba(199,75,80,'+(prun?'1':'0.6')+');background:'+(prun?'rgba(199,75,80,0.22)':'transparent')+';color:var(--text);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit"><span style="width:8px;height:8px;border-radius:50%;background:#C74B50"></span>'+(prun?"Periode läuft · Tag "+prun+" · Tippen zum Beenden":"Periode gestartet")+'</button>';
+  h+='<button onclick="bodyOpenSheet(\'cycle\')" style="display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:8px 14px;border-radius:20px;border:1px solid rgba(199,75,80,'+(prun?'1':'0.6')+');background:'+(prun?'rgba(199,75,80,0.22)':'transparent')+';color:var(--text);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit"><span style="width:8px;height:8px;border-radius:50%;background:#C74B50"></span>'+(prun?"Periode läuft · Tag "+prun+" · Tippen zum Beenden":on?"Periode beendet · Tippen zum Fortsetzen":"Periode gestartet")+'</button>';
   h+='<div style="margin-top:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px">'+BODY_PH.map(function(p){return '<span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#aaa"><i style="width:8px;height:8px;border-radius:50%;background:'+p[1]+'"></i>'+p[0]+'</span>';}).join("")+'</div></div>';
   var runs=bodyPeriodRuns();var pl=runs.length?Math.round(runs.reduce(function(a,r){return a+dateDiff(r.start,r.end)+1;},0)/runs.length):0;
   h+=bodyStats([["Ø ZYKLUS",info.avg+'<span style="font-size:12px;color:var(--muted);font-weight:600"> Tage</span>'],["Ø PERIODE",(pl||"–")+'<span style="font-size:12px;color:var(--muted);font-weight:600"> Tage</span>'],["LETZTE",bodyShort(info.last)]]);
