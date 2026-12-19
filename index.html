@@ -2454,6 +2454,8 @@ function renderPlanEdit(){
   if(!el)return;
   var html="";
   var keys=Object.keys(PLAN);
+  // Trainingstage in der Reihenfolge des festgelegten Zyklus zeigen
+  if(!window.__coachPlanCtx){try{var cyK=getCycle();if(cyK&&cyK.length)keys=cyK.filter(function(t){return PLAN[t];}).concat(keys.filter(function(t){return cyK.indexOf(t)<0;}));}catch(e){}}
   // Geoeffneter Trainingstag: eigene Seite statt Aufklappen
   if(planExpandedDay&&!PLAN[planExpandedDay])planExpandedDay=null;
   // Geschickter Plan: eigene Ansicht mit Annehmen/Ablehnen
@@ -3831,6 +3833,7 @@ function openCycleEditor(){
     saveCycle(cycle);
     overlay.remove();sheet.remove();
     renderCalendar&&renderCalendar();
+    try{var peS=document.getElementById("screen-plan-edit");if(peS&&peS.classList.contains("active"))renderPlanEdit();}catch(e){}
   };
   sheet.appendChild(saveBtn);
   overlay.onclick=function(e){if(e.target===overlay){overlay.remove();sheet.remove();}};
