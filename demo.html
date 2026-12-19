@@ -2851,6 +2851,7 @@ function renderPlanEdit(){
         // Pause tap-to-edit
         if(!peRestOff()||window.__coachPlanCtx)html+='<div class="pe-pause-val" onclick="planEditPause(this)" style="font-size:12px;font-weight:700;color:var(--text);background:var(--card);border:0.5px solid var(--border);border-radius:9px;padding:8px 9px;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;white-space:nowrap">'+formatPause(exPauseP)+'</div>';
         html+='</div>';
+        html+=peDropHtml(tag,ei,ex);
         html+='</div>';
         html+='</div>';
       });
@@ -2997,7 +2998,7 @@ function buildPlanPrintHTML(planObj,dateStr,userName){
       h+='<div style="display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:0.5px solid #eee">';
       h+='<div style="font-size:10px;font-weight:700;color:#ccc;width:20px;flex-shrink:0">'+String(ei+1).padStart(2,"0")+'</div>';
       h+='<div style="flex:1;min-width:0;font-size:12.5px;font-weight:600">'+ex.name+'</div>';
-      h+='<div style="font-size:12px;font-weight:700;color:#333;flex-shrink:0;width:90px;text-align:right">'+ex.sets+' × '+ex.reps+'</div>';
+      h+='<div style="font-size:12px;font-weight:700;color:#333;flex-shrink:0;width:90px;text-align:right">'+ex.sets+' × '+ex.reps+(ex.drop?'<div style="font-size:10px;font-weight:600;color:#666">+ Dropsatz'+(ex.drop>1?' ('+ex.drop+' Stufen)':'')+'</div>':'')+'</div>';
       h+='</div>';
     });
     if(plan.exercises.length===0)h+='<div style="padding:10px 0;font-size:12px;color:#999">Keine Übungen</div>';
@@ -3455,6 +3456,63 @@ function planChSets(btn,delta){
   var v=wrap.querySelector(".pe-sets-val");
   if(v)v.textContent=ex.sets;
 }
+/* Dropsatz (Lisa, 19.12.2026): beim letzten Satz Gewicht runter und ohne Pause weiter. ex.drop = Anzahl Stufen (0 = aus) */
+var DROP_SVG='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M4 5l8 8 3-3 5 5"/><path d="M20 10v5h-5"/></svg>';
+function peDropHtml(tag,ei,ex){
+  var n=parseInt(ex.drop)||0;
+  var h='<div data-tag="'+cAttr(tag)+'" data-idx="'+ei+'" style="margin-top:8px">';
+  if(!n){
+    h+='<button onclick="planChDrop(this,1)" style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:9px;border:1px dashed var(--border);background:transparent;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">'+DROP_SVG+'+ Dropsatz</button>';
+  } else {
+    h+='<div style="display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;border-radius:9px;background:rgba(200,241,53,0.08);border:0.5px solid rgba(200,241,53,0.35)">';
+    h+='<span style="color:var(--acc-t);display:flex">'+DROP_SVG+'</span><div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:800;color:var(--acc-t)">Dropsatz</div><div style="font-size:10.5px;color:var(--muted);line-height:1.3">Nach dem letzten Satz Gewicht runter, ohne Pause weiter</div></div>';
+    h+='<div style="display:flex;align-items:center;gap:5px;background:var(--card);border:0.5px solid var(--border);border-radius:9px;padding:4px 6px;flex-shrink:0">';
+    h+='<button onclick="planChDrop(this,-1)" aria-label="'+(n===1?'Dropsatz entfernen':'Weniger')+'" style="width:22px;height:22px;border-radius:6px;border:none;background:var(--card2);color:var(--text);font-size:13px;cursor:pointer">'+(n===1?'\u2715':'&#8722;')+'</button>';
+    h+='<span style="font-size:13px;font-weight:700;min-width:14px;text-align:center">'+n+'</span>';
+    h+='<button onclick="planChDrop(this,1)" style="width:22px;height:22px;border-radius:6px;border:none;background:var(--card2);color:var(--text);font-size:13px;cursor:pointer">+</button>';
+    h+='<span style="font-size:10px;color:var(--muted)">'+(n===1?'Stufe':'Stufen')+'</span></div></div>';
+  }
+  return h+'</div>';
+}
+function planChDrop(btn,delta){
+  var wrap=btn.closest("[data-tag]");
+  var tag=wrap.getAttribute("data-tag");
+  var idx=parseInt(wrap.getAttribute("data-idx"));
+  var ex=PLAN[tag]&&PLAN[tag].exercises[idx];
+  if(!ex)return;
+  var n=Math.max(0,Math.min(3,(parseInt(ex.drop)||0)+delta));
+  if(n)ex.drop=n;else delete ex.drop;
+  savePlan();
+  var tmp=document.createElement("div");tmp.innerHTML=peDropHtml(tag,idx,ex);
+  wrap.replaceWith(tmp.firstChild);
+}
+function dropSuggest(base){var b=parseFloat(base)||0;if(!b)return "";var v=b*0.8;v=v>=20?Math.round(v/2.5)*2.5:Math.round(v*2)/2;if(v>=b)v=Math.max(0,b-(b>=20?2.5:1));return v>0?String(v):"";}
+function dropBaseKg(set,k){if(k===0)return set.kg;var p=set.drops[k-1];return p&&p.kg;}
+function dropFillAuto(set){if(!set||!set.drops)return;set.drops.forEach(function(dr,k){if(!dr.kg||dr.auto){var s=dropSuggest(dropBaseKg(set,k));dr.kg=s;dr.auto=s?1:0;}});}
+function dropAllDone(set,bw){return !set.drops||!set.drops.length||set.drops.every(function(dr){return bw?!!dr.reps:!!(dr.kg&&dr.reps);});}
+function sessDraftSave(){try{localStorage.setItem("ts_draft",JSON.stringify({date:selDate,tag:curTag,data:curData,bauch:bauchDone,wasser:waterLiter,periode:periodeDone}));}catch(e){}}
+function sessAddDrop(i){
+  var sets=curData[i]||[];if(!sets.length)return;var set=sets[sets.length-1];
+  if(!set.drops)set.drops=[];if(set.drops.length>=4)return;
+  set.drops.push({kg:"",reps:""});dropFillAuto(set);sessDraftSave();renderSessionExercises();
+}
+function sessDelDrop(i,j,k){var set=curData[i]&&curData[i][j];if(!set||!set.drops)return;set.drops.splice(k,1);sessDraftSave();renderSessionExercises();}
+function updDrop(i,j,k,field,value,pauseSecs,exName,isReps){
+  var set=curData[i]&&curData[i][j];if(!set||!set.drops||!set.drops[k])return;
+  var dr=set.drops[k];dr[field]=value;if(field==="kg"){dr.auto=0;}
+  dropFillAuto(set);
+  var bw=isBodyweight(exName);
+  set.drops.forEach(function(x,kk){
+    var inK=document.getElementById("dkg-"+i+"-"+j+"-"+kk);if(inK&&x.auto)inK.value=x.kg||"";
+    var dn=bw?!!x.reps:!!(x.kg&&x.reps);var row=document.getElementById("dr-"+i+"-"+j+"-"+kk),chk=document.getElementById("dchk-"+i+"-"+j+"-"+kk);
+    if(row)row.classList.toggle("done",dn);
+    if(chk){chk.style.background=dn?"var(--accent)":"";chk.style.borderColor=dn?"var(--accent)":"";chk.style.color=dn?"#111":"";chk.innerHTML=dn?"\u2713":"";}
+  });
+  sessDraftSave();
+  var dn=bw?!!dr.reps:!!(dr.kg&&dr.reps);
+  if(isReps&&dn&&dropAllDone(set,bw)&&selDate>=today()&&!peRestOff())startTimer(pauseSecs,"N\u00e4chster Satz: "+exName,(PLAN[curTag]||{}).strip||"var(--accent)");
+}
+function dropTxt(set){return (set&&set.drops||[]).filter(function(x){return x&&(x.kg||x.reps);}).map(function(x){return ((x.kg&&+x.kg>0)?String(x.kg).replace(".",",")+" kg \u00d7 ":"")+(x.reps||"\u2013");});}
 function planChReps(inp){
   var wrap=inp.closest("[data-tag]");
   var tag=wrap.getAttribute("data-tag");
@@ -4800,7 +4858,8 @@ function calPastRender(){
       var val;
       if(!sets.length)val='<span style="color:var(--muted2)">nicht gemacht</span>';
       else{var kgs=sets.map(function(x){return x.kg||"0";}),same=kgs.every(function(k){return k===kgs[0];});
-        val=same?E((+kgs[0]>0?kgs[0]+" kg \u00d7 ":"")+sets.map(function(x){return x.reps||"–";}).join(", ")):E(sets.map(function(x){return (x.kg||"0")+"\u00d7"+(x.reps||"–");}).join(" \u00b7 "));}
+        val=same?E((+kgs[0]>0?kgs[0]+" kg \u00d7 ":"")+sets.map(function(x){return x.reps||"–";}).join(", ")):E(sets.map(function(x){return (x.kg||"0")+"\u00d7"+(x.reps||"–");}).join(" \u00b7 "));
+        var dts=[];sets.forEach(function(x){dts=dts.concat(dropTxt(x));});if(dts.length)val+='<div style="font-size:11px;font-weight:700;color:var(--acc-t);margin-top:2px">Drop: '+E(dts.join(" \u00b7 "))+'</div>';}
       h+='<div style="display:flex;align-items:baseline;gap:10px;padding:8px 0;'+(i?'border-top:0.5px solid var(--border)':'')+'"><div style="flex:1;min-width:0;font-size:13px;font-weight:600">'+E(ex.name)+'</div><div style="font-size:12.5px;font-weight:700;text-align:right;white-space:nowrap">'+val+'</div></div>';
     });
     h+='</div>';
@@ -5845,7 +5904,7 @@ function renderSessionExercises(){
         inp.onclick=function(e){e.stopPropagation();};
       };
     })(i,exName);
-    var exSub=document.createElement("div");exSub.className="ex-sub";exSub.textContent=(ex.muscle?ex.muscle+" · ":"")+ex.sets+"×"+ex.reps;
+    var exSub=document.createElement("div");exSub.className="ex-sub";exSub.textContent=(ex.muscle?ex.muscle+" · ":"")+ex.sets+"×"+ex.reps+(ex.drop?" + Dropsatz":"");
     headLeft.appendChild(badge);headLeft.appendChild(exName);headLeft.appendChild(exSub);
     var exBest=document.createElement("div");exBest.className="ex-best";
     exBest.innerHTML='<div class="ex-best-lbl">Bestleistung</div><div class="ex-best-val">'+best+'</div>'+(suggestion?'<div style="font-size:10px;margin-top:3px;color:#4a7a4a;font-weight:600">&#8593; '+suggestion+'kg?</div>':'');
@@ -5873,8 +5932,34 @@ function renderSessionExercises(){
       row.appendChild(lbl);row.appendChild(inp);row.appendChild(chk);wrap.appendChild(row);
       var noteArea=document.createElement("textarea");noteArea.className="set-note"+(note?" show":"");noteArea.id="note-"+i+"-"+j;noteArea.placeholder="Notiz...";noteArea.rows=2;noteArea.textContent=note;
       (function(ii,jj){noteArea.onchange=function(){updNote(ii,jj,this.value);};})(i,j);
-      wrap.appendChild(noteArea);body.appendChild(wrap);
+      wrap.appendChild(noteArea);
+      (set.drops||[]).forEach(function(dr,k){
+        var ddone=bw?!!dr.reps:!!(dr.kg&&dr.reps);
+        var drow=document.createElement("div");drow.className="set-row"+(ddone?" done":"");drow.id="dr-"+i+"-"+j+"-"+k;
+        drow.style.cssText="margin-left:14px;margin-top:-1px;border-left:2.5px solid "+plan.strip;
+        var dl=document.createElement("div");dl.className="set-lbl";dl.style.cssText="display:flex;align-items:center;gap:3px;width:56px;white-space:nowrap;color:"+plan.strip;
+        dl.innerHTML=DROP_SVG+'<span>DROP'+(set.drops.length>1?" "+(k+1):"")+'</span>';
+        var di=document.createElement("div");di.className="set-inp";
+        if(!bw){var dk=document.createElement("input");dk.type="number";dk.placeholder="kg";dk.value=dr.kg||"";dk.inputMode="decimal";dk.id="dkg-"+i+"-"+j+"-"+k;
+          (function(ii,jj,kk,p){dk.onchange=function(){updDrop(ii,jj,kk,"kg",this.value,p,ex.name);};})(i,j,k,ex.pause);di.appendChild(dk);}
+        var dw=document.createElement("input");dw.type="number";dw.placeholder="Wdh";dw.value=dr.reps||"";dw.inputMode="numeric";dw.id="dreps-"+i+"-"+j+"-"+k;
+        (function(ii,jj,kk,p){dw.onchange=function(){updDrop(ii,jj,kk,"reps",this.value,p,ex.name,true);};})(i,j,k,ex.pause);di.appendChild(dw);
+        var dc=document.createElement("div");dc.className="set-chk";dc.id="dchk-"+i+"-"+j+"-"+k;
+        if(ddone){dc.style.background="var(--accent)";dc.style.borderColor="var(--accent)";dc.style.color="#111";dc.textContent="✓";}
+        var dx=document.createElement("div");dx.setAttribute("aria-label","Drop entfernen");dx.style.cssText="width:20px;height:26px;display:flex;align-items:center;justify-content:center;color:var(--muted2);font-size:12px;cursor:pointer;flex-shrink:0";dx.textContent="\u2715";
+        (function(ii,jj,kk){dx.onclick=function(){sessDelDrop(ii,jj,kk);};})(i,j,k);
+        drow.appendChild(dl);drow.appendChild(di);drow.appendChild(dc);drow.appendChild(dx);wrap.appendChild(drow);
+      });
+      body.appendChild(wrap);
     });
+    var lastSet=(curData[i]||[])[(curData[i]||[]).length-1];
+    if(lastSet&&(!lastSet.drops||lastSet.drops.length<4)){
+      var addDrop=document.createElement("div");
+      addDrop.style.cssText="display:inline-flex;align-items:center;gap:6px;margin:2px 0 2px 2px;padding:5px 2px;font-size:12px;font-weight:700;color:"+plan.strip+";cursor:pointer";
+      addDrop.innerHTML=DROP_SVG+(lastSet.drops&&lastSet.drops.length?"+ Weitere Drop-Stufe":"+ Dropsatz");
+      (function(ii){addDrop.onclick=function(){sessAddDrop(ii);};})(i);
+      body.appendChild(addDrop);
+    }
     // Exercise-level note
     var exNoteVal=curExNotes[i]||"";
     var last=(!exNoteVal)?lastNoteFor(ex.name):null;
@@ -6012,13 +6097,15 @@ function openSessionAddExercise(){
 
 function updSet(exIdx,setIdx,field,value,pauseSecs,exName,isReps){
   curData[exIdx][setIdx][field]=value;
+  var _ds=curData[exIdx][setIdx];
+  if(field==="kg"&&_ds.drops&&_ds.drops.length){dropFillAuto(_ds);_ds.drops.forEach(function(x,kk){var inK=document.getElementById("dkg-"+exIdx+"-"+setIdx+"-"+kk);if(inK&&x.auto)inK.value=x.kg||"";});}
   try{localStorage.setItem("ts_draft",JSON.stringify({date:selDate,tag:curTag,data:curData,bauch:bauchDone,wasser:waterLiter,periode:periodeDone}));}catch(e){}
   var kg=parseFloat(curData[exIdx][setIdx].kg)||0;var reps=parseFloat(curData[exIdx][setIdx].reps)||0;
   var done=isBodyweight(exName)?!!reps:!!(kg&&reps);
   var row=document.getElementById("sr-"+exIdx+"-"+setIdx);var chk=document.getElementById("chk-"+exIdx+"-"+setIdx);
   if(row)row.classList.toggle("done",done);
   if(chk){chk.style.background=done?"var(--accent)":"";chk.style.borderColor=done?"var(--accent)":"";chk.style.color=done?"#111":"";chk.innerHTML=done?"✓":"";}
-  if(isReps&&done&&selDate>=today()&&!peRestOff())startTimer(pauseSecs,"Nächster Satz: "+exName,(PLAN[curTag]||{}).strip||"var(--accent)");
+  if(isReps&&done&&dropAllDone(_ds,isBodyweight(exName))&&selDate>=today()&&!peRestOff())startTimer(pauseSecs,"Nächster Satz: "+exName,(PLAN[curTag]||{}).strip||"var(--accent)");
   updateProgress();
 }
 
@@ -6029,6 +6116,8 @@ function syncCurData(plan){
   plan.exercises.forEach(function(ex,i){
     if(!curData[i])curData[i]=[];
     while(curData[i].length<ex.sets)curData[i].push({kg:"",reps:""});
+    var nd=parseInt(ex.drop)||0;
+    if(nd&&curData[i].length&&!curData[i].some(function(st){return st.drops;})){var ls=curData[i][curData[i].length-1];ls.drops=[];for(var q=0;q<nd;q++)ls.drops.push({kg:"",reps:""});dropFillAuto(ls);}
   });
 }
 function updateProgress(){if(!curTag)return;var plan=PLAN[curTag];if(!plan)return;var total=0;var done=0;plan.exercises.forEach(function(ex,i){total+=ex.sets;var bw=isBodyweight(ex.name);(curData[i]||[]).forEach(function(set){if(bw?set.reps:(set.kg&&set.reps))done++;});});var pct=total>0?Math.round(done/total*100):0;var bar=document.getElementById("sess-prog");if(bar){bar.style.width=pct+"%";bar.style.background=plan.strip;}}
@@ -6254,6 +6343,8 @@ function drRenderA(date,ds,container,tracking){
       h+='<div style="display:grid;grid-template-columns:'+cols+';gap:0 4px;align-items:center;padding:7px 0;border-top:0.5px solid var(--border)"><div style="min-width:0"><div style="font-size:13px;font-weight:700;line-height:1.2">'+E(ex.name)+'</div><div style="font-size:10.5px;color:var(--muted);margin-top:1px">'+(st.length?E(ex.muscle||""):'nicht gemacht')+'</div></div>';
       for(var j=0;j<mx;j++){var x=st[j];h+='<div style="text-align:center;line-height:1.15">'+(x?'<div style="font-size:12.5px;font-weight:800">'+(x.kg&&+x.kg>0?num(x.kg):'\u2013')+'</div><div style="font-size:10.5px;color:var(--muted)">'+(x.reps?E(x.reps)+' Wdh':'\u2013')+'</div>':'<div style="color:var(--muted2);font-size:12px">\u00b7</div>')+'</div>';}
       h+='</div>';
+      var dts=[];st.forEach(function(x){dts=dts.concat(dropTxt(x));});
+      if(dts.length)h+='<div style="display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--acc-t);padding:0 0 7px;margin-top:-3px">'+DROP_SVG+'Dropsatz: '+E(dts.join(" \u00b7 "))+'</div>';
       var nts=st.filter(function(x){return x.note;}).map(function(x){return x.note;});if(s.exNotes&&s.exNotes[i])nts.unshift(s.exNotes[i]);
       if(nts.length)h+='<div style="font-size:11.5px;color:var(--muted);font-style:italic;padding:0 0 7px;margin-top:-3px">'+E(nts.join(" \u00b7 "))+'</div>';
     });
@@ -6364,7 +6455,7 @@ function anaSessions(){
 }
 function anaSessionVolume(s){
   var plan=PLAN[s.tag];var v=0;
-  plan.exercises.forEach(function(ex,i){(s.data[i]||[]).forEach(function(set){v+=(parseFloat(set.kg)||0)*(parseFloat(set.reps)||0);});});
+  plan.exercises.forEach(function(ex,i){(s.data[i]||[]).forEach(function(set){v+=(parseFloat(set.kg)||0)*(parseFloat(set.reps)||0);(set.drops||[]).forEach(function(x){v+=(parseFloat(x.kg)||0)*(parseFloat(x.reps)||0);});});});
   return v;
 }
 function drawLine(canvasId,labels,vals,color,unit){
@@ -7753,14 +7844,14 @@ function coachDaysToPlan(c){
     cols=cols.slice(0,3);
     var gradient=cols.length===1?"linear-gradient(135deg,"+cols[0]+","+cols[0]+")":"linear-gradient(135deg,"+cols.join(",")+")";
     p[key]={title:d.title,strip:cols[0],strip2:cols[1]||cols[0],mgCols:cols,gradient:gradient,badge:"rgba(var(--lm-w,255,255,255),0.1)",badgeText:"#fff",bg:"var(--card)",
-      exercises:d.exercises.map(function(ex){var mg=coachExMg(ex);return {name:ex.name,muscle:mg==="Sonstiges"?(ex.muscle||""):mg,sets:parseInt(ex.sets)||3,reps:ex.reps||"10-12",pause:ex.pause||90,type:ex.type||""};})};
+      exercises:d.exercises.map(function(ex){var mg=coachExMg(ex);return {name:ex.name,muscle:mg==="Sonstiges"?(ex.muscle||""):mg,sets:parseInt(ex.sets)||3,reps:ex.reps||"10-12",pause:ex.pause||90,type:ex.type||"",drop:parseInt(ex.drop)||undefined};})};
   });
   return p;
 }
 function coachPlanToDays(){
   return Object.keys(PLAN).map(function(k){
     var pl=PLAN[k];
-    return {title:pl.title||k,exercises:pl.exercises.map(function(ex){return {name:ex.name,muscle:ex.muscle||"",sets:parseInt(ex.sets)||3,reps:ex.reps||"",pause:ex.pause,type:ex.type};})};
+    return {title:pl.title||k,exercises:pl.exercises.map(function(ex){return {name:ex.name,muscle:ex.muscle||"",sets:parseInt(ex.sets)||3,reps:ex.reps||"",pause:ex.pause,type:ex.type,drop:parseInt(ex.drop)||undefined};})};
   });
 }
 function coachCtxCommit(){
@@ -7822,7 +7913,7 @@ function coachExportPDF(id){
   var c=coachGet(id);if(!c||!c.days.length)return;
   var planObj={};
   c.days.forEach(function(d,i){
-    planObj["K"+(i+1)]={title:d.title,strip:"#3A6598",bg:"var(--card)",exercises:d.exercises.map(function(ex){return {name:ex.name,muscle:coachExMg(ex),sets:parseInt(ex.sets)||3,reps:ex.reps||"",pause:90,type:""};})};
+    planObj["K"+(i+1)]={title:d.title,strip:"#3A6598",bg:"var(--card)",exercises:d.exercises.map(function(ex){return {name:ex.name,muscle:coachExMg(ex),sets:parseInt(ex.sets)||3,reps:ex.reps||"",pause:90,type:"",drop:parseInt(ex.drop)||undefined};})};
   });
   var dt=new Date();
   var dateStr=String(dt.getDate()).padStart(2,"0")+"."+String(dt.getMonth()+1).padStart(2,"0")+"."+dt.getFullYear();
