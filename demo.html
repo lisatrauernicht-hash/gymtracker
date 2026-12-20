@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Strive">
 <meta name="theme-color" content="#0f0f12">
-<meta name="strive-build" content="20261220-164834">
+<meta name="strive-build" content="20261220-165522">
 <title>Strive – Demo-Vorschau</title>
 
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -851,6 +851,8 @@ try{(function(){
     if(back===16){o.data={"0":data["0"],"1":(data["1"]||[]).slice(0,2)};o.aborted=true;o.abortReason="Knie hat gezwickt";o.key=key=ds+"_"+tg+"_1";}
     ts[key]=o;
   }
+  // Demo: heute schon trainiert (Karte "Heute · Geschafft")
+  (function(){var tg="A";if(!last[tg])return;var src=last[tg],data={};Object.keys(src.data).forEach(function(i){data[i]=src.data[i].map(function(sx){var kg=parseFloat(sx.kg)||0;return{kg:kg>1?String(Math.round(kg*1.1/2.5)*2.5):String(sx.kg||""),reps:sx.reps};});});var ds=DS(dayAt(0)),key=ds+"_"+tg;ts[key]={date:ds,tag:tg,data:data,bauch:true,wasser:3,periode:false,gewicht:null,mood:5,dauer:64,exNotes:null,exRir:src.exRir||null,key:key};})();
   // Periode alle 28 Tage, 5 Tage
   for(var pb=DAYS-3;pb>=1;pb-=28){for(var q=0;q<5&&pb-q>=1;q++)pl[DS(dayAt(pb-q))]=1;}
   // InBody-Messungen alle 6 Wochen
