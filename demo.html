@@ -2262,6 +2262,9 @@ function x2animate(svg,call,st){
     var pr=document.getElementById("exv-prog");if(pr)pr.style.width=(p*100)+"%";x2RafId=requestAnimationFrame(f);}
   x2RafId=requestAnimationFrame(f);
 }
+// Übungsvideo aus dem Training heraus öffnen (ohne Hinzufügen-Knopf)
+function exFindInDb(name){var r=null;try{Object.keys(EXERCISES).forEach(function(mg){if(r)return;Object.values(EXERCISES[mg].areas).forEach(function(a){if(r)return;a.forEach(function(x){if(!r&&x.n===name)r={mg:mg,e:x.e};});});});}catch(e){}return r;}
+function openExVideo(name,muscle){var f=exFindInDb(name)||{mg:muscle||"",e:""};openExInfo(name,f.mg,f.e,false,null);}
 function exPlayBtnHtml(){
   return '<div class="ex-play" title="Ausführung ansehen" style="width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(var(--lm-w,255,255,255),0.06);border:0.5px solid var(--border);color:var(--muted);cursor:pointer"><svg width="11" height="11" viewBox="0 0 24 24" style="pointer-events:none;margin-left:2px"><path d="M6 4.5v15l13-7.5z" fill="currentColor"/></svg></div>';
 }
@@ -6184,7 +6187,9 @@ function renderSessionExercises(){
     headLeft.appendChild(badge);headLeft.appendChild(exName);headLeft.appendChild(exSub);
     var exBest=document.createElement("div");exBest.className="ex-best";
     exBest.innerHTML='<div class="ex-best-lbl">Bestleistung</div><div class="ex-best-val">'+best+'</div>'+(suggestion?'<div style="font-size:10px;margin-top:3px;color:#4a7a4a;font-weight:600">&#8593; '+suggestion+'kg?</div>':'');
-    head.appendChild(headLeft);head.appendChild(exBest);card.appendChild(head);
+    var playWrap=document.createElement("div");playWrap.innerHTML=exPlayBtnHtml();var playBtn=playWrap.firstChild;playBtn.style.marginRight="10px";playBtn.style.marginTop="2px";
+    (function(nm,mu){playBtn.onclick=function(e){e.stopPropagation();openExVideo(nm,mu);};})(ex.name,ex.muscle);
+    head.appendChild(playBtn);head.appendChild(headLeft);head.appendChild(exBest);card.appendChild(head);
     var body=document.createElement("div");body.className="ex-body";
     (curData[i]||[]).forEach(function(set,j){
       var bw=isBodyweight(ex.name);
@@ -12585,13 +12590,13 @@ function gtRender(container){
     h+='<button onclick="saveSession()" style="width:100%;margin-top:18px;padding:15px;border-radius:14px;border:none;background:'+col+';color:#fff;font-size:15px;font-weight:800;cursor:pointer">Training speichern</button>';
     h+='</div></div>';
   } else {
-    var ex=exs[st.cur];
+    var ex=exs[st.cur];window.__gtExs=exs;
     var need=parseInt(ex.sets)||0;
     var myDone=gtMyDone()[st.cur]||0;
     var bw=isBodyweight(ex.name);
     h+='<div style="padding:16px 18px 14px;border-bottom:0.5px solid var(--crb)">';
     h+='<div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--crm);text-transform:uppercase">\u00dcbung '+(st.cur+1)+' von '+exs.length+'</div>';
-    h+='<div style="font-size:21px;font-weight:800;letter-spacing:-0.4px;color:var(--crt);margin-top:3px">'+gtEsc(ex.name)+'</div>';
+    h+='<div style="display:flex;align-items:center;gap:10px;margin-top:3px"><div style="font-size:21px;font-weight:800;letter-spacing:-0.4px;color:var(--crt);flex:1">'+gtEsc(ex.name)+'</div><div onclick="var x=(window.__gtExs||[])['+st.cur+'];if(x)openExVideo(x.name,x.muscle)">'+exPlayBtnHtml()+'</div></div>';
     h+='<div style="font-size:12px;color:var(--crm);margin-top:2px">'+need+' \u00d7 '+gtEsc(ex.reps||"")+(ex.muscle?' \u00b7 '+gtEsc(ex.muscle):'')+'</div>';
     h+='</div>';
     if(st.myTurn){
