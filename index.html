@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Strive">
 <meta name="theme-color" content="#0f0f12">
-<meta name="strive-build" content="20261220-164602">
+<meta name="strive-build" content="20261220-164834">
 <title>Strive</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onerror="window.__sbLoadFail=1"></script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -4616,11 +4616,11 @@ function renderTodayCard(){
   var done=daySess.filter(function(s){return s.tag&&PLAN[s.tag]&&!s.rest&&!s.aborted;});
   var bk=getBreaks().find(function(b){return t>=b.from&&t<=b.to;});
   function row(col,top,title,sub,btn,act){
-    return '<div onclick="'+act+'" style="cursor:pointer;margin-top:2px;border-radius:16px;padding:11px 12px 11px 14px;background:linear-gradient(150deg,'+tcAlpha(col,"45")+','+tcAlpha(col,"10")+' 70%),var(--card);border:1px solid '+tcAlpha(col,"80")+';display:flex;align-items:center;gap:12px">'
+    return '<div'+(act?' onclick="'+act+'" style="cursor:pointer;':' style="')+'margin-top:2px;border-radius:16px;padding:11px 12px 11px 14px;background:linear-gradient(150deg,'+tcAlpha(col,"45")+','+tcAlpha(col,"10")+' 70%),var(--card);border:1px solid '+tcAlpha(col,"80")+';display:flex;align-items:center;gap:12px">'
       +'<div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:800;color:'+col+';letter-spacing:.3px">'+top+'</div>'
       +'<div style="font-size:16px;font-weight:800;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+title+'</div>'
       +(sub?'<div style="font-size:11.5px;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+sub+'</div>':'')+'</div>'
-      +(btn?btn:'<div style="font-size:18px;color:var(--muted)">›</div>')+'</div>';
+      +(btn?btn:(act?'<div style="font-size:18px;color:var(--muted)">›</div>':''))+'</div>';
   }
   var h;
   if(bk){
@@ -4628,7 +4628,7 @@ function renderTodayCard(){
     h=row(sick?"#E07B39":"#5B9BF0","HEUTE",sick?"Gute Besserung":"Genieß deine Auszeit",sick?"Heute ist als krank eingetragen.":(bk.dest?"Urlaub · "+gtEscT(bk.dest):"Heute ist Urlaub eingetragen."),"","openDay('"+t+"')");
   } else if(done.length){
     var dp=PLAN[done[0].tag];
-    h=row(dp.strip,"HEUTE · GESCHAFFT ✓",gtEscT(dp.title),"Dein Training ist eingetragen. Stark!","","openDay('"+t+"')");
+    h=row(dp.strip,"HEUTE · GESCHAFFT ✓",gtEscT(dp.title),"","","");
   } else if(daySess.some(function(s){return s.rest;})){
     h=row("#2E9E8F","HEUTE","Restday","Heute ist Erholung angesagt.","","openDay('"+t+"')");
   } else {
