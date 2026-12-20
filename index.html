@@ -4662,10 +4662,14 @@ function resetOnboarding(){
     }
   );
 }
-function markKreatin(){
+function markKreatin(btn){
   var t=today();
   localStorage.setItem("kreatin_"+t,"1");
-  renderCalendar();
+  // kurz das Häkchen zeigen, dann verschwindet die Erinnerung für heute
+  if(btn){btn.onclick=null;btn.style.border="none";btn.style.background="#C8F135";btn.style.color="#111";btn.style.fontSize="15px";btn.style.fontWeight="700";btn.textContent="\u2713";}
+  var box=document.getElementById("kreatin-reminder");
+  if(box){box.style.transition="opacity .35s";setTimeout(function(){box.style.opacity="0";},450);setTimeout(function(){box.style.display="none";box.style.opacity="";box.style.transition="";},800);}
+  else renderCalendar();
 }
 function unmarkKreatin(){
   var t=today();
@@ -5035,17 +5039,18 @@ function renderCalendar(){
   var kreatinBox=document.getElementById("kreatin-reminder");
   if(kreatinBox){
     var useKreatin=localStorage.getItem("userKreatin")==="1";
-    if(useKreatin){
+    var krDone=localStorage.getItem("kreatin_"+today())==="1";
+    if(useKreatin&&!krDone){
       var t=today();
       var krKey="kreatin_"+t;
-      var done=localStorage.getItem(krKey)==="1";
+      var done=false;
       kreatinBox.style.display="block";
       kreatinBox.innerHTML='<div style="background:var(--card);border-radius:14px;border:0.5px solid var(--border);padding:13px 14px;display:flex;align-items:center;gap:12px">'
         +'<div style="width:3px;height:30px;border-radius:3px;background:'+(done?"var(--accent)":"var(--muted2)")+';opacity:0.7;flex-shrink:0"></div>'
         +'<div style="flex:1"><div style="font-size:14px;font-weight:600;color:var(--text)">An Kreatin gedacht?</div><div style="font-size:11px;color:var(--muted);margin-top:1px">Tägliche Erinnerung</div></div>'
         +(done
           ?'<button onclick="unmarkKreatin()" style="width:28px;height:28px;border-radius:9px;border:none;background:#C8F135;display:flex;align-items:center;justify-content:center;font-size:15px;color:#111;font-weight:700;cursor:pointer;flex-shrink:0">✓</button>'
-          :'<button onclick="markKreatin()" style="width:28px;height:28px;border-radius:9px;border:1.5px solid var(--border);background:var(--card2);cursor:pointer;flex-shrink:0"></button>'
+          :'<button onclick="markKreatin(this)" style="width:28px;height:28px;border-radius:9px;border:1.5px solid var(--border);background:var(--card2);cursor:pointer;flex-shrink:0"></button>'
         )+'</div>';
     } else {
       kreatinBox.style.display="none";
