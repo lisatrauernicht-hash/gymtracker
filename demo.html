@@ -2265,6 +2265,57 @@ function x2animate(svg,call,st){
 function exPlayBtnHtml(){
   return '<div class="ex-play" title="Ausführung ansehen" style="width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(var(--lm-w,255,255,255),0.06);border:0.5px solid var(--border);color:var(--muted);cursor:pointer"><svg width="11" height="11" viewBox="0 0 24 24" style="pointer-events:none;margin-left:2px"><path d="M6 4.5v15l13-7.5z" fill="currentColor"/></svg></div>';
 }
+// --- Foto der Maschine an der Übung (nur auf diesem Gerät gespeichert) ---
+var MP_CAM='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;flex-shrink:0"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg>';
+function mpKey(n){return String(n||"").trim().toLowerCase();}
+function mpAll(){try{return JSON.parse(localStorage.getItem("machinePhotos")||"{}")||{};}catch(e){return {};}}
+function mpGet(n){var m=mpAll()[mpKey(n)];return m&&m.img?m.img:"";}
+function mpSet(n,img){var all=mpAll(),k=mpKey(n);if(img)all[k]={img:img,ts:Date.now()};else delete all[k];
+  try{localStorage.setItem("machinePhotos",JSON.stringify(all));return true;}catch(e){try{alert("Speicher voll: Das Foto konnte nicht gespeichert werden. Lösche ein paar alte Maschinen-Fotos.");}catch(_){}return false;}}
+function mpCapture(n,cb){
+  var fi=document.createElement("input");fi.type="file";fi.accept="image/*";fi.setAttribute("capture","environment");fi.style.display="none";
+  document.body.appendChild(fi);
+  fi.onchange=function(){var f=fi.files&&fi.files[0];fi.remove();if(!f)return;
+    stPrep(f,720,540,true,80000,function(d){if(d&&mpSet(n,d)&&cb)cb();});};
+  fi.click();
+}
+function mpView(n,onChange){
+  var img=mpGet(n);if(!img)return;
+  var w=document.createElement("div");
+  w.style.cssText="position:fixed;inset:0;z-index:900;background:rgba(0,0,0,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;box-sizing:border-box";
+  w.innerHTML='<button class="mp-x" aria-label="Schließen" style="position:absolute;top:calc(var(--safe-top,0px) + 14px);right:14px;width:36px;height:36px;border-radius:50%;border:0.5px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.08);color:#fff;font-size:16px;cursor:pointer">\u2715</button>'
+   +'<div style="font-size:10.5px;font-weight:800;letter-spacing:1.4px;color:#9a9aa0;text-transform:uppercase;margin-bottom:4px">Deine Maschine</div>'
+   +'<div class="mp-n" style="font-size:17px;font-weight:800;color:#fff;margin-bottom:14px;text-align:center"></div>'
+   +'<img src="'+img+'" alt="" style="max-width:100%;max-height:62vh;border-radius:16px;display:block">'
+   +'<div style="display:flex;gap:10px;margin-top:18px">'
+   +'<button class="mp-new" style="display:flex;align-items:center;gap:7px;padding:11px 16px;border-radius:12px;border:none;background:var(--accent);color:#111;font-size:14px;font-weight:700;cursor:pointer">'+MP_CAM+'Neues Foto</button>'
+   +'<button class="mp-del" style="padding:11px 16px;border-radius:12px;border:0.5px solid rgba(255,255,255,0.25);background:transparent;color:#fff;font-size:14px;font-weight:600;cursor:pointer">Foto entfernen</button></div>';
+  w.querySelector(".mp-n").textContent=n;
+  document.body.appendChild(w);
+  function close(){w.remove();}
+  w.querySelector(".mp-x").onclick=close;
+  w.onclick=function(e){if(e.target===w)close();};
+  w.querySelector(".mp-new").onclick=function(){mpCapture(n,function(){close();if(onChange)onChange();});};
+  w.querySelector(".mp-del").onclick=function(){mpSet(n,"");close();if(onChange)onChange();};
+}
+// Kleine Zeile: Vorschaubild oder "+ Foto der Maschine"
+function mpRow(n,onChange,col){
+  var el=document.createElement("div");
+  function draw(){
+    var img=mpGet(n);
+    if(img){
+      el.style.cssText="display:flex;align-items:center;gap:10px;margin:0 0 8px;cursor:pointer";
+      el.innerHTML='<img src="'+img+'" alt="" style="width:56px;height:42px;border-radius:8px;object-fit:cover;display:block;border:0.5px solid var(--border);flex-shrink:0">'
+        +'<div style="min-width:0"><div style="font-size:12px;font-weight:700">Deine Maschine</div><div style="font-size:11px;color:var(--muted)">Antippen zum Vergrößern</div></div>';
+      el.onclick=function(){mpView(n,function(){draw();if(onChange)onChange();});};
+    } else {
+      el.style.cssText="display:inline-flex;align-items:center;gap:6px;margin:0 0 8px 2px;padding:3px 2px;font-size:12px;font-weight:700;color:"+(col||"var(--muted)")+";cursor:pointer";
+      el.innerHTML=MP_CAM+'<span>+ Foto der Maschine</span>';
+      el.onclick=function(){mpCapture(n,function(){draw();if(onChange)onChange();});};
+    }
+  }
+  draw();return el;
+}
 // name, Muskelgruppe, Gerät, schon ausgewählt?, Funktion zum Hinzufügen/Entfernen (optional), Text für den Knopf (optional)
 function openExInfo(name,mg,equip,isSel,onToggle,addLabel){
   var old=document.getElementById("exv-wrap");if(old)old.remove();
@@ -2294,10 +2345,12 @@ function openExInfo(name,mg,equip,isSel,onToggle,addLabel){
    +info.tips.map(function(t,i){return '<div style="display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.4;padding:7px 0"><span style="width:20px;height:20px;border-radius:50%;background:rgba(200,241,53,0.14);color:var(--acc-t);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">'+(i+1)+'</span><span>'+t+'</span></div>';}).join("")
    +'<div style="font-size:10.5px;font-weight:800;letter-spacing:1.4px;color:var(--muted);text-transform:uppercase;margin:12px 2px 8px">Das arbeitet</div>'
    +'<div style="display:flex;gap:7px;flex-wrap:wrap">'+info.muscles.map(function(m,i){return '<span style="padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;border:0.5px solid var(--border);background:var(--card2)"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:'+(i?'#7FB2FF':'#C8F135')+';margin-right:6px"></span>'+m+'</span>';}).join("")+'</div>'
+   +'<div class="exv-mp" style="margin-top:16px"></div>'
    +(onToggle?'<button class="exv-add" style="width:100%;margin-top:18px;padding:15px;border-radius:14px;cursor:pointer;font-size:15px;font-weight:700;'+(isSel?'background:var(--card2);color:var(--text);border:0.5px solid var(--border)':'background:var(--accent);color:#111;border:none')+'">'+(isSel?'\u2713 Ausgewählt \u00b7 entfernen':(addLabel||'Hinzufügen'))+'</button>':'')
    +'</div>';
   wrap.querySelector(".exv-title").textContent=name;
   if(eq)wrap.querySelector(".exv-eq").textContent=eq;
+  wrap.querySelector(".exv-mp").appendChild(mpRow(name,function(){try{if(document.getElementById("sess-exercises"))renderSessionExercises();}catch(e){}}));
   wrap.querySelector(".exv-head").textContent=info.head;
   var st=x2state(name,mg,equip,info.kind,info.muscles);var chipEl=wrap.querySelector(".exv-chip");if(chipEl)chipEl.textContent=x2chip(st.c,equip);
   document.body.appendChild(wrap);
@@ -6178,6 +6231,7 @@ function renderSessionExercises(){
     exBest.innerHTML='<div class="ex-best-lbl">Bestleistung</div><div class="ex-best-val">'+best+'</div>'+(suggestion?'<div style="font-size:10px;margin-top:3px;color:#4a7a4a;font-weight:600">&#8593; '+suggestion+'kg?</div>':'');
     head.appendChild(headLeft);head.appendChild(exBest);card.appendChild(head);
     var body=document.createElement("div");body.className="ex-body";
+    body.appendChild(mpRow(ex.name,null,plan.strip));
     (curData[i]||[]).forEach(function(set,j){
       var bw=isBodyweight(ex.name);
       var done=bw?!!set.reps:!!(set.kg&&set.reps);var note=set.note||"";
