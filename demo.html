@@ -854,7 +854,7 @@ try{(function(){
   for(var pb=DAYS-3;pb>=1;pb-=28){for(var q=0;q<5&&pb-q>=1;q++)pl[DS(dayAt(pb-q))]=1;}
   // InBody-Messungen alle 6 Wochen
   for(var sb=DAYS,si=0;sb>=1;sb-=42,si++){var pr=(DAYS-sb)/DAYS;scans.push({date:DS(dayAt(sb)),weight:Math.round((w0+(w1-w0)*pr)*10)/10,fat:Math.round((27.5-6.3*pr)*10)/10,smm:Math.round((26.4+2.6*pr)*10)/10});}
-  m.ts=JSON.stringify(ts);m.wl=JSON.stringify(wl);m.sleepLog=JSON.stringify(sl);m.stepsLog=JSON.stringify(st);
+  m.ts=JSON.stringify(ts);m.wl=JSON.stringify(wl);var wlt={};Object.keys(wl).forEach(function(k,i){wlt[k]="0"+(6+i%3)+":"+String((i*17+5)%60).padStart(2,"0");});m.wlt=JSON.stringify(wlt);m.sleepLog=JSON.stringify(sl);m.stepsLog=JSON.stringify(st);
   m.suppLog=JSON.stringify(sp);m.periodLog=JSON.stringify(pl);m.foodLog=JSON.stringify(fl);m.bodyScans=JSON.stringify(scans);
 })();}catch(e){}
 // Demo: Ernaehrung heute komplett eingetragen, mit Uhrzeiten, Wasser und Supplementen (Lisa, 18.12.2026)
@@ -3022,7 +3022,14 @@ function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()
 function fmtLong(s){if(!s)return"";var p=s.split("-").map(Number);return p[2]+". "+MONTHS[p[1]-1]+" "+p[0];}
 function fmtShort(s){if(!s)return"";var p=s.split("-").map(Number);return p[2]+"."+p[1]+"."+String(p[0]).slice(2);}
 function save(){var d=JSON.stringify(sessions);try{localStorage.setItem("ts",d);}catch(e){}try{sessionStorage.setItem("ts_backup",d);}catch(e){}}
-function saveWL(){var d=JSON.stringify(weightLog);try{localStorage.setItem("wl",d);}catch(e){}try{sessionStorage.setItem("wl_backup",d);}catch(e){}}
+/* Uhrzeit beim Wiegen: wird beim Speichern fuer heute automatisch gemerkt (Lisa, 20.12.2026) */
+var weightTime=JSON.parse(localStorage.getItem("wlt")||"{}"),_wlPrev=JSON.stringify(weightLog);
+function wtStamp(){var prev={};try{prev=JSON.parse(_wlPrev||"{}");}catch(e){}var t=today(),n=new Date(),hm=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0"),ch=false;
+  Object.keys(weightLog).forEach(function(k){if(weightLog[k]!==prev[k]&&k===t){weightTime[k]=hm;ch=true;}});
+  Object.keys(weightTime).forEach(function(k){if(!(weightLog[k]>0)){delete weightTime[k];ch=true;}});
+  _wlPrev=JSON.stringify(weightLog);if(ch)try{localStorage.setItem("wlt",JSON.stringify(weightTime));}catch(e){}}
+function wtTxt(k){return weightTime&&weightTime[k]?" ("+weightTime[k]+" Uhr)":"";}
+function saveWL(){try{wtStamp();}catch(e){}var d=JSON.stringify(weightLog);try{localStorage.setItem("wl",d);}catch(e){}try{sessionStorage.setItem("wl_backup",d);}catch(e){}}
 function getDaySessions(date){return Object.values(sessions).filter(function(s){return s.date===date;});}
 function swipeBgSet(el,on){
   try{
@@ -5026,7 +5033,7 @@ function initApp(){
   var periodeRow=document.getElementById("periode-row");
   if(periodeRow)periodeRow.style.display=gender==="male"?"none":"flex";
   // Reload weightLog after onboarding may have saved starting weight
-  try{weightLog=JSON.parse(localStorage.getItem("wl")||"{}");}catch(e){}
+  try{weightLog=JSON.parse(localStorage.getItem("wl")||"{}");_wlPrev=JSON.stringify(weightLog);weightTime=JSON.parse(localStorage.getItem("wlt")||"{}");}catch(e){}
   try{var sp=localStorage.getItem("userPlan");if(sp)PLAN=JSON.parse(sp);}catch(e){}
   migrateMgColors();
   try{mcApplyCoachPlan(false);}catch(e){}
@@ -5206,7 +5213,7 @@ function calPastRender(){
   var per=tr.some(function(s){return s.periode;})||(typeof periodLog!=="undefined"&&!!periodLog[ds]);
   try{if(tr.length&&cycleEnabled())ch.push(chip("Periode",per?"Ja":"Nein",per?"#d77fa1":""));}catch(e){}
   if(tr.length){var s0=tr[0];ch.push(chip("Bauch",s0.bauch?"\u2713 Ja":"Nein"));if(s0.wasser)ch.push(chip("Wasser",String(s0.wasser).replace(".",",")+" L"));}
-  try{if(tr.length&&weightLog[ds])ch.push(chip("Gewicht",String(weightLog[ds]).replace(".",",")+" kg"));}catch(e){}
+  try{if(tr.length&&weightLog[ds])ch.push(chip("Gewicht",String(weightLog[ds]).replace(".",",")+" kg"+wtTxt(ds)));}catch(e){}
   if(ch.length)h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">'+ch.join("")+'</div>';
   ap.forEach(function(a){var cn="";try{cn=mcCoachName(myCoachClient())||"";}catch(e){}
     h+='<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(255,181,71,0.12);margin-bottom:8px"><div style="width:4px;height:22px;border-radius:3px;background:#FFB547"></div><div style="font-size:13px"><b style="color:#FFB547">'+E(a.type||"Termin")+'</b>'+(cn?' mit '+E(cn.split(" ")[0]):'')+(a.time?' \u00b7 '+E(a.time)+' Uhr':'')+(a.note?' \u00b7 '+E(a.note):'')+'</div></div>';});
@@ -5778,7 +5785,7 @@ function bodyWeightTile(){
   var base=before.length?before[before.length-1]:keys[0];
   var pts=(before.length?[base]:[]).concat(inR);
   var sub;
-  if(base===last){sub=(keys.length===1?"Erster Eintrag am ":"Eingetragen am ")+bodyDayTxt(last);}
+  if(base===last){sub=(keys.length===1?"Erster Eintrag am ":"Eingetragen am ")+bodyDayTxt(last)+wtTxt(last);}
   else{var d=Math.round((cur-weightLog[base])*10)/10;sub=(d<0?"−":d>0?"+":"±")+bodyNum(Math.abs(d))+" kg seit "+bodyDayTxt(base);}
   h+='<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:14px">';
   h+='<div onclick="event.stopPropagation();bodyOpenSheet(\'weight\')" style="cursor:pointer;min-width:0"><div style="'+BODY_BOX+'font-size:48px;font-weight:800;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums;padding:6px 12px 8px 10px;margin-left:-10px">'+bodyNum(cur)+'<span style="font-size:20px;font-weight:600;letter-spacing:0;color:var(--muted);margin-left:5px;align-self:flex-end;margin-bottom:5px">kg</span>'+BODY_PEN_ACC(14)+'</div><div style="font-size:12px;color:var(--muted);margin-top:8px">'+sub+'</div></div>';
@@ -5980,7 +5987,7 @@ function bodyWeightPage(){
   var pill="";
   if(base!==last){var d=Math.round((cur-weightLog[base])*10)/10;var rl={"1M":"im letzten Monat","3M":"in 3 Monaten","1J":"im letzten Jahr"}[bodyRange];
     pill='<div style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:20px;margin-top:8px;background:rgba(200,241,53,.12);color:var(--acc-t)">'+(d<0?"↘ ":d>0?"↗ ":"→ ")+bodyNum(Math.abs(d))+' kg '+rl+'</div>';}
-  h+='<div style="'+BODY_CARD+'"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div onclick="bodyOpenSheet(\'weight\',\''+last+'\')" style="cursor:pointer;min-width:0"><div style="'+BODY_LAB+'">'+(last===t?"HEUTE":"ZULETZT · "+bodyShort(last).toUpperCase())+'</div><div style="display:flex;align-items:center;margin-top:6px;font-size:52px;font-weight:800;letter-spacing:-2.5px;line-height:1;font-variant-numeric:tabular-nums">'+bodyNum(cur)+'<span style="font-size:20px;font-weight:600;letter-spacing:0;color:var(--muted);margin-left:6px;align-self:flex-end;margin-bottom:5px">kg</span>'+BODY_PEN+'</div>'+pill+'</div>'+bodySeg(["1M","3M","1J"],bodyRange,"bodyDetRange")+'</div>';
+  h+='<div style="'+BODY_CARD+'"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div onclick="bodyOpenSheet(\'weight\',\''+last+'\')" style="cursor:pointer;min-width:0"><div style="'+BODY_LAB+'">'+(last===t?"HEUTE":"ZULETZT · "+bodyShort(last).toUpperCase())+wtTxt(last).toUpperCase()+'</div><div style="display:flex;align-items:center;margin-top:6px;font-size:52px;font-weight:800;letter-spacing:-2.5px;line-height:1;font-variant-numeric:tabular-nums">'+bodyNum(cur)+'<span style="font-size:20px;font-weight:600;letter-spacing:0;color:var(--muted);margin-left:6px;align-self:flex-end;margin-bottom:5px">kg</span>'+BODY_PEN+'</div>'+pill+'</div>'+bodySeg(["1M","3M","1J"],bodyRange,"bodyDetRange")+'</div>';
   if(pts.length<2){
     h+='<div style="margin-top:16px;padding:26px 10px;text-align:center;font-size:12px;color:var(--muted);background:var(--card2);border-radius:12px">Ab dem zweiten Eintrag siehst du hier deine Kurve.</div></div>';
   } else {
@@ -6007,7 +6014,7 @@ function bodyWeightPage(){
   h+='<div style="'+BODY_CARD+';padding:14px 16px 6px"><div style="display:flex;align-items:center;margin-bottom:4px"><div style="font-size:15px;font-weight:700;flex:1">Verlauf <span style="font-size:12px;font-weight:500;color:var(--muted)">· '+rTxt+'</span></div>'+(rows.length>6?'<span onclick="bodyListToggle(\'weight\')" style="color:var(--muted);font-size:12px;cursor:pointer">'+(all?"Weniger":"Alle ("+rows.length+")")+' ›</span>':'')+'</div>';
   if(!rows.length)h+='<div style="padding:14px 0;font-size:13px;color:var(--muted)">Keine Einträge in diesem Zeitraum</div>';
   show.forEach(function(k,i){var v=weightLog[k];var ki=keys.indexOf(k);var pk=ki>0?keys[ki-1]:null;var df=pk?Math.round((v-weightLog[pk])*10)/10:null;
-    h+='<div onclick="bodyOpenSheet(\'weight\',\''+k+'\')" style="display:flex;align-items:center;padding:11px 0;cursor:pointer;'+(i?'border-top:0.5px solid var(--border)':'')+'"><div style="flex:1"><div style="font-size:14px;font-weight:600">'+bodyShort(k)+'</div><div style="font-size:11.5px;color:var(--muted)">'+(k===t?"Heute":bodyWd(k))+'</div></div>'+(df!==null?'<span style="font-size:12.5px;color:var(--muted);margin-right:14px">'+(df<0?"−"+bodyNum(-df):df>0?"+"+bodyNum(df):"±0")+'</span>':'')+'<b style="font-size:14.5px">'+bodyNum(v)+' kg</b></div>';});
+    h+='<div onclick="bodyOpenSheet(\'weight\',\''+k+'\')" style="display:flex;align-items:center;padding:11px 0;cursor:pointer;'+(i?'border-top:0.5px solid var(--border)':'')+'"><div style="flex:1"><div style="font-size:14px;font-weight:600">'+bodyShort(k)+'</div><div style="font-size:11.5px;color:var(--muted)">'+(k===t?"Heute":bodyWd(k))+wtTxt(k)+'</div></div>'+(df!==null?'<span style="font-size:12.5px;color:var(--muted);margin-right:14px">'+(df<0?"−"+bodyNum(-df):df>0?"+"+bodyNum(df):"±0")+'</span>':'')+'<b style="font-size:14.5px">'+bodyNum(v)+' kg</b></div>';});
   h+='</div><div style="font-size:11.5px;color:var(--muted2);text-align:center;margin:4px 0 8px">Eintrag antippen zum Ändern oder Löschen</div>';
   return h;
 }
@@ -6556,7 +6563,7 @@ function openDayReview(date){
     sb.textContent="";sb.style.display="none";
     var tb=document.getElementById("dr-tracking");if(tb&&tb.parentNode)tb.parentNode.style.display="";})();
   var tracking=document.getElementById("dr-tracking");var items=[];
-  if(weightLog[date])items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:11px;font-weight:700;color:var(--muted)">kg</span><div><div style="font-size:11px;color:var(--muted)">Gewicht</div><div style="font-size:14px;font-weight:700">'+parseFloat(weightLog[date]).toFixed(1)+' kg</div></div></div>');
+  if(weightLog[date])items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:11px;font-weight:700;color:var(--muted)">kg</span><div><div style="font-size:11px;color:var(--muted)">Gewicht'+wtTxt(date)+'</div><div style="font-size:14px;font-weight:700">'+parseFloat(weightLog[date]).toFixed(1)+' kg</div></div></div>');
   var ds=getDaySessions(date).filter(function(s){return s.tag&&!s.rest;});
   if(ds.length>0){var s0=ds[0];if(s0.mood)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><div><div style="font-size:11px;color:var(--muted)">Stimmung</div><div style="font-size:13px;font-weight:600">'+["","Müde","Schlecht","Okay","Gut","Energiegeladen"][s0.mood]+'</div></div></div>');var perY=!!s0.periode||(typeof periodLog!=="undefined"&&!!periodLog[date]);var perOn=false;try{perOn=cycleEnabled();}catch(e){}if(perOn||perY)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:'+(perY?'rgba(155,74,106,0.1)':'var(--card2)')+';border-radius:10px"><span style="font-size:12px;font-weight:700;color:'+(perY?'#9b4a6a':'var(--muted)')+'">P</span><div><div style="font-size:11px;color:var(--muted)">Periode</div><div style="font-size:13px;font-weight:600;color:'+(perY?'#9b4a6a':'var(--text)')+'">'+(perY?'Ja':'Nein')+'</div></div></div>');if(s0.dauer)items.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--card2);border-radius:10px"><span style="font-size:12px;font-weight:700;color:var(--muted)">Zeit</span><div><div style="font-size:11px;color:var(--muted)">Dauer</div><div style="font-size:14px;font-weight:700">'+s0.dauer+' Min</div></div></div>');}
   tracking.innerHTML=items.length>0?items.join(""):'<div style="font-size:13px;color:var(--muted)">Keine Daten</div>';
@@ -6661,7 +6668,7 @@ function drRenderA(date,ds,container,tracking){
     var per=!!s.periode||(typeof periodLog!=="undefined"&&!!periodLog[date]);
     var tiles=[tile("Dauer",s.dauer?s.dauer+" Min":"\u2013"),tile("Stimmung",["","Müde","Schlecht","Okay","Gut","Energiegeladen"][s.mood]||"\u2013")];
     var wv=null;try{wv=weightLog[date];}catch(e){}
-    tiles.push(tile("Gewicht",wv?num(wv)+" kg":"\u2013"));
+    tiles.push(tile("Gewicht",wv?num(wv)+" kg"+(weightTime[date]?" ("+weightTime[date]+")":""):"\u2013"));
     if(perOn||per)tiles.push(tile("Periode",per?"Ja":"Nein",per?"#d77fa1":""));
     h+='<div style="display:grid;grid-template-columns:repeat('+tiles.length+',1fr);gap:6px;margin-bottom:12px">'+tiles.join("")+'</div>';
     // Alle Übungen in einer Tabelle, damit alles ohne Wischen auf den Bildschirm passt (Lisa, 18.12.2026)
@@ -6772,7 +6779,7 @@ function gwPrevDay(){if(!gwSelectedDate)gwSelectedDate=today();var p=gwSelectedD
 function gwNextDay(){if(!gwSelectedDate)gwSelectedDate=today();var t=today();if(gwSelectedDate>=t)return;var p=gwSelectedDate.split("-").map(Number);var d=new Date(p[0],p[1]-1,p[2]);d.setDate(d.getDate()+1);gwSelectedDate=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");var keys=Object.keys(weightLog).sort().filter(function(k){return k<=gwSelectedDate;});gwCurrent=weightLog[gwSelectedDate]||(keys.length>0?weightLog[keys[keys.length-1]]:70.0);renderGewichtDisplay();renderGewichtHistory();renderSleepCard("gw-sleep-card",gwSelectedDate||today());renderSleepHistory();bodySetTab(bodyTab);}
 function renderGewichtDisplay(){var t=today();renderSleepCard("gw-sleep-card",gwSelectedDate||t);renderCycleCard();var sh=document.getElementById("gw-sleep-history");if(sh)renderSleepHistory();var isToday=(gwSelectedDate||t)===t;var dateDisp=document.getElementById("gw-date-display");var dateSub=document.getElementById("gw-date-sub");if(dateDisp)dateDisp.textContent=isToday?"Heute":fmtShort(gwSelectedDate||t);if(dateSub)dateSub.textContent=fmtLong(gwSelectedDate||t);var nextBtn=document.getElementById("gw-next-btn");if(nextBtn)nextBtn.style.opacity=(gwSelectedDate||t)>=t?"0.3":"1";var disp=document.getElementById("gw-display");if(disp)disp.textContent=gwCurrent>0?gwCurrent.toFixed(1)+" kg":"&#8211;";var keys=Object.keys(weightLog).sort().filter(function(k){return k<(gwSelectedDate||t);});var diffEl=document.getElementById("gw-diff");if(diffEl&&keys.length>0&&gwCurrent>0){var lastVal=weightLog[keys[keys.length-1]];var diff=Math.round((gwCurrent-lastVal)*10)/10;diffEl.textContent=(diff>0?"+":"")+diff+" kg seit "+fmtShort(keys[keys.length-1]);diffEl.style.color=diff<=0?"#4a7a4a":"#b05030";}else if(diffEl)diffEl.textContent="";}
 function gwSave(){if(!gwSelectedDate)gwSelectedDate=today();weightLog[gwSelectedDate]=gwCurrent;saveWL();renderGewichtHistory();renderGewichtDisplay();var btn=document.getElementById("gw-save-btn");if(btn){btn.innerHTML="✓ Gespeichert";setTimeout(function(){btn.textContent="Speichern";},1500);}}
-function renderGewichtHistory(){var keys=Object.keys(weightLog).sort().reverse().slice(0,14);var el=document.getElementById("gw-history");if(!el)return;if(keys.length===0){el.innerHTML='<div style="text-align:center;padding:1rem;color:var(--muted)">Noch keine Einträge</div>';return;}el.innerHTML=keys.map(function(k,i){var val=weightLog[k];var prev=keys[i+1]?weightLog[keys[i+1]]:null;var diff=prev!==null?Math.round((val-prev)*10)/10:null;var diffStr=diff!==null?(diff>0?'<span style="color:#b05030;font-size:12px">+'+diff+'</span>':'<span style="color:#4a7a4a;font-size:12px">'+diff+'</span>'):'';return'<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid var(--border)"><div style="font-size:13px;color:var(--muted)">'+fmtShort(k)+'</div><div style="display:flex;align-items:center;gap:8px"><div style="font-size:15px;font-weight:600">'+val.toFixed(1)+' kg</div>'+diffStr+'</div></div>';}).join("");}
+function renderGewichtHistory(){var keys=Object.keys(weightLog).sort().reverse().slice(0,14);var el=document.getElementById("gw-history");if(!el)return;if(keys.length===0){el.innerHTML='<div style="text-align:center;padding:1rem;color:var(--muted)">Noch keine Einträge</div>';return;}el.innerHTML=keys.map(function(k,i){var val=weightLog[k];var prev=keys[i+1]?weightLog[keys[i+1]]:null;var diff=prev!==null?Math.round((val-prev)*10)/10:null;var diffStr=diff!==null?(diff>0?'<span style="color:#b05030;font-size:12px">+'+diff+'</span>':'<span style="color:#4a7a4a;font-size:12px">'+diff+'</span>'):'';return'<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid var(--border)"><div style="font-size:13px;color:var(--muted)">'+fmtShort(k)+wtTxt(k)+'</div><div style="display:flex;align-items:center;gap:8px"><div style="font-size:15px;font-weight:600">'+val.toFixed(1)+' kg</div>'+diffStr+'</div></div>';}).join("");}
 
 function renderRecords(targetEl){
   var content=targetEl||document.getElementById("records-content");if(!content)return;
