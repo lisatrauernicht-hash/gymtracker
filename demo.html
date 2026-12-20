@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Strive">
 <meta name="theme-color" content="#0f0f12">
+<meta name="strive-build" content="20261220-164602">
 <title>Strive – Demo-Vorschau</title>
 
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -15332,6 +15333,44 @@ function themeRowHTML(){
 try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",function(){if(themeGet()==="auto")themeApply();});}catch(e){}
 /* Beim Wechsel zwischen Privat- und Coach-Bereich die jeweilige Darstellung anwenden */
 (function(){function hook(){var co=document.getElementById("coach-overlay");if(!co)return setTimeout(hook,300);var last=themeIsCoach();themeApply();new MutationObserver(function(){var now=themeIsCoach();if(now!==last){last=now;themeApply();}}).observe(co,{attributes:true,attributeFilter:["style"]});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",hook);else hook();})();
+</script>
+<script>/* Auto-Update: neue Version erkennen und laden. Daten (localStorage/Cloud) bleiben unberuehrt. */
+(function(){
+  function own(){var m=document.querySelector('meta[name="strive-build"]');return m?m.getAttribute("content"):"";}
+  var me=own();if(!me||location.protocol.indexOf("http")!==0)return;
+  try{var u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(history.state,"",u.pathname+u.search+u.hash);}}catch(e){}
+  var last=0,busy=false;
+  function safe(){
+    var a=document.querySelector(".screen.active"),id=a?a.id:"";
+    if(id==="screen-session"||id==="screen-plan-edit"||id.indexOf("screen-ob-")===0)return false;
+    var f=document.activeElement;if(f&&(f.tagName==="INPUT"||f.tagName==="TEXTAREA"||f.isContentEditable))return false;
+    try{if(localStorage.getItem("timerStart"))return false;}catch(e){}
+    return true;
+  }
+  function go(v){
+    var k="striveUpdTry_"+v,n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1);}catch(e){}
+    if(n>=2)return;/* kein Endlos-Neuladen, falls der Server noch alt liefert */
+    location.replace(location.pathname+"?v="+encodeURIComponent(v));
+  }
+  function banner(v){
+    if(document.getElementById("strive-upd"))return;
+    var b=document.createElement("div");b.id="strive-upd";
+    b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:99999;background:#C8F135;color:#0f0f12;font:700 14px -apple-system,system-ui,sans-serif;padding:11px 16px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.35);white-space:nowrap;cursor:pointer";
+    b.textContent="Neue Version da – tippen zum Laden";
+    b.onclick=function(){go(v);};document.body.appendChild(b);
+  }
+  function check(){
+    if(busy||Date.now()-last<60000)return;busy=true;last=Date.now();
+    fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){
+      busy=false;var m=/<meta name="strive-build" content="([^"]+)"/.exec(t||"");
+      if(!m||m[1]===me)return;
+      if(safe())go(m[1]);else banner(m[1]);
+    }).catch(function(){busy=false;});
+  }
+  setTimeout(check,1500);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(check,800);});
+  window.addEventListener("pageshow",function(e){if(e.persisted)setTimeout(check,800);});
+})();
 </script>
 </body>
 </html>
