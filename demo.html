@@ -854,7 +854,7 @@ try{(function(){
   for(var pb=DAYS-3;pb>=1;pb-=28){for(var q=0;q<5&&pb-q>=1;q++)pl[DS(dayAt(pb-q))]=1;}
   // InBody-Messungen alle 6 Wochen
   for(var sb=DAYS,si=0;sb>=1;sb-=42,si++){var pr=(DAYS-sb)/DAYS;scans.push({date:DS(dayAt(sb)),weight:Math.round((w0+(w1-w0)*pr)*10)/10,fat:Math.round((27.5-6.3*pr)*10)/10,smm:Math.round((26.4+2.6*pr)*10)/10});}
-  m.ts=JSON.stringify(ts);m.wl=JSON.stringify(wl);m.sleepLog=JSON.stringify(sl);m.stepsLog=JSON.stringify(st);
+  m.ts=JSON.stringify(ts);m.wl=JSON.stringify(wl);var wlt={};Object.keys(wl).forEach(function(k,i){wlt[k]="0"+(6+i%3)+":"+String((i*17+5)%60).padStart(2,"0");});m.wlt=JSON.stringify(wlt);m.sleepLog=JSON.stringify(sl);m.stepsLog=JSON.stringify(st);
   m.suppLog=JSON.stringify(sp);m.periodLog=JSON.stringify(pl);m.foodLog=JSON.stringify(fl);m.bodyScans=JSON.stringify(scans);
 })();}catch(e){}
 // Demo: Ernaehrung heute komplett eingetragen, mit Uhrzeiten, Wasser und Supplementen (Lisa, 18.12.2026)
@@ -3041,7 +3041,7 @@ function renderPlanEdit(){
   var html="";
   var keys=Object.keys(PLAN);
   // Trainingstage in der Reihenfolge des festgelegten Zyklus zeigen
-  if(!window.__coachPlanCtx){try{var cyK=getCycle();if(cyK&&cyK.length)keys=cyK.filter(function(t){return PLAN[t];}).concat(keys.filter(function(t){return cyK.indexOf(t)<0;}));}catch(e){}}
+  keys=planKeysByCycle();
   // Geoeffneter Trainingstag: eigene Seite statt Aufklappen
   if(planExpandedDay&&!PLAN[planExpandedDay])planExpandedDay=null;
   // Geschickter Plan: eigene Ansicht mit Annehmen/Ablehnen
@@ -4427,7 +4427,8 @@ function openCycleEditor(){
     saveCycle(cycle);
     overlay.remove();sheet.remove();
     renderCalendar&&renderCalendar();
-    try{var peS=document.getElementById("screen-plan-edit");if(peS&&peS.classList.contains("active"))renderPlanEdit();}catch(e){}
+    try{renderPlanEdit();}catch(e){}
+    try{var sdS=document.getElementById("screen-day");if(sdS&&sdS.classList.contains("active"))renderDayScreen();}catch(e){}
   };
   sheet.appendChild(saveBtn);
   overlay.onclick=function(e){if(e.target===overlay){overlay.remove();sheet.remove();}};
@@ -4932,6 +4933,13 @@ function getCycle(){
     }
   }catch(e){}
   return Object.keys(PLAN);
+}
+// Trainingstage in Zyklus-Reihenfolge (fuer alle Listen mit Trainingstagen)
+function planKeysByCycle(){
+  var keys=Object.keys(PLAN);
+  if(window.__coachPlanCtx)return keys;
+  try{var c=getCycle();if(c&&c.length)return c.filter(function(t){return PLAN[t];}).concat(keys.filter(function(t){return c.indexOf(t)<0;}));}catch(e){}
+  return keys;
 }
 function saveCycle(c){
   try{localStorage.setItem("trainCycle",JSON.stringify(c));}catch(e){}
@@ -5590,7 +5598,7 @@ function renderDayScreen(){
         orLabel.textContent="Oder anderes Training:";
         tagBtns.appendChild(orLabel);
       }
-      Object.entries(PLAN).forEach(function(e){
+      planKeysByCycle().map(function(k){return [k,PLAN[k]];}).forEach(function(e){
         var tag=e[0];var info=e[1];
         if(showCycle&&tag===nextTag)return; // already shown as cycle card
         var tc=document.createElement("div");
@@ -6776,7 +6784,7 @@ function renderGewichtHistory(){var keys=Object.keys(weightLog).sort().reverse()
 
 function renderRecords(targetEl){
   var content=targetEl||document.getElementById("records-content");if(!content)return;
-  var html=Object.entries(PLAN).map(function(e){
+  var html=planKeysByCycle().map(function(k){return [k,PLAN[k]];}).map(function(e){
     var tag=e[0];var info=e[1];
     var exHtml=info.exercises.map(function(ex,i){var best=0;var bestDate="";var bestReps=0;Object.values(sessions).filter(function(s){return s.tag===tag&&s.data&&s.data[i];}).forEach(function(s){(s.data[i]||[]).forEach(function(set){var kg=parseFloat(set.kg)||0;if(kg>best){best=kg;bestDate=s.date;bestReps=parseFloat(set.reps)||0;}});});if(best===0)return'<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid var(--border)"><span style="font-size:13px;color:var(--muted)">'+ex.name+'</span><span style="font-size:13px;color:var(--muted)">&#8211;</span></div>';return'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--border)"><div><div style="font-size:13px;font-weight:500">'+ex.name+'</div><div style="font-size:11px;color:var(--muted);margin-top:1px">'+fmtShort(bestDate)+(bestReps?' &#183; '+bestReps+' Wdh':'')+'</div></div><div style="font-size:16px;font-weight:700;color:'+info.strip+'">'+best+' kg</div></div>';}).join("");
     return'<div class="card" style="padding:16px;margin-bottom:10px;border-left:3px solid '+info.strip+'"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="width:10px;height:10px;border-radius:50%;background:'+info.strip+';flex-shrink:0"></div><div style="font-size:15px;font-weight:700">'+tag+' &#8212; '+info.title+'</div></div>'+exHtml+'</div>';
