@@ -6226,7 +6226,6 @@ function saveSession(){
   curTag=null;curData=null;
   showScreen("cal");setNav("cal");renderCalendar();
   celebrateCalendarDay(celebrateDs);
-  checkMilestones();
 }
 
 function abortSession(){
@@ -6273,13 +6272,6 @@ function doAbortSession(reason){
   var btn=document.getElementById("back-to-training");if(btn)btn.style.display="none";
 }
 
-function checkMilestones(){
-  var count=Object.values(sessions).filter(function(s){return s.tag&&!s.rest&&!s.aborted;}).length;
-  var plan=PLAN[curTag]||{strip:"var(--accent)",bg:"rgba(200,241,53,0.1)"};var milestones=[];
-  if([1,10,25,50,100].indexOf(count)>=0)milestones.push(""+count+" Einheiten erreicht!");
-  var streak=getStreak();if([7,14,21,28,30].indexOf(streak)>=0)milestones.push(""+streak+" Tage Streak!");
-  if(milestones.length>0){setTimeout(function(){var ov=document.createElement("div");ov.className="saved-overlay";ov.style.zIndex="200";ov.innerHTML='<div style="margin-bottom:16px"></div><div style="font-size:22px;font-weight:700;color:#fff;margin-bottom:16px">Meilenstein!</div>'+milestones.map(function(m){return'<div style="font-size:16px;color:#f0f0f0;margin-bottom:8px">'+m+'</div>';}).join("")+'<button style="margin-top:20px;width:200px;padding:14px;border-radius:14px;border:none;background:'+plan.strip+';color:#fff;font-size:15px;font-weight:600;cursor:pointer" onclick="this.parentElement.remove()">Weiter &#128170;</button>';document.body.appendChild(ov);},1500);}
-}
 
 function openReview(sessionKey){currentReviewKey=sessionKey;var s=sessions[sessionKey];if(!s||!s.tag)return;openDayReview(s.date);}
 
